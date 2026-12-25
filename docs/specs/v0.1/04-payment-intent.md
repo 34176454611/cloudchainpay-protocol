@@ -1,0 +1,636 @@
+# CCP-SPEC-004 — Payment Intent Specification
+
+**Version:** 0.1
+**Status:** Draft
+**Classification:** Protocol Specification
+**Applies to:** CloudChainPay Protocol v0.1
+
+## 1. Purpose and Scope
+
+This specification defines the structure, generation, signing, registration, and validation of a CloudChainPay Payment Intent.
+
+A Payment Intent is a merchant-authorized digital statement describing a specific payment obligation.
+
+It provides a deterministic and verifiable description of:
+
+- The merchant requesting payment.
+- The commercial payment obligation.
+- The blockchain network.
+- The payment asset.
+- The recipient address.
+- The exact amount.
+- The validity period.
+- The required payment-binding method.
+- The designated Claim Registry.
+
+A Payment Intent does not prove that funds have been transferred.
+
+It is a signed payment commitment that must be combined with independently verifiable blockchain evidence and Registry records.
+
+This specification defines the v0.1 baseline. It does not claim that the format or implementation is production-ready.
+
+## 2. Terminology and Object Separation
+
+The following objects must remain distinct.
+
+### 2.1 Payment ID
+
+Payment ID identifies a commercial payment obligation.
+
+It is not a transaction hash, wallet address, or blockchain event identifier.
+
+### 2.2 Payment Intent
+
+Payment Intent is the complete structured payment request authorized by a merchant.
+
+It contains the Payment ID and the parameters required to fulfill the payment obligation.
+
+### 2.3 Order Nonce
+
+Order Nonce distinguishes payment obligations associated with the same merchant order reference.
+
+It participates in Payment ID derivation.
+
+It must be generated using a cryptographically secure random number generator.
+
+### 2.4 Payment Nonce
+
+Payment Nonce distinguishes a particular Payment Intent and protects the signed request against replay or unintended reuse.
+
+It is independent of the Order Nonce.
+
+### 2.5 Intent Hash
+
+Intent Hash is the cryptographic digest of the canonical Payment Intent document.
+
+It commits to the complete set of signed payment parameters.
+
+### 2.6 Merchant Signature
+
+Merchant Signature proves that the holder of the relevant merchant signing key authorized the exact Payment Intent bytes defined by this specification.
+
+It does not prove that the merchant is honest or that the underlying commercial order is legitimate.
+
+### 2.7 Registry Registration
+
+Registry Registration records the Payment ID and Intent Hash in the designated Claim Registry.
+
+Registration does not prove that a blockchain transfer has occurred.
+
+## 3. Payment ID Generation
+
+### 3.1 Design Requirements
+
+Payment ID must:
+
+- Be deterministic for the same defined input fields.
+- Distinguish different payment obligations.
+- Be independent of blockchain transaction identifiers.
+- Be independent of the recipient address.
+- Be independent of the payment amount.
+- Avoid dependence on a centralized ID-generation service.
+- Be reproducible by independent implementations.
+
+A Payment ID must not be generated using a timestamp alone, a sequential database counter, or an unqualified random string.
+
+### 3.2 Required Inputs
+
+The v0.1 Payment ID derivation uses:
+
+1. Protocol Domain.
+2. Merchant ID.
+3. Merchant Order Reference.
+4. Order Nonce.
+
+The Order Nonce must contain at least 128 bits of cryptographically secure randomness.
+
+A merchant must not reuse an Order Nonce for a different payment obligation under the same Merchant ID.
+
+### 3.3 Merchant Order Reference
+
+Merchant Order Reference is an opaque merchant-defined identifier for the relevant commercial order or payment obligation.
+
+Requirements:
+
+- It must be a UTF-8 string.
+- It must be normalized using Unicode NFC before encoding.
+- It must be case-sensitive.
+- It must not contain prohibited control characters.
+- Its encoded length must not exceed 256 bytes.
+- It should not contain unnecessary personal information.
+
+The merchant is responsible for ensuring that the reference identifies the intended commercial obligation.
+
+A merchant must not assume that an external verifier can infer the meaning of a private order reference.
+
+### 3.4 Canonical Merchant ID
+
+Merchant ID must use the canonical representation defined by CCP-SPEC-003.
+
+For v0.1, its string representation begins with:
+
+`dns:`
+
+The canonical hostname follows that prefix.
+
+The exact canonicalization procedure must be identical across implementations.
+
+### 3.5 CP-ENC-1 Encoding
+
+Payment ID derivation uses the CP-ENC-1 tagged field encoding.
+
+Each field is encoded as:
+
+`field_tag || field_length || field_value`
+
+Where:
+
+- `field_tag` is exactly one unsigned byte.
+- `field_length` is an unsigned 32-bit big-endian integer.
+- `field_value` is the exact byte sequence defined for that field.
+
+The v0.1 field assignments are:
+
+| Field | Tag | Encoding |
+|---|---:|---|
+| Protocol Domain | 0x01 | ASCII bytes |
+| Merchant ID | 0x02 | UTF-8 canonical string |
+| Merchant Order Reference | 0x03 | UTF-8 NFC string |
+| Order Nonce | 0x04 | Exactly 16 random bytes |
+
+The Protocol Domain value is:
+
+`CLOUDCHAINPAY-PAYMENT-ID-V1`
+
+The complete encoded message is:
+
+`M = Encode(0x01, ProtocolDomain) || Encode(0x02, MerchantID) || Encode(0x03, OrderReference) || Encode(0x04, OrderNonce)`
+
+Where:
+
+`Encode(tag, value) = tag || uint32_be(length(value)) || value`
+
+No field may be omitted, reordered, or encoded using an alternative representation.
+
+### 3.6 Payment ID Hash
+
+The Payment ID digest is:
+
+`PaymentIDHash = SHA256(M)`
+
+The external Payment ID representation is:
+
+`ccp1_<lowercase-hex-encoded-PaymentIDHash>`
+
+The hexadecimal digest must contain exactly 64 lowercase hexadecimal characters.
+
+The prefix identifies the Payment ID format version.
+
+Future changes to field encoding or derivation must use a new version prefix and domain-separation value.
+
+### 3.7 Collision and Uniqueness
+
+SHA-256 provides a computationally strong collision-resistance assumption for this construction.
+
+This does not provide a global uniqueness guarantee across independent Registry instances.
+
+The designated Registry must enforce the Payment ID uniqueness rules within its own namespace.
+
+A merchant must not intentionally reuse a Payment ID for a different payment obligation.
+
+## 4. Payment Intent Data Structure
+
+### 4.1 General Requirements
+
+Payment Intent must be represented as a JSON object.
+
+The document must:
+
+- Use UTF-8 encoding.
+- Contain no duplicate JSON object keys.
+- Use the exact field names defined by this specification.
+- Reject unsupported protocol versions.
+- Reject unknown critical fields.
+- Avoid floating-point numbers for monetary values.
+- Use explicit representations for blockchain and asset identifiers.
+
+The canonical serialization format is RFC 8785 JSON Canonicalization Scheme (JCS).
+
+### 4.2 Required Fields
+
+The proposed v0.1 Payment Intent contains:
+
+| Field | Type | Description |
+|---|---|---|
+| `protocol_version` | string | Protocol version |
+| `merchant_id` | string | Canonical Merchant ID |
+| `payment_id` | string | Derived Payment ID |
+| `order_ref` | string | Merchant Order Reference |
+| `order_nonce` | string | 128-bit random nonce, encoded as specified |
+| `payment_nonce` | string | Independent 128-bit random nonce |
+| `chain_ref` | string | Canonical blockchain network identifier |
+| `asset_id` | string | Canonical asset identifier |
+| `recipient` | string | Exact destination address |
+| `amount` | string | Positive integer in the asset's smallest unit |
+| `issued_at` | string | Intent creation time |
+| `expires_at` | string | Intent expiration time |
+| `binding_mode` | string | Required payment-binding method |
+| `registry_ref` | string | Designated Registry instance |
+| `key_id` | string | Merchant signing key identifier |
+| `identity_version` | string | Merchant identity version |
+
+All fields are mandatory for the v0.1 baseline unless a later normative schema explicitly defines otherwise.
+
+### 4.3 Field Encoding
+
+`protocol_version` must identify the supported Payment Intent format.
+
+`merchant_id` must use the canonical Merchant ID representation.
+
+`payment_id` must be derived using the algorithm in Section 3.
+
+`order_ref` must satisfy the normalization and length requirements in Section 3.3.
+
+`order_nonce` and `payment_nonce` must each contain at least 128 bits of independently generated cryptographic randomness.
+
+Both nonce fields must use a single formally specified encoding. The implementation specification must define whether their JSON representation uses lowercase hexadecimal or unpadded Base64URL and provide test vectors.
+
+`chain_ref` must identify one specific blockchain network, not merely a blockchain family.
+
+`asset_id` must identify one specific asset on that network.
+
+`recipient` must use the canonical address representation required by the selected chain profile.
+
+`amount` must be a positive base-10 integer string representing the asset's smallest unit.
+
+`issued_at` and `expires_at` must use the protocol-defined UTC timestamp representation.
+
+`binding_mode` must identify a supported binding method.
+
+`registry_ref` must identify the exact Registry instance used for registration.
+
+`key_id` must reference a signing key in the merchant's identity history.
+
+`identity_version` must reference the applicable merchant identity version.
+
+## 5. Amount and Asset Semantics
+
+### 5.1 Integer-Only Amounts
+
+Monetary values must never use JSON floating-point numbers.
+
+The amount must be encoded as a decimal integer string.
+
+Example:
+
+`"amount": "1250000"`
+
+The interpretation depends on the asset's smallest unit.
+
+A verifier must not assume that all assets use the same decimal precision.
+
+### 5.2 Asset Identification
+
+An asset identifier must include sufficient information to identify the exact asset on the specified chain.
+
+For a token contract, the asset identifier must identify the contract address.
+
+A token symbol such as `USDT` is not sufficient to identify an asset.
+
+The verifier must check the actual on-chain contract and applicable asset profile.
+
+### 5.3 Asset Profile
+
+Each supported asset requires a defined profile containing:
+
+- Chain reference.
+- Contract address, where applicable.
+- Token standard.
+- Decimal precision.
+- Transfer-event interpretation.
+- Address encoding.
+- Relevant asset-specific restrictions.
+
+A symbol, logo, or display name must never replace the canonical asset identifier.
+
+## 6. Payment Intent Signing
+
+### 6.1 Signing Algorithm
+
+The proposed v0.1 merchant signing algorithm is Ed25519.
+
+The signing key must be associated with the merchant identity defined by CCP-SPEC-003.
+
+The signing private key must remain under merchant control.
+
+### 6.2 Canonical Serialization
+
+The Payment Intent object must be serialized using RFC 8785 JCS.
+
+The resulting canonical UTF-8 byte sequence is the exact object being committed to by the signature.
+
+Implementations must not sign arbitrary JSON formatting or a separately reconstructed subset of fields.
+
+### 6.3 Intent Hash
+
+The proposed Intent Hash construction is:
+
+`IntentHash = SHA256("CCP-INTENT-HASH-V1" || JCS(PaymentIntent))`
+
+The domain-separation prefix is ASCII encoded.
+
+The exact byte sequence must be covered by normative test vectors.
+
+### 6.4 Signature
+
+The proposed signature construction is:
+
+`Signature = Ed25519.Sign(MerchantPrivateKey, "CCP-INTENT-SIGN-V1" || IntentHash)`
+
+The verifier must:
+
+1. Reconstruct the canonical Payment Intent.
+2. Recompute the Intent Hash.
+3. Resolve the applicable merchant signing key.
+4. Check the key's identity history and status.
+5. Verify the Ed25519 signature.
+
+The signature must be rejected if any signed field has changed.
+
+### 6.5 Signature Envelope
+
+The signature must be stored separately from the Payment Intent object.
+
+The proposed envelope contains:
+
+- `signature_version`
+- `signature_algorithm`
+- `key_id`
+- `intent_hash`
+- `signature`
+
+The envelope must not be included in the bytes used to calculate the Intent Hash.
+
+This separation prevents recursive hashing.
+
+## 7. Intent Validity and Expiration
+
+### 7.1 Time Fields
+
+`issued_at` records the merchant-declared creation time.
+
+`expires_at` records the merchant-declared expiration time.
+
+Both fields must use the same defined UTC timestamp format.
+
+A merchant-declared timestamp is not a trusted timestamp.
+
+### 7.2 Validity Constraints
+
+The following constraints apply:
+
+- `expires_at` must be later than `issued_at`.
+- The validity duration must comply with the applicable protocol policy.
+- A verifier must reject malformed or impossible time values.
+- An expired Intent must not be treated as a valid new payment request.
+
+The maximum allowed Intent lifetime and permitted clock tolerance must be defined by the applicable protocol profile before production deployment.
+
+### 7.3 On-Chain Payment Time
+
+Payment expiration must be evaluated using the chain-specific inclusion-time rules defined by the relevant Finality Profile.
+
+A verifier must not rely solely on the time at which a merchant or API reports receiving a transaction.
+
+The Finality Profile must define:
+
+- Which block timestamp or chain time is authoritative.
+- Permitted timestamp tolerance.
+- Treatment of delayed inclusion.
+- Treatment of reorganizations and non-final blocks.
+
+A transaction included before expiration but finalized afterward must be evaluated according to the specified chain profile.
+
+### 7.4 Expiration Does Not Delete History
+
+Expiration does not delete the Payment Intent or its Registry records.
+
+Historical evidence must remain available.
+
+An expired Intent cannot be silently reissued with modified payment parameters.
+
+A new payment obligation or payment attempt must follow the protocol's new-intent rules.
+
+## 8. Payment Binding Requirements
+
+### 8.1 Binding Mode
+
+The v0.1 baseline uses:
+
+`ADDRESS_BINDING`
+
+The Intent must identify the exact recipient address.
+
+The merchant must ensure that the recipient address is uniquely assigned according to the Registry and merchant address-management rules.
+
+### 8.2 Address Binding
+
+The verifier must check that the actual blockchain transfer matches:
+
+- The specified chain.
+- The specified asset contract.
+- The specified recipient.
+- The exact amount.
+- The applicable payment obligation.
+- The required transaction finality conditions.
+
+A matching amount alone is never sufficient proof of payment.
+
+### 8.3 Transfer Locator
+
+The final settlement evidence must identify the specific transfer event.
+
+The proposed locator consists of:
+
+- `chain_ref`
+- `transaction_id`
+- `event_index`
+
+A transaction hash without an event locator is insufficient when a transaction contains multiple relevant transfer events.
+
+### 8.4 Unsupported Binding Modes
+
+The v0.1 baseline does not require support for:
+
+- Shared-address amount matching.
+- Partial payments.
+- Multiple transfers accumulated into one payment.
+- Overpayments.
+- Automatic payment substitution.
+- Alternative recipients.
+
+Such cases must not be silently interpreted as successful settlement.
+
+Future binding modes require separate specifications.
+
+## 9. Registry Registration Lifecycle
+
+### 9.1 Registration Sequence
+
+The proposed v0.1 lifecycle is:
+
+1. The merchant creates a unique payment recipient address.
+2. The merchant generates the Order Nonce and Payment Nonce.
+3. The merchant constructs the Payment Intent.
+4. The merchant derives the Payment ID.
+5. The merchant signs the canonical Payment Intent.
+6. The merchant submits the Payment ID and Intent Hash to the designated Registry.
+7. The Registry records the registration.
+8. The merchant waits for the registration transaction to satisfy the applicable finality policy.
+9. Only then may the merchant present the registered payment instructions as ready for payment.
+
+### 9.2 Registration Record
+
+The Registry registration must bind the relevant values:
+
+- Payment ID.
+- Intent Hash.
+- Merchant identity reference.
+- Chain reference.
+- Asset identifier.
+- Recipient address.
+- Expiration information.
+- Registry-specific registration identifier.
+
+The exact on-chain storage layout and event schema are defined by the Registry contract specification.
+
+### 9.3 Registration Is Not Settlement
+
+A successful registration proves only that the specified payment commitment was recorded under the Registry's rules.
+
+It does not prove:
+
+- That the customer paid.
+- That a transfer exists.
+- That a transfer is final.
+- That the merchant fulfilled an order.
+
+The Independent Verifier must separately verify settlement evidence.
+
+### 9.4 Immutability
+
+A registered Payment Intent must not be silently overwritten.
+
+Any invalidation, supersession, or correction must produce an explicit historical event under the Registry rules.
+
+The original Intent Hash and registration evidence must remain available.
+
+## 10. Payment Attempts and Reissuance
+
+### 10.1 One Intent, One Formal Settlement
+
+The v0.1 baseline defines one Payment Intent as one payment obligation with one formal settlement claim.
+
+Partial settlement and cumulative settlement are not supported.
+
+### 10.2 New Payment Attempts
+
+If a payment attempt must be replaced, the merchant must create a new Payment Intent with a new Payment Nonce and a new Payment ID according to the applicable order-obligation policy.
+
+The relationship between the old and new intents must be explicitly recorded.
+
+The old Intent must not be deleted or silently modified.
+
+### 10.3 Duplicate Transfers
+
+If multiple transfers appear to satisfy the same Payment Intent, the verifier must not arbitrarily choose one and report an unambiguous result.
+
+The applicable verification result must be `AMBIGUOUS` or `CONFLICT`, depending on the evidence and Registry state.
+
+The formal duplicate-claim rules are defined in the Payment Binding and Registry specifications.
+
+## 11. Privacy Considerations
+
+Payment Intent is a potentially public and portable evidence object.
+
+Merchants should avoid placing unnecessary personal information in:
+
+- Merchant Order Reference.
+- Payment metadata.
+- Public Registry fields.
+- Publicly accessible identity documents.
+
+Where appropriate, merchants may use opaque order references or privacy-preserving reference schemes.
+
+Any hashing or transformation of order references must be specified consistently so that independent implementations can reproduce Payment ID derivation.
+
+A plain hash of a low-entropy or predictable order reference may be vulnerable to guessing.
+
+Privacy mechanisms must not undermine deterministic verification.
+
+## 12. Error Handling and Validation
+
+A verifier must reject a Payment Intent when:
+
+- The protocol version is unsupported.
+- Required fields are missing.
+- Duplicate JSON keys are present.
+- Canonicalization fails.
+- The Payment ID does not match its derivation inputs.
+- A nonce is malformed.
+- The amount is zero, negative, or improperly encoded.
+- The chain or asset identifier is invalid.
+- The recipient address is invalid.
+- The Intent Hash does not match the canonical document.
+- The merchant signature is invalid.
+- The signing key is not valid under the applicable identity rules.
+- The Registry reference is inconsistent.
+- The Intent violates its validity constraints.
+
+A verifier must distinguish malformed input from unavailable evidence.
+
+Unavailable evidence must not automatically be interpreted as proof of fraud or proof of payment failure.
+
+## 13. Security Requirements
+
+Implementations must:
+
+- Generate nonces using a cryptographically secure random number generator.
+- Never reuse nonces where uniqueness is required.
+- Use deterministic canonical serialization.
+- Apply explicit domain separation to hash and signature operations.
+- Validate all field lengths and encodings.
+- Reject unsupported versions.
+- Preserve original signed documents.
+- Preserve historical merchant identity and key status evidence.
+- Verify Registry records independently.
+- Avoid trusting a merchant API as the sole source of payment truth.
+
+Ed25519 and SHA-256 are the proposed v0.1 baseline.
+
+Future cryptographic changes must follow the protocol's cryptographic agility requirements.
+
+## 14. Implementation Status and Open Issues
+
+This document is a protocol specification draft.
+
+The following items remain open and must be completed before implementation is considered interoperable:
+
+- Formal JSON Schema.
+- Exact nonce JSON encoding.
+- Exact chain reference registry.
+- Exact asset identifier format.
+- Canonical TRON address representation.
+- Maximum Intent lifetime.
+- Clock-skew and timestamp tolerance.
+- Exact CP-ENC-1 test vectors.
+- Exact JCS and Intent Hash test vectors.
+- Ed25519 signature test vectors.
+- Registry registration interface.
+- Payment Intent supersession rules.
+- Merchant address allocation requirements.
+- Cross-language SDK compatibility tests.
+
+No production-ready Payment Intent implementation is claimed.
+
+---

@@ -295,7 +295,6 @@ Pinned the primary Python, Node.js, Foundry, Solidity compiler, and direct crypt
 
 Added `reference/registry_events.py` to decode all v0.1 Registry events from normalized EVM RPC log objects. It validates event signature topics, indexed topic counts, static ABI word lengths, address padding, uint widths, enum values, expected Registry contract address, block/transaction metadata, and removed-log status. Added adversarial unit tests. This enables deterministic comparison of Registry events with signed identity history and payment/claim snapshots, but does not authenticate the RPC response, block inclusion, canonicality, or finality.
 
-
 ## P1 — RPC Observation integrity validation
 
 Added `schemas/rpc-observation.schema.json` and `reference/rpc_observation.py`. The validator checks the observation schema, canonical endpoint-origin shape, request SHA-256, raw-response SHA-256, strict JSON parsing (including duplicate-key rejection), and equality between the parsed response and the preserved raw bytes. E1 is enforced as the only output assurance level. Tests cover tampering and malformed observations. This establishes record integrity only; it does not prove that a provider response is true or that its source is independent.

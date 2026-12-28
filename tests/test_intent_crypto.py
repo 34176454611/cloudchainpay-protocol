@@ -102,6 +102,31 @@ class IntentCryptoTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             canonicalize_intent(changed)
 
+    def test_payment_intent_rejects_more_than_sixteen_options(self):
+        changed = copy.deepcopy(VECTOR["intent"])
+        template = changed["payment_options"][0]
+        changed["payment_options"] = []
+        for index in range(17):
+            option = copy.deepcopy(template)
+            option["option_id"] = "option-" + str(index)
+            changed["payment_options"].append(option)
+        with self.assertRaises(ValueError):
+            canonicalize_intent(changed)
+
+    def test_payment_option_amount_must_be_positive_canonical_integer_string(self):
+        for amount in ("0", "00", "01", "1.0", "-1", ""):
+            changed = copy.deepcopy(VECTOR["intent"])
+            changed["payment_options"][0]["amount_base_units"] = amount
+            with self.subTest(amount=amount):
+                with self.assertRaises(ValueError):
+                    canonicalize_intent(changed)
+
+    def test_noncanonical_merchant_id_is_rejected(self):
+        changed = copy.deepcopy(VECTOR["intent"])
+        changed["merchant_id"] = "dns:merchant"
+        with self.assertRaises(ValueError):
+            canonicalize_intent(changed)
+
     def test_asset_profile_reference_is_signed_and_versioned(self):
         asset_ref = VECTOR["intent"]["payment_options"][0]["asset_ref"]
         self.assertEqual(asset_ref["profile_id"], "asset.test.ethereum")

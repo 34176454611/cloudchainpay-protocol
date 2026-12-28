@@ -1,6 +1,8 @@
 import copy
 import hashlib
+import io
 import json
+import zipfile
 import unittest
 from pathlib import Path
 
@@ -9,6 +11,7 @@ from cryptography.hazmat.primitives.asymmetric.ed25519 import Ed25519PrivateKey
 
 from reference.intent_crypto import create_signature_envelope
 from reference.offline_preflight import preflight_receipt_document, preflight_receipt_package
+from reference.receipt_archive import preflight_receipt_archive
 from reference.profile_resolution import (
     compute_asset_profile_hash,
     compute_chain_profile_hash,
@@ -263,6 +266,24 @@ class OfflinePreflightTests(unittest.TestCase):
             item["reason_code"] == "RECEIPT_SCHEMA_INVALID"
             for item in result["reason_details"]
         ))
+
+
+    def test_zip_receipt_archive_preflight(self):
+        output = io.BytesIO()
+        raw_receipt = json.dumps(self.receipt, separators=(",", ":")).encode("utf-8")
+        with zipfile.ZipFile(output, "w", compression=zipfile.ZIP_DEFLATED) as archive:
+            archive.writestr("receipt.json", raw_receipt)
+            archive.writestr("evidence/fixture.bin", self.raw_file)
+        result = preflight_receipt_archive(
+            output.getvalue(),
+            raw_public_key(self.merchant_seed),
+            raw_public_key(self.issuer_seed),
+            [self.chain_profile],
+            [self.asset_profile],
+        )
+        self.assertEqual(result["final_status"], "INDETERMINATE")
+        self.assertEqual(result["archive"]["file_count"], 2)
+        self.assertEqual(result["predicates"]["evidence_manifest"], "PASS")
 
 
 if __name__ == "__main__":

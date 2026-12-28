@@ -101,11 +101,11 @@ class RegistryStateModel:
             raise ValueError("a payment with a claim cannot be cancelled")
         record["status"] = "CANCELLED"
 
-    def invalidate_registration(self, payment_id, caller, reason_code):
+    def invalidate_registration(self, payment_id, caller, reason_code, now):
         record = self.registrations[payment_id]
         if caller != record["authority"]:
             raise ValueError("caller is not the current merchant Registry Authority")
-        if record["status"] != "REGISTERED" or payment_id in self.claims:
+        if self.effective_status(payment_id, now) != "REGISTERED" or payment_id in self.claims:
             raise ValueError("registration is not eligible for invalidation")
         if not isinstance(reason_code, str) or not reason_code:
             raise ValueError("reason_code is required")

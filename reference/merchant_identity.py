@@ -130,10 +130,16 @@ def validate_identity_record(record):
         raise ValueError("domain challenge_id must be non-empty")
     if not isinstance(domain.get("challenge_value"), str) or not HEX_32.fullmatch(domain["challenge_value"]):
         raise ValueError("domain challenge_value must be 256-bit lowercase hex")
-    if set(domain.get("methods", [])) != {"https", "dns_txt"}:
+    methods = domain.get("methods")
+    if not isinstance(methods, list) or set(methods) != {"https", "dns_txt"} or len(methods) != 2:
         raise ValueError("v0.1 domain binding requires both HTTPS and DNS TXT methods")
     evidence_ids = domain.get("evidence_item_ids")
-    if not isinstance(evidence_ids, list) or len(evidence_ids) < 2 or len(set(evidence_ids)) != len(evidence_ids):
+    if (
+        not isinstance(evidence_ids, list)
+        or len(evidence_ids) < 2
+        or not all(isinstance(item, str) and item for item in evidence_ids)
+        or len(set(evidence_ids)) != len(evidence_ids)
+    ):
         raise ValueError("domain challenge must reference at least two unique evidence items")
     observed = _parse_timestamp(domain.get("observed_at"), "domain_binding.observed_at")
     expires = _parse_timestamp(domain.get("expires_at"), "domain_binding.expires_at")
@@ -165,6 +171,8 @@ def validate_identity_record(record):
             effective_time = _parse_timestamp(effective, "merchant_signing_key.status_effective_at")
             if effective_time < valid_from or effective_time > issued:
                 raise ValueError("signing key status effective time is inconsistent with identity record issuance")
+            if not isinstance(key.get("reason_code"), str) or not re.fullmatch(r"[A-Z][A-Z0-9_]{2,63}", key["reason_code"]):
+                raise ValueError("superseded or revoked signing keys require a reason code")
         key_map[key_id] = key
 
     signature = record.get("signature")
@@ -248,6 +256,9 @@ def validate_identity_record_chain(records):
                 raise ValueError("Registry deployment identity must remain stable in one identity history")
 
         current_keys = result["merchant_signing_keys"]
+        for key_id, current_key in current_keys.items():
+            if key_id not in previous_keys and current_key["status"] != "ACTIVE":
+                raise ValueError("new Merchant Signing Keys must enter history as ACTIVE")
         for key_id, previous_key in previous_keys.items():
             if key_id not in current_keys:
                 raise ValueError("historical signing keys must remain in subsequent identity records")

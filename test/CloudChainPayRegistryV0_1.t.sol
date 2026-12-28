@@ -239,6 +239,18 @@ contract CloudChainPayRegistryV0_1Test {
     function testNamespaceIsDeploymentAndChainScoped() public view {
         require(registry.registryNamespaceId() != bytes32(0), "namespace is zero");
         require(registry.registrySchemaVersion() == 1, "wrong schema version");
+        bytes32 namespaceDomain = keccak256(bytes("CLOUDCHAINPAY-REGISTRY-NAMESPACE-V1"));
+        bytes32 expectedNamespace = keccak256(abi.encode(
+            namespaceDomain,
+            block.chainid,
+            address(registry),
+            uint32(1),
+            keccak256(bytes("0.1"))
+        ));
+        require(
+            registry.registryNamespaceId() == expectedNamespace,
+            "Registry Namespace derivation mismatch"
+        );
         require(
             keccak256(bytes(registry.protocolVersion())) == keccak256(bytes("0.1")),
             "wrong protocol version"

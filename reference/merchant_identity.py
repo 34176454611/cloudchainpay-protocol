@@ -13,7 +13,6 @@ from cryptography.exceptions import InvalidSignature
 from cryptography.hazmat.primitives.asymmetric.ed25519 import Ed25519PublicKey
 
 
-MERCHANT_ID_DOMAIN = b"CLOUDCHAINPAY-MERCHANT-ID-V1\x00"
 IDENTITY_HASH_DOMAIN = b"CCP-MERCHANT-IDENTITY-RECORD-HASH-V1\x00"
 IDENTITY_SIGN_DOMAIN = b"CCP-MERCHANT-IDENTITY-SIGN-V1\x00"
 MERCHANT_ID_PATTERN = re.compile(
@@ -279,3 +278,31 @@ def validate_identity_record_chain(records):
         "merchant_signing_keys": validated[-1]["merchant_signing_keys"],
         "domain_control_status": "NOT_INDEPENDENTLY_VERIFIED_BY_THIS_HELPER",
     }
+
+
+
+def validate_registry_identity_event(identity_history, event):
+    """Compare a verified identity-history snapshot with a normalized Registry event.
+
+    The caller remains responsible for authenticating the event against the
+    correct canonical Registry deployment and finalized block.
+    """
+    if not isinstance(identity_history, dict) or not isinstance(event, dict):
+        raise TypeError("identity history and Registry event must be objects")
+    authority = identity_history["registry_authority"]
+    expected = {
+        "merchant_id_hash": identity_history["merchant_id_hash"],
+        "authority_address": authority["authority_address"],
+        "authority_epoch": authority["authority_epoch"],
+        "registry_namespace_id": authority["registry_namespace_id"],
+        "registry_address": authority["registry_address"],
+    }
+    for field, value in expected.items():
+        if event.get(field) != value:
+            raise ValueError("Registry event " + field + " does not match signed identity history")
+    if authority["authority_status"] == "ACTIVE":
+        if event.get("identity_record_hash") != identity_history["identity_record_hash"]:
+            raise ValueError("Registry event identity_record_hash does not match signed identity record")
+    elif event.get("event_type") != "MerchantAuthorityRevoked":
+        raise ValueError("revoked identity authority must be matched to a revocation event")
+    return True

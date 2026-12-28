@@ -38,6 +38,8 @@ def verify_registry_claim_history(
     expected_registry_address,
     expected_registry_namespace_id,
     expected_payment_id_hash,
+    expected_merchant_id_hash,
+    expected_intent_hash,
     expected_transfer_locator_hash,
     expected_option_id_hash,
     expected_claimant,
@@ -65,6 +67,8 @@ def verify_registry_claim_history(
             raise ValueError(name + " must be boolean")
 
     payment_hash = _hex32(expected_payment_id_hash, "expected_payment_id_hash")
+    expected_merchant_hash = _hex32(expected_merchant_id_hash, "expected_merchant_id_hash")
+    expected_intent = _hex32(expected_intent_hash, "expected_intent_hash")
     locator_hash = _hex32(expected_transfer_locator_hash, "expected_transfer_locator_hash")
     option_hash = _hex32(expected_option_id_hash, "expected_option_id_hash")
     namespace_id = _hex32(expected_registry_namespace_id, "expected_registry_namespace_id")
@@ -117,6 +121,10 @@ def verify_registry_claim_history(
         )
     registration = registrations[0]
     merchant_hash = registration["merchant_id_hash"]
+    if merchant_hash != expected_merchant_hash:
+        raise RegistryClaimVerificationError("PaymentRegistered Merchant ID does not match expected Merchant ID")
+    if registration["intent_hash"] != expected_intent:
+        raise RegistryClaimVerificationError("PaymentRegistered Intent Hash does not match expected Intent")
 
     target_claims = [
         event for event in decoded_events
@@ -195,6 +203,7 @@ def verify_registry_claim_history(
         "registry_address": next(iter(registry_addresses)),
         "payment_id_hash": payment_hash,
         "merchant_id_hash": merchant_hash,
+        "intent_hash": expected_intent,
         "transfer_locator_hash": locator_hash,
         "option_id_hash": option_hash,
         "claimant": expected_claimant,

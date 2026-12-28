@@ -133,6 +133,21 @@ def preflight_receipt_archive(
     receipt_bytes, evidence_files, metadata = extract_receipt_archive(
         archive_bytes, **archive_limits
     )
+    from reference.intent_crypto import parse_json_document
+    receipt_document = parse_json_document(receipt_bytes)
+    if not isinstance(receipt_document, dict):
+        raise ValueError("Receipt archive root document must be a JSON object")
+    manifest = receipt_document.get("evidence_manifest")
+    if isinstance(manifest, dict) and isinstance(manifest.get("entries"), list):
+        expected_embedded_paths = {
+            entry.get("path")
+            for entry in manifest["entries"]
+            if isinstance(entry, dict) and entry.get("external_reference", False) is False
+            and isinstance(entry.get("path"), str)
+        }
+        unreferenced_paths = set(evidence_files).difference(expected_embedded_paths)
+        if unreferenced_paths:
+            raise ValueError("Receipt archive contains files not referenced by the Evidence Manifest")
     result = preflight_receipt_document(
         receipt_bytes,
         evidence_files,

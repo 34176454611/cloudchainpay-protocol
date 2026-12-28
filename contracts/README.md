@@ -56,3 +56,7 @@ The contract has no owner/admin, pause, upgrade, or recovery surface, consistent
 The repository includes a Foundry test suite at `test/CloudChainPayRegistryV0_1.t.sol` covering Merchant Identity Record version anchoring, authority rotation/revocation, permanent recipient and Transfer Locator reservations, exclusive expiry, settlement claim invalidation, active/expired replacement, and replacement rollback atomicity. CI runs `forge test` using the pinned Solidity compiler version in `foundry.toml`.
 
 The suite includes deterministic state-transition tests and fuzz properties for permanent recipient reservation, Transfer Locator uniqueness, Payment ID uniqueness, and Namespace separation. CI runs 512 fuzz cases per fuzz test. This is not exhaustive invariant coverage, formal verification, gas audit, or independent security review.
+
+## Reproducible compiler configuration
+
+`foundry.toml` pins Solidity 0.8.24, Cancun EVM target, optimizer settings, via-IR compilation, and metadata/bytecode-hash behavior. Any future deployment review MUST reproduce and publish the exact compiler version, configuration, creation bytecode, runtime bytecode, and deployed code hash. The current CI compilation is a syntax/build check, not a deployment artifact approval.

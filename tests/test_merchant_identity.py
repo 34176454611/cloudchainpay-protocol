@@ -370,21 +370,32 @@ class MerchantIdentityTests(unittest.TestCase):
             validate_identity_record_chain([self.record1, record2, record3])
 
 
+    def _intent_and_vector_seed(self):
+        VECTOR = json.loads((ROOT / "tests/vectors/payment-intent-crypto-v0.1.json").read_text())
+        private_seed = bytes.fromhex(VECTOR["test_only_private_seed_hex"])
+        key = copy.deepcopy(self.key1)
+        key["public_key"] = VECTOR["public_key_hex"]
+        return VECTOR, private_seed, key
+
     def test_intent_signature_is_authorized_by_identity_snapshot_at_issued_at(self):
         from reference.intent_crypto import create_signature_envelope
         from reference.merchant_identity import authorize_intent_signature
         from reference.payment_id import derive_payment_id
-        VECTOR = json.loads((ROOT / "tests/vectors/payment-intent-crypto-v0.1.json").read_text())
 
+        VECTOR, private_seed, key = self._intent_and_vector_seed()
+        record = signed_record(
+            1, None, "0x" + "11" * 20, 1, "ACTIVE", [key],
+            "challenge-auth-1", "11" * 32,
+            "2026-12-28T00:00:00Z", "2026-12-29T00:00:00Z",
+            "2026-12-28T00:05:00Z",
+        )
         intent = copy.deepcopy(VECTOR["intent"])
         intent["issued_at"] = "2026-12-28T00:06:00Z"
         intent["payment_id"] = derive_payment_id(
             intent["merchant_id"], intent["order_reference"], bytes.fromhex(intent["order_nonce"])
         )
-        envelope = create_signature_envelope(
-            intent, "merchant-key-1", SIGNING_SEED_1
-        )
-        result = authorize_intent_signature(intent, envelope, [self.record1])
+        envelope = create_signature_envelope(intent, "merchant-key-1", private_seed)
+        result = authorize_intent_signature(intent, envelope, [record])
         self.assertTrue(result["authorized"])
         self.assertEqual(result["identity_snapshot_version"], 1)
         self.assertFalse(result["trusted_issuance_time"])
@@ -394,30 +405,11 @@ class MerchantIdentityTests(unittest.TestCase):
         from reference.intent_crypto import create_signature_envelope
         from reference.merchant_identity import authorize_intent_signature
         from reference.payment_id import derive_payment_id
-        VECTOR = json.loads((ROOT / "tests/vectors/payment-intent-crypto-v0.1.json").read_text())
 
-        intent = copy.deepcopy(VECTOR["intent"])
-        intent["issued_at"] = "2026-12-28T00:06:00Z"
-        intent["payment_id"] = derive_payment_id(
-            intent["merchant_id"], intent["order_reference"], bytes.fromhex(intent["order_nonce"])
-        )
-        envelope = create_signature_envelope(
-            intent, "unregistered-key", SIGNING_SEED_1
-        )
-        with self.assertRaisesRegex(ValueError, "absent from the identity snapshot"):
-            authorize_intent_signature(intent, envelope, [self.record1])
-
-    def test_intent_signature_rejects_key_not_yet_valid(self):
-        from reference.intent_crypto import create_signature_envelope
-        from reference.merchant_identity import authorize_intent_signature
-        from reference.payment_id import derive_payment_id
-        VECTOR = json.loads((ROOT / "tests/vectors/payment-intent-crypto-v0.1.json").read_text())
-
-        key = copy.deepcopy(self.key1)
-        key["valid_from"] = "2026-12-28T00:07:00Z"
+        VECTOR, private_seed, key = self._intent_and_vector_seed()
         record = signed_record(
             1, None, "0x" + "11" * 20, 1, "ACTIVE", [key],
-            "challenge-3", "03" * 32,
+            "challenge-auth-2", "12" * 32,
             "2026-12-28T00:00:00Z", "2026-12-29T00:00:00Z",
             "2026-12-28T00:05:00Z",
         )
@@ -426,9 +418,29 @@ class MerchantIdentityTests(unittest.TestCase):
         intent["payment_id"] = derive_payment_id(
             intent["merchant_id"], intent["order_reference"], bytes.fromhex(intent["order_nonce"])
         )
-        envelope = create_signature_envelope(
-            intent, "merchant-key-1", SIGNING_SEED_1
+        envelope = create_signature_envelope(intent, "unregistered-key", private_seed)
+        with self.assertRaisesRegex(ValueError, "absent from the identity snapshot"):
+            authorize_intent_signature(intent, envelope, [record])
+
+    def test_intent_signature_rejects_key_not_yet_valid(self):
+        from reference.intent_crypto import create_signature_envelope
+        from reference.merchant_identity import authorize_intent_signature
+        from reference.payment_id import derive_payment_id
+
+        VECTOR, private_seed, key = self._intent_and_vector_seed()
+        key["valid_from"] = "2026-12-28T00:07:00Z"
+        record = signed_record(
+            1, None, "0x" + "11" * 20, 1, "ACTIVE", [key],
+            "challenge-auth-3", "13" * 32,
+            "2026-12-28T00:00:00Z", "2026-12-29T00:00:00Z",
+            "2026-12-28T00:08:00Z",
         )
+        intent = copy.deepcopy(VECTOR["intent"])
+        intent["issued_at"] = "2026-12-28T00:09:00Z"
+        intent["payment_id"] = derive_payment_id(
+            intent["merchant_id"], intent["order_reference"], bytes.fromhex(intent["order_nonce"])
+        )
+        envelope = create_signature_envelope(intent, "merchant-key-1", private_seed)
         with self.assertRaisesRegex(ValueError, "not yet valid"):
             authorize_intent_signature(intent, envelope, [record])
 
@@ -436,30 +448,36 @@ class MerchantIdentityTests(unittest.TestCase):
         from reference.intent_crypto import create_signature_envelope
         from reference.merchant_identity import authorize_intent_signature
         from reference.payment_id import derive_payment_id
-        VECTOR = json.loads((ROOT / "tests/vectors/payment-intent-crypto-v0.1.json").read_text())
 
-        old_key = copy.deepcopy(self.key1)
-        old_key.update({
+        VECTOR, private_seed, key = self._intent_and_vector_seed()
+        first_record = signed_record(
+            1, None, "0x" + "11" * 20, 1, "ACTIVE", [key],
+            "challenge-auth-4", "14" * 32,
+            "2026-12-28T00:00:00Z", "2026-12-29T00:00:00Z",
+            "2026-12-28T00:05:00Z",
+        )
+        superseded = copy.deepcopy(key)
+        superseded.update({
             "status": "SUPERSEDED",
             "status_effective_at": "2026-12-28T00:30:00Z",
             "reason_code": "KEY_ROTATED",
         })
-        record = signed_record(
-            1, None, "0x" + "11" * 20, 1, "ACTIVE", [old_key],
-            "challenge-4", "04" * 32,
-            "2026-12-28T00:00:00Z", "2026-12-29T00:00:00Z",
-            "2026-12-28T00:05:00Z",
+        second_record = signed_record(
+            2, compute_identity_record_hash(first_record).hex(),
+            "0x" + "11" * 20, 1, "ACTIVE", [superseded],
+            "challenge-auth-5", "15" * 32,
+            "2026-12-28T00:35:00Z", "2026-12-29T00:00:00Z",
+            "2026-12-28T00:40:00Z",
         )
         intent = copy.deepcopy(VECTOR["intent"])
         intent["issued_at"] = "2026-12-28T00:20:00Z"
         intent["payment_id"] = derive_payment_id(
             intent["merchant_id"], intent["order_reference"], bytes.fromhex(intent["order_nonce"])
         )
-        envelope = create_signature_envelope(
-            intent, "merchant-key-1", SIGNING_SEED_1
-        )
-        result = authorize_intent_signature(intent, envelope, [record])
+        envelope = create_signature_envelope(intent, "merchant-key-1", private_seed)
+        result = authorize_intent_signature(intent, envelope, [first_record, second_record])
         self.assertTrue(result["authorized"])
+        self.assertEqual(result["identity_snapshot_version"], 1)
 
 
 if __name__ == "__main__":

@@ -138,7 +138,6 @@ class RegistryStateTests(unittest.TestCase):
     def test_replacement_of_expired_registration_preserves_expired_state(self):
         model = RegistryStateModel()
         register(model, PAYMENT_A, INTENT_A, commitments=[RECIPIENT_A], expires_at=200)
-        register(model, PAYMENT_B, INTENT_B, commitments=[RECIPIENT_B], expires_at=300)
         link = model.replace_payment(PAYMENT_A, PAYMENT_B, PAYMENT_A, INTENT_B, "dns:merchant.example", "order-1", AUTHORITY, [option("option-0", RECIPIENT_B)], 300, "retry", now=200)
         self.assertEqual(link["previous_registration_state"], "EXPIRED")
         self.assertEqual(model.registrations[PAYMENT_A]["status"], "EXPIRED")

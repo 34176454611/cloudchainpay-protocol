@@ -31,6 +31,9 @@ jobs:
           python -m json.tool schemas/payment-intent.schema.json > /dev/null
           python -m json.tool schemas/payment-receipt.schema.json > /dev/null
 
+      - name: Compile draft Solidity interface
+        run: npx --yes solc@0.8.24 --bin contracts/ICloudChainPayRegistryV0_1.sol -o /tmp/cloudchainpay-solc-output
+
       - name: Markdown lint
         run: |
           npx --yes markdownlint-cli2 README.md REVISION_NOTES.md LICENSE-STATUS.md "docs/specs/v0.1/*.md" "docs/adr/*.md" "tests/*.md"

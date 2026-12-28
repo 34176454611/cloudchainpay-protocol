@@ -55,20 +55,20 @@ contract CloudChainPayRegistryV0_1 is ICloudChainPayRegistryV0_1 {
         );
     }
 
-    function protocolVersion() external pure returns (string memory) {
+    function protocolVersion() external pure override returns (string memory) {
         return "0.1";
     }
 
-    function registrySchemaVersion() external pure returns (uint32) {
+    function registrySchemaVersion() external pure override returns (uint32) {
         return SCHEMA_VERSION;
     }
 
-    function registryNamespaceId() external view returns (bytes32) {
+    function registryNamespaceId() external view override returns (bytes32) {
         return _namespaceId;
     }
 
     function registerMerchant(bytes32 merchantIdHash, bytes32 identityRecordHash)
-        external
+        external override
     {
         require(merchantIdHash != bytes32(0), "ZERO_MERCHANT");
         require(identityRecordHash != bytes32(0), "ZERO_IDENTITY_RECORD");
@@ -84,7 +84,7 @@ contract CloudChainPayRegistryV0_1 is ICloudChainPayRegistryV0_1 {
         bytes32 merchantIdHash,
         address newAuthority,
         bytes32 identityRecordHash
-    ) external {
+    ) external override {
         MerchantAuthorityData storage merchant = _merchantAuthorities[merchantIdHash];
         _requireMerchantAuthority(merchant);
         require(newAuthority != address(0), "ZERO_NEW_AUTHORITY");
@@ -100,7 +100,7 @@ contract CloudChainPayRegistryV0_1 is ICloudChainPayRegistryV0_1 {
     }
 
     function revokeMerchantAuthority(bytes32 merchantIdHash, bytes32 reasonCodeHash)
-        external
+        external override
     {
         MerchantAuthorityData storage merchant = _merchantAuthorities[merchantIdHash];
         _requireMerchantAuthority(merchant);
@@ -112,12 +112,12 @@ contract CloudChainPayRegistryV0_1 is ICloudChainPayRegistryV0_1 {
         );
     }
 
-    function registerPayment(PaymentRegistrationInput calldata input) external {
+    function registerPayment(PaymentRegistrationInput calldata input) external override {
         require(input.replacesPaymentIdHash == bytes32(0), "USE_REPLACE_PAYMENT");
         _registerPayment(input);
     }
 
-    function expirePayment(bytes32 paymentIdHash) external {
+    function expirePayment(bytes32 paymentIdHash) external override {
         PaymentData storage payment = _payments[paymentIdHash];
         require(payment.status == PaymentStatus.REGISTERED, "NOT_REGISTERED");
         require(block.timestamp >= payment.expiresAt, "NOT_EXPIRED");
@@ -125,7 +125,7 @@ contract CloudChainPayRegistryV0_1 is ICloudChainPayRegistryV0_1 {
         emit PaymentExpired(paymentIdHash);
     }
 
-    function cancelPayment(bytes32 paymentIdHash, bytes32 reasonCodeHash) external {
+    function cancelPayment(bytes32 paymentIdHash, bytes32 reasonCodeHash) external override {
         PaymentData storage payment = _payments[paymentIdHash];
         _requirePaymentAuthority(payment);
         require(reasonCodeHash != bytes32(0), "ZERO_REASON");
@@ -138,7 +138,7 @@ contract CloudChainPayRegistryV0_1 is ICloudChainPayRegistryV0_1 {
     function invalidatePaymentRegistration(
         bytes32 paymentIdHash,
         bytes32 reasonCodeHash
-    ) external {
+    ) external override {
         PaymentData storage payment = _payments[paymentIdHash];
         _requirePaymentAuthority(payment);
         require(reasonCodeHash != bytes32(0), "ZERO_REASON");
@@ -166,7 +166,7 @@ contract CloudChainPayRegistryV0_1 is ICloudChainPayRegistryV0_1 {
         bytes32 previousPaymentIdHash,
         PaymentRegistrationInput calldata replacementInput,
         bytes32 replacementReasonCodeHash
-    ) external {
+    ) external override {
         PaymentData storage previous = _payments[previousPaymentIdHash];
         _requirePaymentAuthority(previous);
         require(replacementReasonCodeHash != bytes32(0), "ZERO_REASON");
@@ -234,7 +234,7 @@ contract CloudChainPayRegistryV0_1 is ICloudChainPayRegistryV0_1 {
         bytes32 intentHash,
         bytes32 optionIdHash,
         bytes32 transferLocatorHash
-    ) external {
+    ) external override {
         PaymentData storage payment = _payments[paymentIdHash];
         _requirePaymentAuthority(payment);
         require(payment.status == PaymentStatus.REGISTERED, "NOT_REGISTERED");
@@ -263,7 +263,7 @@ contract CloudChainPayRegistryV0_1 is ICloudChainPayRegistryV0_1 {
     }
 
     function invalidateSettlementClaim(bytes32 paymentIdHash, bytes32 reasonCodeHash)
-        external
+        external override
     {
         PaymentData storage payment = _payments[paymentIdHash];
         _requirePaymentAuthority(payment);
@@ -282,7 +282,7 @@ contract CloudChainPayRegistryV0_1 is ICloudChainPayRegistryV0_1 {
 
     function getPaymentRegistration(bytes32 paymentIdHash)
         external
-        view
+        view override
         returns (PaymentRegistrationView memory result)
     {
         PaymentData storage payment = _payments[paymentIdHash];
@@ -309,7 +309,7 @@ contract CloudChainPayRegistryV0_1 is ICloudChainPayRegistryV0_1 {
 
     function getSettlementClaim(bytes32 paymentIdHash)
         external
-        view
+        view override
         returns (SettlementClaimView memory)
     {
         return _claims[paymentIdHash];
@@ -317,7 +317,7 @@ contract CloudChainPayRegistryV0_1 is ICloudChainPayRegistryV0_1 {
 
     function getReplacementLink(bytes32 previousPaymentIdHash)
         external
-        view
+        view override
         returns (ReplacementLinkView memory)
     {
         return _replacementLinks[previousPaymentIdHash];
@@ -325,7 +325,7 @@ contract CloudChainPayRegistryV0_1 is ICloudChainPayRegistryV0_1 {
 
     function getRecipientReservationOwner(bytes32 recipientCommitment)
         external
-        view
+        view override
         returns (bytes32)
     {
         return _recipientOwners[recipientCommitment];
@@ -333,7 +333,7 @@ contract CloudChainPayRegistryV0_1 is ICloudChainPayRegistryV0_1 {
 
     function getTransferLocatorOwner(bytes32 transferLocatorHash)
         external
-        view
+        view override
         returns (bytes32)
     {
         return _transferLocatorOwners[transferLocatorHash];
@@ -341,7 +341,7 @@ contract CloudChainPayRegistryV0_1 is ICloudChainPayRegistryV0_1 {
 
     function getMerchantAuthority(bytes32 merchantIdHash)
         external
-        view
+        view override
         returns (address authority, uint32 authorityEpoch, bool active)
     {
         MerchantAuthorityData storage merchant = _merchantAuthorities[merchantIdHash];

@@ -418,3 +418,46 @@ The following items remain to be specified and tested:
 No production-ready identity verification capability is claimed by this draft.
 
 ---
+
+
+**Document governance:** Status: Draft. Version: 0.1. Last Updated: 2026-12-28. Implementation Status: Specification draft; not production-ready.
+
+
+---
+
+## 15. Normative Reconciliation Addendum — Stable Merchant Identity
+
+**Status:** Draft normative clarification. This section controls over inconsistent earlier proposals.
+
+### 15.1 Stable Merchant ID
+
+Merchant ID is the stable identifier for the merchant identity namespace. It MUST NOT be derived from, or change with, a Merchant Signing Key, Registry Authority account, Receipt Issuer Key, domain-control challenge, or key rotation.
+
+The v0.1 DNS-based representation MAY be used as a human-readable Merchant ID, but the DNS name is not a permanent cryptographic trust anchor. The identity record MUST separately identify the cryptographic identity anchor and the Registry authorization relationship.
+
+### 15.2 Identity Anchor and Identity Record
+
+A Merchant Identity Record MUST bind:
+- Stable Merchant ID.
+- Identity Record version and predecessor reference, where applicable.
+- Identity anchor public-key fingerprint.
+- Authorized Merchant Signing Keys and their key identifiers, algorithms, validity intervals, and status history.
+- Registry Authority account or explicit Registry authorization relationship on the selected Registry Host.
+- Domain Binding Evidence, if used, including challenge method, evidence reference, observation time, and validity/status.
+- Record creation and supersession context.
+
+The identity anchor MUST be cryptographically verifiable and MUST remain distinct from operational signing keys. The exact recovery and rotation mechanism for the identity anchor remains a v0.1 implementation blocker unless specified by a later normative identity profile.
+
+### 15.3 Domain Binding Is Time-Bounded Evidence
+
+DNS and HTTPS control challenges demonstrate control of a domain at an observation time. They MUST be treated as time-bounded binding evidence, not permanent proof of legal identity or permanent domain control.
+
+A verifier MUST record when the domain evidence was observed and MUST evaluate whether it was valid under the applicable identity policy. Domain expiration, transfer, DNS control loss, or revocation MUST trigger an identity-status reassessment. Historical receipts MUST preserve the domain evidence and observation time used at issuance; a later domain transfer MUST NOT silently rewrite historical evidence.
+
+### 15.4 Non-Domain Identity
+
+A future or deployment-specific identity profile MAY define a Merchant ID that does not depend on DNS. Such identifiers MUST be collision-resistant within the relevant Registry Namespace and MUST bind to a verifiable identity anchor. This addendum does not define a final non-domain identifier syntax.
+
+### 15.5 Historical Verification
+
+A verifier MUST resolve the identity record and authorized signing-key history applicable to the signed Intent. It MUST NOT require the current domain or current signing key to be identical to the historical values. If historical authorization cannot be established, the result MUST be indeterminate rather than inferred from the current identity document alone.

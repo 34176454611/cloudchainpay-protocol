@@ -576,3 +576,23 @@ The third-revision branch freezes the draft v0.1 Payment Intent cryptographic by
 The reference tests MUST verify the canonical bytes, hash, signature message, signature generation, and signature verification against this vector. Negative tests MUST reject duplicate JSON keys, floating-point values, non-NFC Order Reference values, Payment ID mismatch, altered signed fields, malformed signatures, and non-canonical encodings.
 
 The deterministic private seed included in the vector is intentionally public test material. It MUST NOT be used for any merchant identity or real payment. The vector is a Python reference target; at least one independent implementation in another language MUST reproduce the same canonical bytes, hash, and Ed25519 verification result before cross-language interoperability can be claimed.
+
+
+---
+
+## 18. Normative Reconciliation Addendum — Source-Independence Conformance Cases
+
+The conformance suite MUST include deterministic tests for the operational source-independence rules in CCP-SPEC-010 Section 18 and the policy behavior in CCP-SPEC-007 Section 18. At minimum, the suite MUST cover:
+
+- One source record produces aggregate S0; no source records produce UNKNOWN.
+- Repeated endpoint/source identity produces S0.
+- Different provider brands with a known shared upstream dependency produce S0.
+- Different endpoints under one verified operator produce S1.
+- Distinct verified operators with direct node operation but without documented infrastructure separation produce S2.
+- Distinct verified operators with documented independent infrastructure and no known shared upstream dependency produce S3.
+- Missing or unverified operator identity produces UNKNOWN.
+- Multi-source aggregate classification uses the weakest pairwise relationship; an UNKNOWN required pair makes the aggregate UNKNOWN.
+- A policy requiring S2 or two distinct verified operators MUST reject a single source and MUST reject two endpoints belonging to the same operator.
+- E1/E2/E3 evidence assurance and S0/S1/S2/S3/UNKNOWN source independence MUST be tested as separate dimensions.
+
+The machine-readable Evidence Source Record schema is `schemas/evidence-source-record.schema.json`. The Python reference classifier and deterministic tests are supporting draft artifacts; they do not establish live provider topology or guarantee source honesty.

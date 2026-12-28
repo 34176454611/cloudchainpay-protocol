@@ -133,12 +133,19 @@ contract CloudChainPayRegistryV0_1 is ICloudChainPayRegistryV0_1 {
         );
     }
 
-    function revokeMerchantAuthority(bytes32 merchantIdHash, bytes32 reasonCodeHash)
-        external override
-    {
+    function revokeMerchantAuthority(
+        bytes32 merchantIdHash,
+        bytes32 previousIdentityRecordHash,
+        bytes32 newIdentityRecordHash,
+        uint64 newIdentityVersion,
+        bytes32 reasonCodeHash
+    ) external override {
         MerchantAuthorityData storage merchant = _merchantAuthorities[merchantIdHash];
         _requireMerchantAuthority(merchant);
         require(reasonCodeHash != bytes32(0), "ZERO_REASON");
+        _advanceIdentityRecord(
+            merchant, previousIdentityRecordHash, newIdentityRecordHash, newIdentityVersion
+        );
         address previous = merchant.authority;
         merchant.active = false;
         emit MerchantAuthorityRevoked(

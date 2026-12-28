@@ -693,7 +693,7 @@ A transaction included before expiry but finalized afterward MUST be evaluated u
 
 ### 17.7 Required Field Names
 
-For the v0.1 third-revision data model, the normative top-level field names are `protocol_version`, `merchant_id`, `payment_id`, `order_reference`, `order_nonce`, `payment_nonce`, `payment_options`, `issued_at`, `expires_at`, and the signature envelope. Each `payment_options[]` entry MUST contain `option_id`, `chain_ref`, `asset_ref`, `recipient`, `amount_base_units`, `binding_profile`, and `finality_profile`. Earlier single-chain fields such as top-level `chain_ref`, `asset_id`, `amount`, and `binding_mode` are superseded by the option structure.
+For the v0.1 third-revision data model, the normative top-level field names are `protocol_version`, `merchant_id`, `payment_id`, `order_reference`, `order_nonce`, `payment_nonce`, `payment_options`, `issued_at`, `expires_at`, and the signature envelope. Each `payment_options[]` entry MUST contain `option_id`, `chain_ref`, `asset_ref`, `recipient`, `recipient_commitment`, `amount_base_units`, `binding_profile`, and `finality_profile`. Earlier single-chain fields such as top-level `chain_ref`, `asset_id`, `amount`, and `binding_mode` are superseded by the option structure.
 
 **Document governance:** Status: Draft. Version: 0.1. Last Updated: 2026-12-28. Dependencies: CCP-SPEC-001 through CCP-SPEC-012 as applicable. Implementation Status: Specification draft; not production-ready.
 
@@ -773,3 +773,26 @@ Failure at any step MUST prevent a successful commitment-verification result. Mi
 ### 18.8 Implementation Boundary
 
 The reference helper and vector establish a reproducible Python test target for this draft profile. They do not prove independent cross-language interoperability, key lifecycle correctness, Registry state, blockchain payment, finality, or production security. Cross-language execution of the vector and integration with historical identity verification remain conformance gates.
+
+
+---
+
+## 19. Normative Reconciliation Addendum — CP-RC-1 Recipient Commitment
+
+Each v0.1 Address Binding option MUST include `recipient_commitment`. Its value MUST be computed from the ChainRef and the canonical recipient string, using the exact tagged-field encoding:
+
+```text
+Encode(tag, value) = tag || uint32_be(length(value)) || value
+
+M = Encode(0x01, ASCII("CLOUDCHAINPAY-RECIPIENT-COMMITMENT-V1"))
+ || Encode(0x02, UTF8(chain_ref))
+ || Encode(0x03, UTF8(canonical_recipient))
+
+RecipientCommitment = SHA256(M)
+```
+
+The commitment is represented as 64 lowercase hexadecimal characters. The AssetRef MUST NOT be included in the preimage. The same chain/address therefore has the same RecipientCommitment across different assets, while the same address string on different chains has different commitments.
+
+The recipient string MUST already be canonical under the referenced Chain Profile. A verifier MUST reject non-canonical recipient strings and MUST recompute the commitment; it MUST NOT trust a merchant-supplied commitment without recomputation. The RecipientCommitment is part of the signed Payment Intent and MUST be covered by the Intent Hash and Ed25519 signature.
+
+The CP-RC-1 known-answer vector is `CP-RECIPIENT-COMMITMENT-001` in `tests/vectors/recipient-commitment-v0.1.json`. The Payment Intent cryptographic vector has been updated to include `recipient_commitment`. A Registry reservation is keyed by RecipientCommitment within its Namespace and is permanent; details are specified by CCP-SPEC-006 Section 18.

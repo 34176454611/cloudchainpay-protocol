@@ -85,6 +85,12 @@ class AssetProfileResolutionTests(unittest.TestCase):
         with self.assertRaises(ProfileResolutionError):
             resolve_asset_profile([self.profile], changed, "eip155:1")
 
+    def test_asset_profile_content_hash_is_verified(self):
+        changed = copy.deepcopy(self.asset_ref)
+        changed["profile_hash"] = "0" * 64
+        with self.assertRaises(ProfileResolutionError):
+            resolve_asset_profile([self.profile], changed, "eip155:1")
+
     def test_exact_frozen_chain_profile_resolves(self):
         profile = {
             "profile_id": "chain.test.ethereum",
@@ -126,6 +132,9 @@ class AssetProfileResolutionTests(unittest.TestCase):
             "profile_hash": compute_chain_profile_hash(profile),
         }
         self.assertIs(resolve_chain_profile([profile], ref, "eip155:1"), profile)
+        tampered_ref = dict(ref, profile_hash="0" * 64)
+        with self.assertRaises(ProfileResolutionError):
+            resolve_chain_profile([profile], tampered_ref, "eip155:1")
 
     def test_candidate_chain_profile_is_not_production_eligible(self):
         profile = {

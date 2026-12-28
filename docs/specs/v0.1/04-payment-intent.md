@@ -815,7 +815,7 @@ The `order_reference` MUST already be NFC as required by Section 18.2. The commi
 
 A verifier MUST recompute CP-OR-1 from the signed Intent and compare it with the Registry's stored `order_reference_hash` before accepting a Replacement Link Record. The Registry compares commitments but does not independently prove that a supplied commitment corresponds to the signed Intent. A mismatch MUST invalidate the replacement-link assessment.
 
-## 19. Normative Reconciliation Addendum — Versioned AssetRef Binding
+## 21. Normative Reconciliation Addendum — Versioned AssetRef Binding
 
 This section controls over inconsistent earlier single-asset field proposals in this document. The machine-readable v0.1 Payment Intent schema and the cryptographic known-answer vector define the normative object shape.
 
@@ -842,19 +842,19 @@ Because AssetRef is part of the Intent object, every AssetRef field is covered b
 
 The updated schema, reference validation, and deterministic cryptographic vector provide structural and byte-level checks. They do not perform live profile resolution, on-chain decimals reads, contract review, or production asset support certification.
 
-## 20. Independent JavaScript Cryptographic Reproduction
+## 22. Independent JavaScript Cryptographic Reproduction
 
 The repository includes an independent Node.js implementation in `interop/javascript/intent-crypto.mjs` and a vector runner in `interop/javascript/verify-intent-vector.mjs`. It reproduces the published JCS bytes, Intent Hash, Ed25519 signing message, and signature verification using Node's cryptographic library. The runner is executed in CI alongside the Python known-answer tests.
 
 This JavaScript artifact is an independent cryptographic vector implementation, not a complete production Payment Intent parser. In particular, a production JSON parser MUST still reject duplicate object keys and enforce the full v0.1 semantic validation rules before canonicalization.
 
-## 21. Independent JavaScript CP-ENC-1 Reproduction
+## 23. Independent JavaScript CP-ENC-1 Reproduction
 
 The repository includes `interop/javascript/payment-id.mjs` and a known-answer runner at `interop/javascript/verify-payment-id-vector.mjs`. The runner independently reproduces the CP-ENC-1 encoded preimage and Payment ID from the shared vector. CI executes it alongside the Python implementation. This is a second-language check of the published vector; it does not replace the normative byte-level definition or full semantic validation.
 
 The published Intent cryptographic vector uses a synthetic `asset.test.ethereum` profile identifier and placeholder contract value solely to test signed-field canonicalization. It is not a real Asset Profile and MUST NOT be interpreted as a supported asset or production profile reference.
 
-## 22. Normative Reconciliation Addendum — Signed Chain Profile Reference
+## 24. Normative Reconciliation Addendum — Signed Chain Profile Reference
 
 Each payment option MUST include `chain_profile_ref` with exactly `profile_id`, `profile_version`, and `profile_hash`. The reference is inside the signed Payment Intent and is covered by JCS, Intent Hash, and the merchant signature. `profile_hash` MUST equal the domain-separated SHA-256 hash of the complete Chain Profile artifact after RFC 8785 JCS canonicalization. The referenced Chain Profile's `chain_ref` MUST equal the option's signed `chain_ref`. A verifier MUST resolve exactly one artifact for that ID/version and MUST NOT silently substitute a newer version.
 
@@ -863,7 +863,7 @@ A production verification policy MUST require the resolved Chain Profile to be f
 The Chain Profile content hash is `SHA256(ASCII("CCP-CHAIN-PROFILE-CONTENT-HASH-V1") || 0x00 || JCS(complete_chain_profile_document))`. The Asset Profile content hash is `SHA256(ASCII("CCP-ASSET-PROFILE-CONTENT-HASH-V1") || 0x00 || JCS(complete_asset_profile_document))`. The profile documents do not include their own hash fields. These distinct domains prevent cross-type substitution.
 
 
-## 23. Normative Reconciliation Addendum — Payment Option Count and Structural Validation
+## 25. Normative Reconciliation Addendum — Payment Option Count and Structural Validation
 
 A v0.1 Payment Intent MUST contain between one and sixteen entries in payment_options[]. Each option MUST have a unique option_id. The 16-option ceiling is a protocol-level bound, not merely a Registry implementation detail. The Payment Intent JSON Schema MUST enforce maxItems=16, the semantic reference validator MUST reject larger arrays, and a conforming Registry MUST reject a registration containing more than sixteen options.
 

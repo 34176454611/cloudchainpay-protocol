@@ -696,3 +696,6 @@ A transaction included before expiry but finalized afterward MUST be evaluated u
 
 For the v0.1 third-revision data model, the normative top-level field names are `protocol_version`, `merchant_id`, `payment_id`, `order_reference`, `order_nonce`, `payment_nonce`, `payment_options`, `issued_at`, `expires_at`, and the signature envelope. Each `payment_options[]` entry MUST contain `option_id`, `chain_ref`, `asset_ref`, `recipient`, `amount_base_units`, `binding_profile`, and `finality_profile`. Earlier single-chain fields such as top-level `chain_ref`, `asset_id`, `amount`, and `binding_mode` are superseded by the option structure.
 
+
+
+**Document governance:** Status: Draft. Version: 0.1. Last Updated: 2026-12-28. Dependencies: CCP-SPEC-001 through CCP-SPEC-012 as applicable. Implementation Status: Specification draft; not production-ready.

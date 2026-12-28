@@ -122,6 +122,23 @@ class IntentCryptoTests(unittest.TestCase):
                 with self.assertRaises(ValueError):
                     canonicalize_intent(changed)
 
+    def test_unknown_intent_and_option_fields_are_rejected(self):
+        changed = copy.deepcopy(VECTOR["intent"])
+        changed["unrecognized"] = "extension"
+        with self.assertRaises(ValueError):
+            canonicalize_intent(changed)
+
+        changed = copy.deepcopy(VECTOR["intent"])
+        changed["payment_options"][0]["unrecognized"] = "extension"
+        with self.assertRaises(ValueError):
+            canonicalize_intent(changed)
+
+    def test_chain_reference_must_be_canonical_ascii(self):
+        changed = copy.deepcopy(VECTOR["intent"])
+        changed["payment_options"][0]["chain_ref"] = "eip155:é"
+        with self.assertRaises(ValueError):
+            canonicalize_intent(changed)
+
     def test_noncanonical_merchant_id_is_rejected(self):
         changed = copy.deepcopy(VECTOR["intent"])
         changed["merchant_id"] = "dns:merchant"

@@ -23,3 +23,5 @@ The Intent cryptographic helper depends on `rfc8785` and `cryptography`. It impl
 - Draft 2020-12 Evidence Source Record schema validation.
 
 - Receipt Content Hash, RFC 8785 canonical content, detached issuer-signature message, Ed25519 known-answer verification, and tampering/identifier-substitution rejection using `CP-RECEIPT-CRYPTO-001`.
+
+- CP-RC-1 recipient commitment known-answer vector and an in-memory atomic reservation model covering permanent, chain-scoped, asset-independent uniqueness.

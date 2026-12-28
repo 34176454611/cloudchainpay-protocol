@@ -38,7 +38,7 @@ class ChainProfileCandidateTests(unittest.TestCase):
         )
         self.assertEqual(profiles["Ethereum Mainnet"]["chain_ref"], "eip155:1")
         self.assertEqual(profiles["BNB Smart Chain Mainnet"]["chain_ref"], "eip155:56")
-        self.assertIsNone(profiles["TRON Mainnet"]["chain_ref"])
+        self.assertEqual(profiles["TRON Mainnet"]["chain_ref"], "tron:728126428")
         for profile in profiles.values():
             self.assertNotEqual(profile["finality_profile"]["status"], "reviewed")
 

@@ -161,8 +161,12 @@ def decode_registry_log(log, expected_registry_address, expected_chain_id):
     if (not isinstance(expected_chain_id, int) or isinstance(expected_chain_id, bool)
             or expected_chain_id < 1 or expected_chain_id >= 1 << 256):
         raise ValueError("expected_chain_id must be a positive uint256")
-    if not isinstance(expected_registry_address, str) or not _ADDRESS.fullmatch(expected_registry_address):
-        raise ValueError("expected_registry_address must be a 20-byte EVM address")
+    if (
+        not isinstance(expected_registry_address, str)
+        or not _ADDRESS.fullmatch(expected_registry_address)
+        or expected_registry_address.lower() == "0x" + "0" * 40
+    ):
+        raise ValueError("expected_registry_address must be a non-zero 20-byte EVM address")
     registry_address = expected_registry_address.lower()
     log_address = log.get("address")
     if not isinstance(log_address, str) or not _ADDRESS.fullmatch(log_address) or log_address.lower() != registry_address:

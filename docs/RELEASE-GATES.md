@@ -25,6 +25,7 @@ This register distinguishes completed design/reference artifacts from production
 - Candidate Chain Profile and Asset Profile artifacts.
 - Direct decimals() read-record schema and validation for ABI return decoding, same-block/code-hash consistency, and source-policy corroboration. This helper validates caller-supplied observations; it does not acquire or authenticate RPC responses.
 - Offline EVM ERC-20 and TRON TRC-20 Transfer log decoders (caller-supplied receipt snapshots only).
+- Bounded EVM JSON-RPC and TRON HTTP acquisition adapters with portable E1 RPC Observation integrity validation.
 - CP-MID-1 Merchant ID commitment, Merchant Identity Record schema, signed identity-history reference validator, and on-chain Registry identity-hash/version history anchoring.
 - Verification Report schema and deterministic outcome-precedence helper.
 - First-pass immutable Solidity Registry implementation; CI compiles it with the interface and runs a 20-test Foundry suite plus three 512-run fuzz properties.

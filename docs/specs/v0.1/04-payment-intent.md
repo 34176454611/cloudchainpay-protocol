@@ -795,3 +795,23 @@ The commitment is represented as 64 lowercase hexadecimal characters. The AssetR
 The recipient string MUST already be canonical under the referenced Chain Profile. A verifier MUST reject non-canonical recipient strings and MUST recompute the commitment; it MUST NOT trust a merchant-supplied commitment without recomputation. The RecipientCommitment is part of the signed Payment Intent and MUST be covered by the Intent Hash and Ed25519 signature.
 
 The CP-RC-1 known-answer vector is `CP-RECIPIENT-COMMITMENT-001` in `tests/vectors/recipient-commitment-v0.1.json`. The Payment Intent cryptographic vector has been updated to include `recipient_commitment`. A Registry reservation is keyed by RecipientCommitment within its Namespace and is permanent; details are specified by CCP-SPEC-006 Section 18.
+
+
+---
+
+## 20. Normative Reconciliation Addendum — CP-OR-1 Order Reference Commitment for Registry Replacement
+
+The Registry MUST compare Merchant Order Reference values during Payment Intent replacement without requiring the plaintext order reference to be stored on-chain. The client MUST derive the Registry comparison value from the already signed `order_reference` using CP-OR-1:
+
+```text
+Encode(tag, value) = tag || uint32_be(length(value)) || value
+
+M = Encode(0x01, ASCII("CLOUDCHAINPAY-ORDER-REFERENCE-V1"))
+ || Encode(0x02, UTF8(NFC(order_reference)))
+
+OrderReferenceCommitment = SHA256(M)
+```
+
+The `order_reference` MUST already be NFC as required by Section 18.2. The commitment is 32 bytes and MUST be supplied to the Registry as a bytes32 value. It is a deterministic derivative of the signed Intent field; it is not an additional Payment Intent field and MUST NOT replace the original `order_reference`.
+
+A verifier MUST recompute CP-OR-1 from the signed Intent and compare it with the Registry's stored `order_reference_hash` before accepting a Replacement Link Record. The Registry compares commitments but does not independently prove that a supplied commitment corresponds to the signed Intent. A mismatch MUST invalidate the replacement-link assessment.

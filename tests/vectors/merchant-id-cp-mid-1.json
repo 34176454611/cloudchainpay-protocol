@@ -1,0 +1,7 @@
+{
+  "vector_id": "CP-MID-1-001",
+  "merchant_id": "dns:merchant.example",
+  "preimage_hex": "010000001c434c4f5544434841494e5041592d4d45524348414e542d49442d56310200000014646e733a6d65726368616e742e6578616d706c65",
+  "merchant_id_hash": "29cb86df73e010879418e07cce0071da9bcb17d25b9d33e3f8e8327fd5dc3184",
+  "note": "Canonical DNS Merchant ID commitment for the Ethereum Mainnet Registry. Hashes the lowercase ASCII A-label Merchant ID; it does not prove domain control."
+}

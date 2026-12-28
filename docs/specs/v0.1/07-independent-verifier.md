@@ -9,6 +9,10 @@
 
 ---
 
+## AssetRef-aware transfer candidate matching
+
+`reference/transfer_matching.py` adds a strict deterministic matching layer over caller-supplied decoded transfer snapshots. It compares the full signed AssetRef identity (standard, identifier, profile ID, semantic version, content hash, and decimals), ChainRef, canonical recipient, and raw integer amount. A matching but non-finalized or under-assured candidate produces INDETERMINATE; multiple eligible candidates produce AMBIGUOUS. The function does not authenticate RPC evidence, resolve a frozen profile, prove finality, or establish Registry uniqueness. Decoders must attach profile identity only after exact frozen-profile resolution. This is reference decision logic, not a complete Independent Verifier.
+
 ## 1. Purpose and Scope
 
 ### 1.1 Purpose

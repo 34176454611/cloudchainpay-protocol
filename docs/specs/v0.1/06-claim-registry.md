@@ -382,20 +382,18 @@ A new payment obligation MUST receive a new Payment ID.
 
 ### 7.4 Settlement Claim State
 
-The proposed Settlement Claim states are:
+The v0.1 Settlement Claim states are:
 
-- NOT_CLAIMED
+- NONE
 - CLAIMED
 - INVALIDATED
-- SUPERSEDED
 
 ### 7.5 Settlement Transitions
 
-The permitted transitions are:
+The permitted v0.1 transitions are:
 
-- NOT_CLAIMED → CLAIMED
+- NONE → CLAIMED
 - CLAIMED → INVALIDATED
-- CLAIMED → SUPERSEDED
 
 An invalidated or superseded claim MUST remain visible in historical records.
 

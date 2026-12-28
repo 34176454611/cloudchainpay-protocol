@@ -28,3 +28,5 @@ The Intent cryptographic helper depends on `rfc8785` and `cryptography`. It impl
 
 - CP-OR-1 Merchant Order Reference commitment known-answer vector for Registry replacement equality.
 - In-memory Registry state-machine tests for registration/recipient reservation atomicity, exclusive expiry, cancellation, invalidation, one-claim/one-locator rules, and atomic replacement linking.
+
+- Static interface checks for the proposed no-global-admin/no-pause Registry profile. These checks apply to the interface draft only and do not prove deployed bytecode immutability.

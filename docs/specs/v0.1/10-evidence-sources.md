@@ -1152,7 +1152,7 @@ E1/E2/E3 and S0/S1/S2/S3 are orthogonal dimensions. The protocol MUST NOT define
 
 An Evidence Source Record SHOULD include:
 
-- source_record_version;
+- source_record_version and stable source_record_id;
 - source_id and operator_id, where known;
 - endpoint_id or node identity;
 - source_type;
@@ -1163,7 +1163,7 @@ An Evidence Source Record SHOULD include:
 - evidence_item_id;
 - evidence_assurance_level;
 - source_independence_level;
-- independence_basis and known_shared_dependencies;
+- independence_basis, dependency_ids, dependency_review_complete, and known_shared_dependencies;
 - errors, omissions, and transformations;
 - verifier assessment and policy identifier.
 

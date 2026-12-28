@@ -184,3 +184,5 @@ Added `interop/javascript/payment-id.mjs` and a Node.js known-answer runner for 
 ## P1 — Completion and release gate register
 
 Added `docs/RELEASE-GATES.md` to distinguish completed deterministic reference artifacts from profile, verifier, Registry bootstrap, audit, interoperability, licensing, and deployment gates. It explicitly records that current CI does not validate live chain truth, finality, provider independence, EVM state transitions, or production security.
+
+The Intent cryptographic known-answer vector now uses an explicitly synthetic `asset.test.ethereum` profile identifier rather than reusing the real USDC candidate profile ID with a placeholder contract address. This avoids implying that the candidate Asset Profile has been frozen or that the test vector's placeholder contract is issuer-authorized.

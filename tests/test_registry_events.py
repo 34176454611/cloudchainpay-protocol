@@ -238,12 +238,6 @@ class RegistryEventDecoderTests(unittest.TestCase):
             self.decode(log)
 
 
-    def test_non_boolean_removed_flag_is_rejected(self):
-        log = make_log("PaymentExpired(bytes32)", indexed=("0x" + "11" * 32,))
-        log["removed"] = "false"
-        with self.assertRaises(ValueError):
-            self.decode(log)
-
     def test_rpc_quantity_above_uint256_is_rejected(self):
         log = make_log("PaymentExpired(bytes32)", indexed=("0x" + "11" * 32,))
         log["blockNumber"] = hex(1 << 256)

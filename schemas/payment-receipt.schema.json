@@ -192,10 +192,12 @@
               "external_reference": {
                 "type": "boolean"
               }
-            }
+            },
+            "additionalProperties": false
           }
         }
-      }
+      },
+      "additionalProperties": false
     },
     "source_records": {
       "type": "array",

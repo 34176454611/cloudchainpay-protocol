@@ -18,9 +18,10 @@ This register distinguishes completed design/reference artifacts from production
 - Source-independence classifier and policy thresholds, separated from E1/E2/E3 evidence assurance.
 - Receipt Content Hash and issuer-attestation reference helpers and vectors.
 - Local Receipt Manifest integrity and linear revision-chain reference validation.
-- Offline Receipt preflight with Receipt JSON Schema validation, Intent and issuer-signature checks, exact profile resolution, manifest integrity checks, and fail-closed status selection.
+- Offline Receipt preflight with strict UTF-8 JSON parsing (including duplicate-key and BOM rejection), Receipt JSON Schema validation, Intent and issuer-signature checks, exact profile resolution, manifest integrity checks, and fail-closed status selection.
 - Versioned AssetRef fields in Payment Intent, signed by the merchant; exact-version Asset Profile resolver and tests.
 - Candidate Chain Profile and Asset Profile artifacts.
+- Direct decimals() read-record schema and validation for ABI return decoding, same-block/code-hash consistency, and source-policy corroboration. This helper validates caller-supplied observations; it does not acquire or authenticate RPC responses.
 - Offline EVM ERC-20 and TRON TRC-20 Transfer log decoders (caller-supplied receipt snapshots only).
 - CP-MID-1 Merchant ID commitment, Merchant Identity Record schema, signed identity-history reference validator, and on-chain Registry identity-hash/version history anchoring.
 - Verification Report schema and deterministic outcome-precedence helper.
@@ -104,4 +105,4 @@ The Foundry suite currently contains 17 EVM tests, including unauthorized mutati
 
 ## Latest Branch Validation
 
-GitHub Actions run [52313628141](https://github.com/34176454611/cloudchainpay-protocol/actions/runs/52313628141) passed on this branch after the offline Receipt schema checks and Registry adversarial tests were added. CI runs the Python suite, independent JavaScript known-answer vectors, JSON syntax checks, Solidity 0.8.24 compilation, the 17-test Foundry suite, three fuzz properties at 512 runs each (1,536 fuzz cases), and Markdown lint. This validates repository behavior only; it does not close the external chain, identity evidence, profile freeze, independent audit, or deployment gates.
+GitHub Actions run [52313628141](https://github.com/34176454611/cloudchainpay-protocol/actions/runs/52313628141) passed on this branch after the offline Receipt schema checks and Registry adversarial tests were added. CI passed with 176 Python tests, independent JavaScript known-answer vectors, JSON syntax checks, Solidity 0.8.24 compilation, the 17-test Foundry suite, three fuzz properties at 512 runs each (1,536 fuzz cases), and Markdown lint with zero issues. This validates repository behavior only; it does not close the external chain, identity evidence, profile freeze, independent audit, or deployment gates.

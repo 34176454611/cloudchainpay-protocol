@@ -26,7 +26,7 @@ CloudChainPay v0.1 distinguishes two independent cryptographic identities.
 
 ### 2.2 Registry Authority
 
-- Initial network: TRON.
+- Initial Registry Host network: Ethereum Mainnet (target network; deployment parameters remain unresolved).
 - Identity: A merchant-controlled TRON account address.
 - Purpose: Authorize merchant operations on the Claim Registry.
 - Controlled exclusively by the merchant.
@@ -47,7 +47,7 @@ The proposed registration record contains:
 - `registration_block`
 - `registration_status`
 
-The merchant initiates registration through a transaction authorized by its own TRON Authority account.
+The merchant initiates Registry operations through a transaction authorized by its own Registry Authority account on the Ethereum Mainnet Registry deployment.
 
 The Registry records the registration and emits a publicly observable event.
 

@@ -156,6 +156,8 @@ def validate_intent_crypto_fields(intent):
             raise ValueError("Chain Profile profile_id is not canonical")
         if not isinstance(chain_profile_ref["profile_version"], str) or not re.fullmatch(r"[0-9]+\.[0-9]+\.[0-9]+", chain_profile_ref["profile_version"]):
             raise ValueError("Chain Profile version must be semantic version MAJOR.MINOR.PATCH")
+        if not isinstance(chain_profile_ref["profile_hash"], str) or not re.fullmatch(r"[0-9a-f]{64}", chain_profile_ref["profile_hash"]):
+            raise ValueError("Chain Profile hash must be 64 lowercase hexadecimal characters")
         if not isinstance(asset_ref, dict):
             raise ValueError("each payment option must contain an AssetRef object")
         required_asset_fields = {"profile_id", "profile_version", "profile_hash", "standard", "identifier", "decimals"}

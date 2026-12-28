@@ -1194,3 +1194,10 @@ A Foundry test suite now executes the draft Registry implementation and covers m
 ## 25. CP-REG-1 Executable Reference Vector
 
 The repository includes `reference/registry_encoding.py` and `tests/vectors/registry-encoding-v0.1.json`. The Python helper implements Ethereum Keccak-256 (not FIPS SHA3-256), the fixed-word `abi.encode` option commitment, the dynamic `bytes32[]` options commitment, and the deployment/chain-scoped Registry Namespace ID. The independent JavaScript implementation is in `interop/javascript/registry-encoding.mjs`; CI executes both known-answer runners against the shared vector. The vector covers exact ABI preimages, intermediate field hashes, option commitment, ordered options commitment, and Registry Namespace derivation. The Foundry suite independently asserts the Namespace formula and verifies that the published CP-REG-1 option/options commitments are accepted by the Solidity implementation. These checks establish deterministic encoding agreement, not deployment authenticity or transaction finality.
+
+
+## 26. EVM Registry Event Decoder Boundary
+
+`reference/registry_events.py` provides a strict decoder for every v0.1 Registry event declared in the Solidity interface. It checks the exact event signature topic, indexed topic count, ABI data-word count and widths, address padding, expected Registry contract address, RPC block/transaction metadata, and removed-log status. The normalized event output can be compared with signed Merchant Identity history and Registry state snapshots.
+
+The decoder does not authenticate the RPC response, prove block inclusion, establish canonicality, or determine finality. A caller MUST independently establish the Registry deployment identity and the relevant block's accepted finality before treating a decoded event as authoritative Registry evidence.

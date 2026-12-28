@@ -1,0 +1,7 @@
+{
+  "vector_id": "CP-ORDER-REFERENCE-COMMITMENT-001",
+  "order_reference": "order-123",
+  "preimage_hex": "0100000020434c4f5544434841494e5041592d4f524445522d5245464552454e43452d563102000000096f726465722d313233",
+  "order_reference_commitment": "716bc6ad01fc64cb277192297cbd09e4e94ec785d434bebbdf57cb0a8706f753",
+  "note": "Derived from the NFC order_reference already included in the signed Payment Intent. This commitment is supplied to the Registry for replacement-link equality checks."
+}

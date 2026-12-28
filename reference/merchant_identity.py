@@ -1,0 +1,257 @@
+"""Merchant ID commitment and signed identity-record validation.
+
+Domain-control challenges and Registry event authenticity remain separate inputs;
+this module validates the portable identity record and its cryptographic history.
+"""
+import base64
+import hashlib
+import re
+from datetime import datetime
+
+import rfc8785
+from cryptography.exceptions import InvalidSignature
+from cryptography.hazmat.primitives.asymmetric.ed25519 import Ed25519PublicKey
+
+
+MERCHANT_ID_DOMAIN = b"CLOUDCHAINPAY-MERCHANT-ID-V1\x00"
+IDENTITY_HASH_DOMAIN = b"CCP-MERCHANT-IDENTITY-RECORD-HASH-V1\x00"
+IDENTITY_SIGN_DOMAIN = b"CCP-MERCHANT-IDENTITY-SIGN-V1\x00"
+MERCHANT_ID_PATTERN = re.compile(
+    r"^dns:(?=.{1,253}$)(?:[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?\\.)+[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?$"
+)
+HEX_32 = re.compile(r"^[0-9a-f]{64}$")
+KEY_ID = re.compile(r"^[A-Za-z0-9._:-]{1,128}$")
+UTC_SECOND = re.compile(r"^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}Z$")
+
+
+def _encode(tag, value):
+    return bytes([tag]) + len(value).to_bytes(4, "big") + value
+
+
+def validate_merchant_id(merchant_id):
+    if not isinstance(merchant_id, str) or not MERCHANT_ID_PATTERN.fullmatch(merchant_id):
+        raise ValueError("Merchant ID must be a canonical lowercase ASCII dns: hostname")
+    return merchant_id
+
+
+def derive_merchant_id_hash(merchant_id):
+    validate_merchant_id(merchant_id)
+    preimage = (
+        _encode(0x01, b"CLOUDCHAINPAY-MERCHANT-ID-V1")
+        + _encode(0x02, merchant_id.encode("ascii"))
+    )
+    return hashlib.sha256(preimage).digest()
+
+
+def merchant_id_hash_hex(merchant_id):
+    return derive_merchant_id_hash(merchant_id).hex()
+
+
+def _parse_timestamp(value, field):
+    if not isinstance(value, str) or not UTC_SECOND.fullmatch(value):
+        raise ValueError(field + " must use whole-second UTC timestamp format")
+    try:
+        return datetime.strptime(value, "%Y-%m-%dT%H:%M:%SZ")
+    except ValueError as exc:
+        raise ValueError(field + " is not a valid calendar timestamp") from exc
+
+
+def compute_identity_record_hash(record):
+    if not isinstance(record, dict):
+        raise TypeError("identity record must be an object")
+    unsigned = {key: value for key, value in record.items() if key != "signature"}
+    try:
+        canonical = rfc8785.dumps(unsigned)
+    except Exception as exc:
+        raise ValueError("identity record cannot be canonicalized with JCS") from exc
+    return hashlib.sha256(IDENTITY_HASH_DOMAIN + canonical).digest()
+
+
+def identity_signature_message(record_hash, key_id):
+    if isinstance(record_hash, str):
+        if not HEX_32.fullmatch(record_hash):
+            raise ValueError("identity record hash must be 64 lowercase hexadecimal characters")
+        digest = bytes.fromhex(record_hash)
+    elif isinstance(record_hash, bytes) and len(record_hash) == 32:
+        digest = record_hash
+    else:
+        raise ValueError("identity record hash must be 32 bytes")
+    if not isinstance(key_id, str) or not KEY_ID.fullmatch(key_id):
+        raise ValueError("identity signature key_id is invalid")
+    key = key_id.encode("ascii")
+    return IDENTITY_SIGN_DOMAIN + digest + len(key).to_bytes(2, "big") + key
+
+
+def validate_identity_record(record):
+    """Validate one signed record and return its content hash and key snapshot."""
+    if not isinstance(record, dict):
+        raise ValueError("identity record must be an object")
+    if record.get("record_version") != "0.1":
+        raise ValueError("unsupported Merchant Identity Record version")
+    merchant_id = validate_merchant_id(record.get("merchant_id"))
+    version = record.get("identity_version")
+    if isinstance(version, bool) or not isinstance(version, int) or version < 1:
+        raise ValueError("identity_version must be a positive integer")
+    previous_hash = record.get("previous_record_hash")
+    if version == 1 and previous_hash is not None:
+        raise ValueError("identity version 1 must not have a predecessor")
+    if version > 1 and (not isinstance(previous_hash, str) or not HEX_32.fullmatch(previous_hash)):
+        raise ValueError("identity versions after 1 must link to a previous record hash")
+
+    anchor = record.get("identity_anchor")
+    if not isinstance(anchor, dict) or anchor.get("algorithm") != "Ed25519":
+        raise ValueError("identity anchor must be an Ed25519 key")
+    anchor_key_id = anchor.get("key_id")
+    if not isinstance(anchor_key_id, str) or not KEY_ID.fullmatch(anchor_key_id):
+        raise ValueError("identity anchor key_id is invalid")
+    public_hex = anchor.get("public_key")
+    if not isinstance(public_hex, str) or not HEX_32.fullmatch(public_hex):
+        raise ValueError("identity anchor public key must be 32 raw bytes as lowercase hex")
+
+    registry = record.get("registry_authority")
+    if not isinstance(registry, dict) or registry.get("chain_ref") != "eip155:1":
+        raise ValueError("identity record must identify the Ethereum Mainnet Registry Host")
+    for field in ("registry_namespace_id",):
+        if not isinstance(registry.get(field), str) or not HEX_32.fullmatch(registry[field]):
+            raise ValueError("registry " + field + " must be 32-byte lowercase hex")
+    for field in ("registry_address", "authority_address"):
+        value = registry.get(field)
+        if not isinstance(value, str) or not re.fullmatch(r"0x[0-9a-f]{40}", value):
+            raise ValueError("registry " + field + " must be a lowercase 20-byte EVM address")
+    epoch = registry.get("authority_epoch")
+    if isinstance(epoch, bool) or not isinstance(epoch, int) or not 1 <= epoch <= 0xFFFFFFFF:
+        raise ValueError("authority_epoch must be a positive uint32")
+
+    domain = record.get("domain_binding")
+    if not isinstance(domain, dict):
+        raise ValueError("domain_binding must be an object")
+    if not isinstance(domain.get("challenge_id"), str) or not domain["challenge_id"]:
+        raise ValueError("domain challenge_id must be non-empty")
+    if not isinstance(domain.get("challenge_value"), str) or not HEX_32.fullmatch(domain["challenge_value"]):
+        raise ValueError("domain challenge_value must be 256-bit lowercase hex")
+    if set(domain.get("methods", [])) != {"https", "dns_txt"}:
+        raise ValueError("v0.1 domain binding requires both HTTPS and DNS TXT methods")
+    evidence_ids = domain.get("evidence_item_ids")
+    if not isinstance(evidence_ids, list) or len(evidence_ids) < 2 or len(set(evidence_ids)) != len(evidence_ids):
+        raise ValueError("domain challenge must reference at least two unique evidence items")
+    observed = _parse_timestamp(domain.get("observed_at"), "domain_binding.observed_at")
+    expires = _parse_timestamp(domain.get("expires_at"), "domain_binding.expires_at")
+    issued = _parse_timestamp(record.get("issued_at"), "issued_at")
+    if expires <= observed or issued < observed:
+        raise ValueError("domain challenge or identity issuance time is inconsistent")
+
+    signing_keys = record.get("merchant_signing_keys")
+    if not isinstance(signing_keys, list) or not signing_keys:
+        raise ValueError("merchant_signing_keys must be a non-empty array")
+    key_map = {}
+    for key in signing_keys:
+        if not isinstance(key, dict):
+            raise ValueError("merchant signing key entry must be an object")
+        key_id = key.get("key_id")
+        if not isinstance(key_id, str) or not KEY_ID.fullmatch(key_id) or key_id in key_map:
+            raise ValueError("merchant signing key IDs must be valid and unique")
+        if key.get("algorithm") != "Ed25519" or not isinstance(key.get("public_key"), str) or not HEX_32.fullmatch(key["public_key"]):
+            raise ValueError("merchant signing key must contain a 32-byte Ed25519 public key")
+        if key.get("status") not in ("ACTIVE", "SUPERSEDED", "REVOKED"):
+            raise ValueError("merchant signing key status is invalid")
+        valid_from = _parse_timestamp(key.get("valid_from"), "merchant_signing_key.valid_from")
+        effective = key.get("status_effective_at")
+        if key["status"] == "ACTIVE" and effective is not None:
+            raise ValueError("ACTIVE signing key must not have status_effective_at")
+        if key["status"] != "ACTIVE":
+            effective_time = _parse_timestamp(effective, "merchant_signing_key.status_effective_at")
+            if effective_time < valid_from:
+                raise ValueError("signing key status cannot precede valid_from")
+        key_map[key_id] = key
+
+    signature = record.get("signature")
+    if not isinstance(signature, dict) or signature.get("algorithm") != "Ed25519":
+        raise ValueError("identity record signature must use Ed25519")
+    if signature.get("key_id") != anchor_key_id:
+        raise ValueError("identity record must be signed by its declared identity anchor")
+    encoded = signature.get("signature")
+    if not isinstance(encoded, str):
+        raise ValueError("identity record signature must be Base64")
+    try:
+        raw_signature = base64.b64decode(encoded, validate=True)
+    except Exception as exc:
+        raise ValueError("identity record signature is not valid Base64") from exc
+    if len(raw_signature) != 64 or base64.b64encode(raw_signature).decode("ascii") != encoded:
+        raise ValueError("identity record signature must be canonical 64-byte padded Base64")
+    digest = compute_identity_record_hash(record)
+    try:
+        Ed25519PublicKey.from_public_bytes(bytes.fromhex(public_hex)).verify(
+            raw_signature, identity_signature_message(digest, anchor_key_id)
+        )
+    except InvalidSignature as exc:
+        raise ValueError("identity record anchor signature is invalid") from exc
+
+    return {
+        "merchant_id": merchant_id,
+        "identity_version": version,
+        "identity_record_hash": digest.hex(),
+        "identity_anchor_key_id": anchor_key_id,
+        "identity_anchor_public_key": public_hex,
+        "registry_authority": registry,
+        "merchant_signing_keys": key_map,
+        "domain_binding_status": "EVIDENCE_REFERENCES_RECORDED_NOT_INDEPENDENTLY_VERIFIED",
+    }
+
+
+def validate_identity_record_chain(records):
+    """Validate ordered, anchor-signed identity history and key/authority transitions."""
+    if not isinstance(records, list) or not records:
+        raise ValueError("identity record history must be a non-empty ordered list")
+    validated = [validate_identity_record(record) for record in records]
+    first = validated[0]
+    merchant_id = first["merchant_id"]
+    anchor_id = first["identity_anchor_key_id"]
+    anchor_public = first["identity_anchor_public_key"]
+    previous_hash = None
+    previous_authority = None
+    previous_keys = {}
+
+    for index, (record, result) in enumerate(zip(records, validated), start=1):
+        if result["merchant_id"] != merchant_id:
+            raise ValueError("Merchant ID must remain stable across identity history")
+        if result["identity_version"] != index:
+            raise ValueError("identity versions must be contiguous and start at one")
+        if result["identity_anchor_key_id"] != anchor_id or result["identity_anchor_public_key"] != anchor_public:
+            raise ValueError("identity anchor rotation is not supported by this v0.1 profile")
+        if record.get("previous_record_hash") != previous_hash:
+            raise ValueError("identity record predecessor hash does not match prior record")
+        authority = result["registry_authority"]
+        if previous_authority is not None:
+            changed = authority["authority_address"] != previous_authority["authority_address"]
+            expected_epoch = previous_authority["authority_epoch"] + (1 if changed else 0)
+            if authority["authority_epoch"] != expected_epoch:
+                raise ValueError("Registry Authority epoch does not match authority rotation history")
+            if authority["registry_namespace_id"] != previous_authority["registry_namespace_id"] or authority["registry_address"] != previous_authority["registry_address"]:
+                raise ValueError("Registry deployment identity must remain stable in one identity history")
+
+        current_keys = result["merchant_signing_keys"]
+        for key_id, previous_key in previous_keys.items():
+            if key_id not in current_keys:
+                raise ValueError("historical signing keys must remain in subsequent identity records")
+            current_key = current_keys[key_id]
+            if current_key["public_key"] != previous_key["public_key"]:
+                raise ValueError("a Merchant Signing Key ID cannot be rebound to another public key")
+            if previous_key["status"] != "ACTIVE" and current_key["status"] != previous_key["status"]:
+                raise ValueError("superseded or revoked signing keys cannot be reactivated or rewritten")
+            if previous_key["status"] == "ACTIVE" and current_key["status"] not in ("ACTIVE", "SUPERSEDED", "REVOKED"):
+                raise ValueError("invalid Merchant Signing Key lifecycle transition")
+        previous_keys = current_keys
+        previous_authority = authority
+        previous_hash = result["identity_record_hash"]
+
+    return {
+        "merchant_id": merchant_id,
+        "merchant_id_hash": merchant_id_hash_hex(merchant_id),
+        "identity_version": validated[-1]["identity_version"],
+        "identity_record_hash": validated[-1]["identity_record_hash"],
+        "identity_anchor_key_id": anchor_id,
+        "identity_anchor_public_key": anchor_public,
+        "registry_authority": validated[-1]["registry_authority"],
+        "merchant_signing_keys": validated[-1]["merchant_signing_keys"],
+        "domain_control_status": "NOT_INDEPENDENTLY_VERIFIED_BY_THIS_HELPER",
+    }

@@ -320,3 +320,9 @@ Added `reference/rpc_corroboration.py` and adversarial tests. The helper compare
 ## P1 — Historical Merchant Signing Key authorization
 
 Added `authorize_intent_signature` to the Merchant Identity reference module. It validates the complete signed identity history, selects the identity snapshot applicable to the Intent's declared `issued_at`, and verifies the signature against the historical authorized Ed25519 key while enforcing `valid_from` and supersession/revocation effective times. Adversarial tests cover unknown keys, not-yet-valid keys, and valid pre-rotation signatures. The helper explicitly leaves trusted timestamping, independent domain-control evidence, initial identity-anchor enrollment, and canonical Registry event/finality verification unresolved.
+
+## Registry Claim History Verification
+
+- Added `reference/registry_claim_verification.py` to bind decoded Registry registration and settlement-claim events to successful transaction receipts, enforce target Payment ID and Transfer Locator uniqueness within supplied Namespace history, check claim ordering and invalidation semantics, and return INDETERMINATE when history completeness, Namespace identity, or canonicality/finality gates are absent.
+- Added adversarial tests for mismatched Payment ID/Transfer Locator/option/claimant, failed receipts, duplicate claims, cross-Payment-ID Transfer Locator reuse, invalidation, out-of-order events, and missing external gates.
+- This helper returns CONSISTENT at most; it never returns VERIFIED and does not authenticate RPC sources, prove complete history, block inclusion, deployed Registry identity, canonicality, or finality.

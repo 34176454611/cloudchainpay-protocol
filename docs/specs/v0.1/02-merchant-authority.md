@@ -217,3 +217,30 @@ The v0.1 protocol MUST NOT imply that a compromised or lost Registry Authority c
 ### 14.5 Deployment Configuration Is Unresolved
 
 The Ethereum Mainnet Registry contract address, deployment account, Registry Authority administration, upgradeability, pause authority, timelock, and emergency recovery configuration remain unresolved. This specification does not assert that a contract has been deployed or that any particular governance model is active.
+
+
+## 15. Key Lifecycle State Separation
+
+The following key/authority lifecycles MUST be modeled independently. A single generic "merchant key status" MUST NOT be used for all roles.
+
+### 15.1 Merchant Signing Key
+
+A Merchant Signing Key record MUST identify the key ID, Ed25519 public key, Merchant ID, authorization record, validity context, and status history. The minimum logical states are ACTIVE, SUPERSEDED, and REVOKED.
+
+- ACTIVE: authorized for new signatures under the current identity record.
+- SUPERSEDED: no longer authorized for new signatures, but historical signatures remain evaluable under the historical authorization record.
+- REVOKED: authorization has been withdrawn or the key is reported compromised; the revocation record MUST identify its effective-time/block semantics and reason category where disclosable.
+
+A key's current status MUST NOT be used as a substitute for its historical status at the relevant signing time. If the effective time of revocation cannot be established reliably, the verifier MUST report the uncertainty.
+
+### 15.2 Registry Authority Account
+
+Registry Authority status and authority_epoch are determined by the deployed Registry's state and finality rules. Rotation, revocation, and any recovery operation MUST be represented by verifiable Registry state transitions. Merchant Signing Key status MUST NOT automatically rotate or revoke the Registry Authority Account.
+
+### 15.3 Merchant Identity Anchor
+
+The Merchant Identity Anchor establishes continuity of the identity record and has its own authorization and recovery lifecycle. v0.1 MUST NOT imply that an identity-anchor recovery path exists unless the applicable identity profile and Registry implementation define and enforce it. If no recovery mechanism is available, loss or compromise of the anchor MUST be disclosed as an unresolved identity-continuity risk.
+
+### 15.4 Receipt Issuer Key
+
+Receipt Issuer Key lifecycle is controlled by the Receipt Issuer's own identity and authorization policy. It MUST NOT be inferred from merchant signing-key or Registry Authority status. Receipt issuer key status MUST be recorded separately in the receipt trust evidence.

@@ -537,7 +537,7 @@ The protocol-level binding model is separate from wallet implementation. A Bindi
 
 ### 16.2 Recipient Assignment and Uniqueness
 
-For Address Binding, the Registry MUST reserve the tuple `(ChainRef, AssetRef, canonical_recipient)` within its Namespace according to the profile's stated scope. A recipient reservation MUST remain historically visible and MUST NOT be released merely because an Intent expires, is cancelled, invalidated, or superseded.
+For Address Binding, the Registry MUST reserve the tuple `(Registry Namespace, ChainRef, canonical_recipient)` within its Namespace according to the profile's stated scope. AssetRef is excluded from this uniqueness key. A recipient reservation MUST remain historically visible and MUST NOT be released merely because an Intent expires, is cancelled, invalidated, or superseded.
 
 Where one Payment Intent contains alternative options on different chains, each option has its own chain-scoped recipient reservation. A recipient assigned to one option MUST NOT be silently reassigned to another Payment ID within the same Registry Namespace.
 
@@ -570,3 +570,56 @@ Funds may later be consolidated from payment addresses to merchant treasury addr
 ### 16.6 UTXO Extension Boundary
 
 The v0.1 baseline defines account-model transfer profiles. UTXO output binding is reserved for a future profile. A future UTXO profile will need to define transaction output index, output script/address normalization, spent-output semantics, and reorganization handling. This document does not claim v0.1 UTXO support.
+
+
+---
+
+## 17. Normative Reconciliation Addendum — CP-RC-1 Recipient Commitment and Non-Reusable Address Allocation
+
+**Status:** Draft normative clarification. This section controls over earlier recipient uniqueness wording in this document.
+
+### 17.1 Canonical Recipient and Commitment
+
+Each Address Binding payment option MUST contain both `recipient` and `recipient_commitment`. The `recipient` value MUST be in the canonical string representation defined by the referenced Chain Profile. The commitment MUST be calculated using CP-RC-1:
+
+```text
+Encode(tag, value) = tag || uint32_be(length(value)) || value
+
+M = Encode(0x01, ASCII("CLOUDCHAINPAY-RECIPIENT-COMMITMENT-V1"))
+ || Encode(0x02, UTF8(chain_ref))
+ || Encode(0x03, UTF8(canonical_recipient))
+
+RecipientCommitment = SHA256(M)
+```
+
+The external representation is exactly 64 lowercase hexadecimal characters. The ChainRef and canonical recipient are inputs. AssetRef is deliberately excluded. A verifier MUST validate the recipient's canonical form under the selected Chain Profile and recompute the commitment; a mismatch MUST cause the option to be rejected.
+
+### 17.2 Reservation Scope and Asset Independence
+
+Within one Registry Namespace, the permanent Address Binding reservation key is the CP-RC-1 RecipientCommitment. Because ChainRef is part of the commitment, the same address string on different chains has different reservation keys. Because AssetRef is excluded, the same canonical recipient on the same chain MUST NOT be assigned to different Payment IDs merely by changing the token or asset.
+
+Multiple alternative options belonging to the same Payment ID MAY contain the same RecipientCommitment, including options for different assets on the same chain. The Registry MUST treat these as one reservation owned by that Payment ID. A different Payment ID MUST NOT acquire the same RecipientCommitment in the same Namespace.
+
+### 17.3 Registry Reservation Enforcement
+
+During registration, the Registry MUST atomically process every option's RecipientCommitment. If a commitment has no owner, the Registry MUST reserve it for the registering Payment ID. If it is already reserved by the same Payment ID, the Registry MAY accept the additional option. If it is reserved by another Payment ID, the entire registration MUST revert or be rejected without partial reservation.
+
+The Registry reservation is a uniqueness commitment, not proof that the supplied recipient string is canonical. The Independent Verifier MUST recompute CP-RC-1 from the signed Intent and Chain Profile before accepting the payment option. A merchant MUST NOT be able to obtain VERIFIED status using a commitment that does not match the signed canonical recipient.
+
+### 17.4 Permanent Reservation and Terminal States
+
+A RecipientCommitment reservation MUST NOT be released, reassigned, or deleted because a Payment Intent expires, is cancelled, superseded, invalidated, or settled. A replacement Payment Intent with a new Payment ID MUST use a new recipient commitment on the same chain. A retry of the same Intent MUST reuse the original recipient, commitment, Payment ID, and signature.
+
+Reservation retention and payment eligibility are separate. Expiration or cancellation MAY end the period during which a transfer can satisfy the Intent under the relevant Finality Profile, but MUST NOT free the address for a different Payment ID. Late-claim rules remain governed by the applicable Registry and Finality Profiles.
+
+### 17.5 Wallet Allocation Boundary
+
+The protocol defines the canonical recipient commitment and Registry uniqueness rule. It does not define a universal HD derivation path, wallet account index, key hierarchy, seed format, or wallet recovery procedure. Those are wallet implementation concerns and MUST be documented in a chain-specific wallet implementation guide. The protocol MUST NOT receive or control seed phrases or private keys.
+
+A merchant wallet SHOULD allocate a recipient once, persist its mapping to Payment ID and option_id, and never recycle a derived address index. Once a signed Intent or payment instruction has been disclosed, the wallet MUST NOT reassign that recipient even if Registry registration fails or the Intent later becomes terminal.
+
+### 17.6 Consolidation, Fees, and UTXO Boundary
+
+Merchant-controlled consolidation or treasury sweeps occur after receipt of customer funds and MUST NOT change the original RecipientCommitment, Payment ID, Transfer Locator, or settlement evidence. Network fees MUST be treated according to the chain and asset profile; the verified transfer amount is the amount actually delivered under the specified transfer semantics, not an inferred amount after unrelated treasury movements.
+
+The v0.1 baseline is account-model only. UTXO output reservation, output-index allocation, change-output handling, and spent-output lifecycle are reserved for a future UTXO Binding Profile.

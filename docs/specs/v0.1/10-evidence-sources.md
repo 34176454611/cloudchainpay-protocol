@@ -1241,3 +1241,12 @@ The aggregate level MUST be copied consistently into the corresponding source re
 ### 18.6 No Truth or Consensus Guarantee
 
 S2 and S3 are operational provenance assessments, not cryptographic proof that sources are honest or correct. Even S3 sources may share software defects, consensus vulnerabilities, compromised upstream networks, or correlated incentives. A verifier MUST continue to validate the underlying transaction, event, block, execution, and finality evidence under the applicable Chain and Finality Profiles.
+
+
+## 19. Reference RPC Evidence Acquisition Adapters
+
+The repository includes reference/rpc_clients.py with bounded EVM JSON-RPC and TRON HTTP acquisition adapters. The EVM adapter exposes chain ID, transaction receipt, block-by-hash/number, code, eth_call, and log queries. The TRON adapter distinguishes ordinary transaction-info queries from solidified transaction-info queries and exposes ordinary/solidified current-block endpoints.
+
+The transport requires HTTPS by default, rejects redirects and URL credentials, applies request/response byte limits and timeouts, uses strict UTF-8 JSON parsing with duplicate-key rejection, and preserves the raw response bytes, request/response SHA-256 commitments, source identifier, observation time, endpoint origin, and parsed result. HTTP is permitted only for explicit localhost test configurations. No automatic retry or provider failover is performed; every endpoint observation remains separately attributable.
+
+Every observation produced by these adapters is labelled E1 (RPC observation). The adapters do not establish provider/operator identity, source independence, cryptographic proof, block inclusion, canonicality, or finality. Operators MUST supply attributable Source Records and a policy-defined independent source set. A successful RPC response MUST NOT by itself produce VERIFIED.

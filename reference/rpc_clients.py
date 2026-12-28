@@ -232,6 +232,24 @@ class EVMJSONRPCClient:
     def chain_id(self):
         return self.call("eth_chainId", [])
 
+    def require_chain_id(self, expected_chain_id):
+        if (
+            not isinstance(expected_chain_id, int)
+            or isinstance(expected_chain_id, bool)
+            or expected_chain_id < 1
+            or expected_chain_id >= 1 << 256
+        ):
+            raise ValueError("expected_chain_id must be a positive uint256")
+        observation = self.chain_id()
+        actual = observation["response"]
+        if not isinstance(actual, str) or not re.fullmatch(
+            r"0x(?:0|[1-9a-fA-F][0-9a-fA-F]*)", actual
+        ):
+            raise RPCProtocolError("eth_chainId result is not a canonical RPC quantity")
+        if int(actual, 16) != expected_chain_id:
+            raise RPCProtocolError("EVM RPC endpoint chain ID does not match the selected Chain Profile")
+        return observation
+
     def get_transaction_receipt(self, transaction_hash):
         if not isinstance(transaction_hash, str) or not re.fullmatch(r"0x[0-9a-fA-F]{64}", transaction_hash):
             raise ValueError("transaction_hash must be a 32-byte EVM hash")

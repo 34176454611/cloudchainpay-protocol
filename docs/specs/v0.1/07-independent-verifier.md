@@ -1302,3 +1302,9 @@ For a replacement, the verifier MUST establish that:
 - The replacement's RecipientCommitment is new for the same chain and is not a reservation already owned by the previous Payment ID.
 
 A valid Replacement Link Record establishes only the Registry's replacement declaration. It does not prove that the new payment was made, that the old address received no transfer, or that the replacement is VERIFIED. The verifier MUST independently inspect any transfer evidence associated with both Intents.
+
+## 20. Normative Reconciliation Addendum — Unresolved Candidate Uniqueness
+
+A verifier MUST NOT return a unique successful match merely because one candidate currently satisfies the configured evidence and finality thresholds when another matching candidate remains unresolved and could still become eligible. In that case, the result MUST remain INDETERMINATE until the unresolved candidate is excluded or resolved under the applicable Chain and Finality Profiles. If multiple candidates are already eligible, the result MUST be AMBIGUOUS or CONFLICT as applicable.
+
+The in-memory helper in `reference/verifier.py` now applies this conservative rule: an unresolved matching candidate prevents a MATCHED result even if another matching candidate is eligible. MATCHED is a local matching-model result only; it is not the protocol-level VERIFIED conclusion and does not imply signature, identity, Registry, Receipt, or live chain verification.

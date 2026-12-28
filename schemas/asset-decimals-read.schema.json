@@ -1,0 +1,131 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:cloudchainpay:schema:v0.1:asset-decimals-read",
+  "title": "CloudChainPay Asset Decimals Read Evidence v0.1 (draft)",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "read_id",
+    "chain_ref",
+    "asset_standard",
+    "asset_identifier",
+    "call_method",
+    "block_number",
+    "block_hash",
+    "contract_code_hash",
+    "call_data",
+    "return_data",
+    "decimals",
+    "source_record_id",
+    "observed_at"
+  ],
+  "properties": {
+    "read_id": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 128
+    },
+    "chain_ref": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 256
+    },
+    "asset_standard": {
+      "enum": [
+        "erc20",
+        "trc20"
+      ]
+    },
+    "asset_identifier": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 512
+    },
+    "call_method": {
+      "enum": [
+        "eth_call",
+        "tron_triggerconstantcontract"
+      ]
+    },
+    "block_number": {
+      "type": "integer",
+      "minimum": 0,
+      "maximum": 9007199254740991
+    },
+    "block_hash": {
+      "type": "string",
+      "pattern": "^(?:0x)?[0-9a-fA-F]{64}$"
+    },
+    "contract_code_hash": {
+      "type": "string",
+      "pattern": "^(?:0x)?[0-9a-fA-F]{64}$"
+    },
+    "call_data": {
+      "const": "0x313ce567"
+    },
+    "return_data": {
+      "type": "string",
+      "pattern": "^(?:0x)?[0-9a-fA-F]{64}$"
+    },
+    "decimals": {
+      "type": "integer",
+      "minimum": 0,
+      "maximum": 255
+    },
+    "source_record_id": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 128
+    },
+    "observed_at": {
+      "type": "string",
+      "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}Z$"
+    }
+  },
+  "allOf": [
+    {
+      "if": {
+        "properties": {
+          "chain_ref": {
+            "pattern": "^eip155:"
+          }
+        },
+        "required": [
+          "chain_ref"
+        ]
+      },
+      "then": {
+        "properties": {
+          "call_method": {
+            "const": "eth_call"
+          },
+          "asset_standard": {
+            "const": "erc20"
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "chain_ref": {
+            "pattern": "^tron:"
+          }
+        },
+        "required": [
+          "chain_ref"
+        ]
+      },
+      "then": {
+        "properties": {
+          "call_method": {
+            "const": "tron_triggerconstantcontract"
+          },
+          "asset_standard": {
+            "const": "trc20"
+          }
+        }
+      }
+    }
+  ]
+}

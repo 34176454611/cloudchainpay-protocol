@@ -53,7 +53,7 @@ class EvmTransferDecoderTests(unittest.TestCase):
         self.assertEqual(self.decode(amount=1250001), [])
 
     def test_multiple_exact_logs_are_all_returned(self):
-        self.assertEqual(len(self.decode(receipt([transfer_log(), transfer_log()])), 2)
+        self.assertEqual(len(self.decode(receipt([transfer_log(), transfer_log()]))), 2)
 
     def test_failed_receipt_is_rejected(self):
         with self.assertRaises(ValueError):

@@ -1,0 +1,97 @@
+# v0.1 Completion and Release Gates
+
+**Status:** Draft engineering branch. Not a production release.
+**Branch:** `protocol/v0.1-third-revision`
+**Last reviewed:** 2026-12-28
+
+This register distinguishes completed design/reference artifacts from production gates that require live chain evidence, independent review, a maintainer decision, or an external security assessment. A passing CI run is not evidence that those external gates have passed.
+
+## Completed in this branch
+
+- Core protocol architecture, payment obligation model, multi-option semantics, Registry Namespace scope, and accepted immutable-governance ADR.
+- CP-ENC-1 Payment ID derivation, RFC 8785 Intent canonicalization, Intent Hash, Ed25519 signature envelope, strict Python reference helper, and deterministic vectors.
+- Independent Node.js reproduction of the CP-ENC-1 and Payment Intent cryptographic vectors.
+- CP-RC-1 recipient commitment and permanent reservation model.
+- CP-OR-1 order-reference commitment and replacement-link model.
+- CP-TL-1 Transfer Locator canonical encoding and vector.
+- Registry state-machine in-memory model, claim atomicity model, and replacement semantics.
+- Source-independence classifier and policy thresholds, separated from E1/E2/E3 evidence assurance.
+- Receipt Content Hash and issuer-attestation reference helpers and vectors.
+- Local Receipt Manifest integrity and linear revision-chain reference validation.
+- Versioned AssetRef fields in Payment Intent, signed by the merchant; exact-version Asset Profile resolver and tests.
+- Candidate Chain Profile and Asset Profile artifacts.
+- Offline EVM ERC-20 Transfer log decoder.
+- Verification Report schema and deterministic outcome-precedence helper.
+- First-pass immutable Solidity Registry implementation; CI compiles it with the interface.
+
+## Open protocol and profile gates
+
+### Chain Profiles — NOT FROZEN
+
+- Independently verify canonical network anchors, including genesis/block-zero identity, ChainRef namespace status, address encodings, transaction-ID encodings, and event-index mapping.
+- Freeze Ethereum and BNB Smart Chain execution receipt semantics and chain-specific finality acceptance policies.
+- Resolve TRON ChainRef status, solidified-receipt trust assumptions, exact TransactionInfo log ordering/provider-field mapping, and independent corroboration rules.
+- Define profile versioning, deprecation, historical applicability, and content-integrity pinning.
+- Publish chain-specific known-answer fixtures from independently obtained canonical evidence.
+
+### Asset Profiles — NOT FROZEN
+
+- Read and independently corroborate decimals directly from each deployed contract.
+- Freeze exact event topic hash, indexed parameter layout, data length, event ordering, and transfer decoding vectors.
+- Review deployed code, proxy/implementation status, mint/burn, pause, blacklist, privileged roles, and upgrade controls.
+- Establish issuer references and historical profile applicability.
+- Resolve each candidate's exact canonical address representation and ensure the signed AssetRef exactly matches the frozen profile.
+- Candidate profiles with null decimals remain ineligible for Payment Intent production use.
+
+### Registry identity bootstrap — BLOCKER
+
+The first-pass contract uses first-come-first-served Merchant ID authority registration. The contract stores an opaque identity-record hash but cannot prove DNS/domain control. A malicious first registration can squat a Merchant ID and deny the legitimate merchant use of that Registry Namespace. Because the accepted governance model has no global administrator or recovery authority, this is not repairable after deployment. A reviewed, non-custodial identity-bootstrap mechanism and adversarial analysis are required before deployment.
+
+## Implementation gates
+
+### Independent Verifier — INCOMPLETE
+
+- Implement a complete offline receipt-package reader and evidence-manifest resolver.
+- Integrate Intent parsing, Payment ID, Intent Hash, merchant signature, and historical merchant-key authorization.
+- Implement Merchant Identity Anchor and authority-history verification.
+- Implement Registry Namespace, registration, replacement, claim, invalidation, and uniqueness-history verification against Ethereum Mainnet data.
+- Implement chain adapters for all selected payment networks; the current EVM decoder is an offline event decoder only.
+- Implement TRON transaction/receipt/log decoding with pinned source semantics.
+- Implement finality evaluation and reorganization/reassessment behavior for each frozen profile.
+- Integrate source provenance, independence thresholds, evidence assurance, report generation, and historical reassessment into one reproducible verifier.
+- Do not return VERIFIED when any mandatory predicate is unavailable, unsupported, ambiguous, or unverified.
+
+### Registry Contract — DRAFT IMPLEMENTATION ONLY
+
+- Add executable EVM tests for all state transitions, replacement atomicity, permanent reservations, authority rotation/revocation, and claim uniqueness.
+- Add fuzzing, invariant testing, malicious-input tests, gas-bound review, and static analysis.
+- Review storage and event semantics against the in-memory model and normative Registry Encoding Profile.
+- Resolve Merchant ID bootstrap squatting before deployment.
+- Independently review compiler settings, reproducible build artifacts, deployment bytecode, and Namespace calculation.
+- Obtain an independent smart-contract security audit.
+
+### Receipt and interoperability
+
+- Complete Receipt Manifest and revision schemas, archive layout, and offline evidence availability behavior.
+- Publish deterministic fixtures for Receipt Content Hash, issuer signatures, source-independence snapshots, Registry events, chain receipts, and finality.
+- Add at least one independent implementation beyond Python/Node.js for the core cryptographic vectors before claiming broad interoperability.
+- Run end-to-end conformance tests against immutable local chain fixtures and an Ethereum Registry test deployment after the contract passes review.
+
+## Release gates
+
+A v0.1 production release MUST NOT be declared until all of the following are satisfied:
+
+1. Normative specifications are editorially consolidated and mutually consistent.
+2. Chain and Asset Profiles used by the release are frozen with independently checked evidence and vectors.
+3. Registry identity bootstrap is resolved and reviewed.
+4. Independent Verifier mandatory predicates are implemented and tested.
+5. Registry contract passes executable, fuzz, invariant, and adversarial tests.
+6. Independent smart-contract and verifier security reviews are completed and findings are resolved.
+7. Cross-language and end-to-end conformance reports are published.
+8. Repository license is selected by the maintainer and applied consistently.
+9. Reproducible build, software provenance, vulnerability disclosure, and operational procedures are published.
+10. The maintainer separately authorizes any testnet/mainnet deployment. No deployment is implied by this register.
+
+## Current validation boundary
+
+GitHub Actions validates Python unit/schema tests, JSON syntax, JavaScript known-answer vectors, Solidity compilation, and Markdown lint. These checks validate the repository artifacts and deterministic reference behavior only. They do not query live networks, authenticate RPC responses, prove finality, validate DNS identity, establish source-provider independence, exercise EVM state transitions, or replace independent security review.

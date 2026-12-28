@@ -658,3 +658,8 @@ The Receipt Content Hash and detached Ed25519 issuer-attestation vector is now c
 ## 28. Merchant Identity Record and CP-MID-1
 
 The repository now includes the CP-MID-1 Merchant ID known-answer vector, the Merchant Identity Record JSON Schema, and a Python reference validator for Identity Anchor signatures, identity-version predecessor links, signing-key lifecycle, Registry Authority epochs, and Registry event binding. These tests do not validate live HTTPS/TLS or DNS challenge evidence, Registry event authenticity/finality, or legal identity.
+
+
+## 29. CP-REG-1 EVM Registry Encoding
+
+The conformance suite executes `CP-REGISTRY-ENCODING-001` from `tests/vectors/registry-encoding-v0.1.json`. It MUST reproduce the Ethereum Keccak-256 empty-input known answer, exact eight-word option ABI preimage and hash, and dynamic ordered-options ABI preimage and hash. Implementations MUST distinguish Ethereum Keccak-256 from FIPS SHA3-256 and MUST preserve the signed `payment_options[]` order. The Python helper is a reference implementation; contract-level equivalence still requires executable EVM tests and additional independent implementations.

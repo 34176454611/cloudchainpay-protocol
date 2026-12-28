@@ -30,9 +30,9 @@
     "failed_execution_event_handling": "failed transaction cannot satisfy payment; exact receipt/log validation profile pending"
   },
   "finality_profile": {
-    "mechanism": null,
-    "acceptance_rule": null,
-    "reorg_handling": null,
+    "mechanism": "Ethereum Proof-of-Stake consensus finality via Casper-FFG checkpoints and Gasper fork choice",
+    "acceptance_rule": "Candidate rule: require the transaction's containing execution block to be at or below the consensus-layer finalized checkpoint; exact trusted acquisition and cross-source validation policy remains unresolved",
+    "reorg_handling": "Treat non-finalized head observations as provisional; define explicit handling for consensus failure, weak-subjectivity checkpoints, and inconsistent finalized views",
     "status": "research_required"
   },
   "evidence_requirements": {

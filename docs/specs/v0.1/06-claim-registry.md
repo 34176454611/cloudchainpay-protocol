@@ -214,17 +214,11 @@ The Transfer Locator MUST identify a specific transfer event, not merely a trans
 
 ### 4.4 Transfer Locator
 
-The logical Transfer Locator consists of:
+The logical Transfer Locator is a tagged union. For v0.1 account-model profiles it consists of `chain_ref`, `locator_type=account_event`, `transaction_id`, and `event_index`. The `event_index` is a zero-based ordinal in the transaction-local ordered execution event/log collection defined by the Chain Profile; it MUST NOT be a block-global log index. The profile MUST specify the exact source collection and how non-transfer events are counted. For TRON TRC-20, the profile MUST specify the exact transaction receipt log ordering and index mapping.
 
-- chain_ref
-- transaction_id
-- event_index
+The reserved UTXO form uses `locator_type=utxo_output` and `output_index`; it is not supported by the v0.1 network baseline and MUST be rejected by a verifier unless a separately supported Chain Profile explicitly enables it.
 
-The event index MUST identify the specific transfer event within the transaction according to the applicable chain adapter.
-
-For TRON TRC-20 transfers, the adapter MUST define how the relevant event index maps to the transaction's emitted logs.
-
-The exact locator encoding MUST be standardized before implementation.
+The JSON representation is defined by `schemas/transfer-locator.schema.json`. Transaction identifiers are lowercase hexadecimal strings, optionally prefixed with `0x` only where the referenced Chain Profile requires that prefix. The Chain Profile MUST enforce the exact byte length and prefix rule. Hashing uses decoded transaction identifier bytes, not its display string.
 
 ### 4.5 Record Immutability
 

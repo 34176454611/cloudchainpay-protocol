@@ -31,6 +31,7 @@ jobs:
           node interop/javascript/verify-payment-id-vector.mjs
           node interop/javascript/verify-order-reference-vector.mjs
           node interop/javascript/verify-intent-vector.mjs
+          node interop/javascript/verify-receipt-crypto-vector.mjs
           node interop/javascript/verify-recipient-commitment-vector.mjs
           node interop/javascript/verify-transfer-locator-vector.mjs
 

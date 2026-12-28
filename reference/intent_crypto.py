@@ -146,8 +146,24 @@ def validate_intent_crypto_fields(intent):
         chain_ref = option.get("chain_ref")
         recipient = option.get("recipient")
         commitment = option.get("recipient_commitment")
+        asset_ref = option.get("asset_ref")
         if not isinstance(chain_ref, str) or not isinstance(recipient, str):
             raise ValueError("each payment option must contain chain_ref and recipient strings")
+        if not isinstance(asset_ref, dict):
+            raise ValueError("each payment option must contain an AssetRef object")
+        required_asset_fields = {"profile_id", "profile_version", "standard", "identifier", "decimals"}
+        if set(asset_ref) != required_asset_fields:
+            raise ValueError("AssetRef must contain exactly profile_id, profile_version, standard, identifier, and decimals")
+        if not isinstance(asset_ref["profile_id"], str) or not re.fullmatch(r"[a-z0-9][a-z0-9._-]{2,95}", asset_ref["profile_id"]):
+            raise ValueError("AssetRef profile_id is not canonical")
+        if not isinstance(asset_ref["profile_version"], str) or not re.fullmatch(r"[0-9]+\\.[0-9]+\\.[0-9]+", asset_ref["profile_version"]):
+            raise ValueError("AssetRef profile_version must be semantic version MAJOR.MINOR.PATCH")
+        if asset_ref["standard"] not in ("ERC-20", "TRC-20", "NATIVE"):
+            raise ValueError("AssetRef standard is unsupported by the v0.1 intent model")
+        if not isinstance(asset_ref["identifier"], str) or not asset_ref["identifier"]:
+            raise ValueError("AssetRef identifier must be a non-empty canonical profile identifier")
+        if isinstance(asset_ref["decimals"], bool) or not isinstance(asset_ref["decimals"], int) or not 0 <= asset_ref["decimals"] <= 255:
+            raise ValueError("AssetRef decimals must be an integer from 0 through 255")
         if not isinstance(commitment, str) or not re.fullmatch(r"[0-9a-f]{64}", commitment):
             raise ValueError("recipient_commitment must be 64 lowercase hexadecimal characters")
         if commitment != derive_recipient_commitment(chain_ref, recipient):

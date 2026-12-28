@@ -193,7 +193,7 @@ A Payment Receipt is an evidence package, not merely a payment status notificati
               On-chain Payment
                      |
                      v
-                TRON Network
+          Selected Payment Chain
                      |
                      v
              Blockchain Evidence
@@ -289,7 +289,7 @@ The verifier produces or validates a Payment Receipt containing the relevant evi
 
 ### 6.1 Initial Deployment
 
-Version 0.1 proposes one public Claim Registry deployment on TRON.
+The initial Registry Host target is Ethereum Mainnet. The Registry deployment remains subject to identity-bootstrap, contract review, and release gates.
 
 Each Payment Intent must explicitly identify its Registry instance.
 

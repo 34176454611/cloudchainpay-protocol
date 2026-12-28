@@ -150,3 +150,7 @@ The Payment Intent schema now requires each alternative payment option to carry 
 ## P1 — Receipt package integrity reference validation
 
 Added `reference/receipt_validation.py` and deterministic tests for manifest path safety, unique item identifiers and paths, SHA-256 and byte-length verification, explicit missing/external states, and contiguous linear revision-chain links. CCP-SPEC-008 and CCP-SPEC-012 document the integrity boundary. These checks validate local package consistency only; they do not establish evidence truth, issuer authority, live Registry state, or chain finality.
+
+## P1 — Conservative unresolved-candidate matching
+
+The in-memory payment-matching reference now returns INDETERMINATE when any matching transfer candidate remains unresolved under the configured finality or evidence thresholds, even if another candidate is eligible. This prevents an incomplete evidence snapshot from being misreported as a unique match. Added an adversarial regression test and a normative clarification to CCP-SPEC-007. MATCHED remains a local matching result, not a protocol-level VERIFIED conclusion.

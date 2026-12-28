@@ -92,6 +92,36 @@ class TransferMatchingTests(unittest.TestCase):
             evaluate_payment_option_candidates([self.option, duplicate], [self.transfer])
 
 
+    def test_duplicate_semantic_option_binding_is_rejected(self):
+        duplicate = copy.deepcopy(self.option)
+        duplicate["option_id"] = "same-payment-different-label"
+        with self.assertRaises(ValueError):
+            evaluate_payment_option_candidates([self.option, duplicate], [self.transfer])
+
+    def test_noncanonical_transfer_id_is_rejected(self):
+        changed = copy.deepcopy(self.transfer)
+        changed["transaction_id"] = "0x" + "D" * 64
+        with self.assertRaises(ValueError):
+            evaluate_payment_option_candidates([self.option], [changed])
+
+    def test_malformed_transfer_profile_metadata_is_rejected(self):
+        changed = copy.deepcopy(self.transfer)
+        changed["asset_profile_version"] = "latest"
+        with self.assertRaises(ValueError):
+            evaluate_payment_option_candidates([self.option], [changed])
+
+    def test_non_string_evidence_level_is_rejected(self):
+        changed = copy.deepcopy(self.transfer)
+        changed["evidence_level"] = []
+        with self.assertRaises(ValueError):
+            evaluate_payment_option_candidates([self.option], [changed])
+
+    def test_noncanonical_option_chain_ref_is_rejected(self):
+        changed = copy.deepcopy(self.option)
+        changed["chain_ref"] = "EIP155:1"
+        with self.assertRaises(ValueError):
+            evaluate_payment_option_candidates([changed], [self.transfer])
+
     def test_amount_above_uint256_is_rejected(self):
         changed = copy.deepcopy(self.option)
         changed["amount_base_units"] = str(2**256)

@@ -1030,3 +1030,87 @@ Registration MUST process all option commitments atomically. A commitment alread
 The Registry records the merchant-supplied commitment but does not prove that it corresponds to the recipient string. The Independent Verifier MUST validate the canonical recipient using the selected Chain Profile and recompute CP-RC-1 from the signed Intent. A commitment mismatch MUST prevent successful verification. This limitation MUST be explicit in Registry and verifier documentation.
 
 A replacement Payment ID MUST NOT reuse a previously reserved commitment on the same chain. Cross-Registry uniqueness is not provided. A new Registry Namespace has a separate reservation scope and MUST NOT be represented as inheriting the prior Namespace's reservation guarantees.
+
+
+---
+
+## 19. Normative Reconciliation Addendum — Registry State Machine and Atomic Claim Semantics
+
+**Status:** Draft normative clarification. This section supersedes earlier proposed state transitions where inconsistent.
+
+### 19.1 Payment Registration States
+
+The v0.1 Payment Registration states are:
+
+- `REGISTERED`: registration accepted and claimable until the exclusive claim cutoff.
+- `EXPIRED`: the claim cutoff has been reached; no new claim is permitted.
+- `CANCELLED`: merchant-authorized cancellation before the claim cutoff.
+- `SUPERSEDED`: an active registration atomically replaced by a new Payment ID.
+- `INVALIDATED`: registration or recorded claim invalidated by an authorized merchant operation.
+- `SETTLED`: a Settlement Claim has been recorded by the Registry; this is a merchant declaration, not independent payment verification.
+
+An absent Payment ID has no registration and is represented as `NONE` by a view. The Registry MUST NOT expose a `VERIFIED` state; verification is an Independent Verifier conclusion.
+
+The permitted transitions are:
+
+- `NONE -> REGISTERED`
+- `REGISTERED -> EXPIRED`
+- `REGISTERED -> CANCELLED`
+- `REGISTERED -> SUPERSEDED`
+- `REGISTERED -> INVALIDATED`
+- `REGISTERED -> SETTLED`
+- `SETTLED -> INVALIDATED`
+
+All other transitions MUST be rejected. `EXPIRED`, `CANCELLED`, `SUPERSEDED`, and `INVALIDATED` are terminal registration states. A `SETTLED` registration can only move to `INVALIDATED` through claim invalidation; it MUST NOT return to `REGISTERED`.
+
+### 19.2 Claim Cutoff and Expiration
+
+For v0.1, `expires_at` is the exclusive Registry claim cutoff unless a later versioned profile explicitly defines another signed deadline. The Registry MUST accept a new claim only while `block.timestamp < expires_at`. At `block.timestamp == expires_at`, the registration is no longer claimable.
+
+v0.1 MUST NOT assume an implicit grace period or late-claim window. A permissionless `expirePayment` operation MAY persist the `EXPIRED` state after the cutoff. A view MUST report the effective state as `EXPIRED` when a stored `REGISTERED` record has reached its cutoff, even if no expiry transaction has yet been submitted. Expiration MUST NOT release RecipientCommitment reservations.
+
+### 19.3 Registration Atomicity
+
+A registration MUST validate the Payment ID uniqueness key, Merchant ID and Registry Authority, Intent Hash, expiry, non-empty options, unique option identifiers, and every RecipientCommitment before writing state.
+
+The Registry MUST reserve all option RecipientCommitments and create the Payment Registration in one atomic transaction. If any commitment is already owned by another Payment ID, or any validation fails, the entire transaction MUST revert and MUST leave no new Payment Registration or partial recipient reservation.
+
+A repeated registration for an already registered Payment ID MUST NOT create a second record. Clients MUST query the existing registration after an uncertain transaction outcome; they MUST NOT generate a new Payment ID merely because the response was lost.
+
+### 19.4 Atomic Settlement Claim
+
+A Settlement Claim MUST be accepted only if all of the following are true:
+
+- The Payment Registration exists and its effective state is `REGISTERED`.
+- The Registry Host timestamp is strictly earlier than `expires_at`.
+- The supplied Intent Hash equals the registered Intent Hash.
+- The option identifier belongs to the registered Payment Intent.
+- The Transfer Locator commitment is well-formed and has never been claimed in this Namespace.
+- The Payment ID has no prior Settlement Claim, including an invalidated claim.
+- The caller is the currently authorized Merchant Registry Authority.
+
+The Registry MUST atomically write the Settlement Claim, reserve the Transfer Locator to the Payment ID, and transition the Payment Registration to `SETTLED`. Any failed precondition MUST revert the entire operation. Concurrent submissions for the same Payment ID or Transfer Locator MUST result in at most one successful claim.
+
+The Registry MUST NOT query or validate the external payment chain during this operation. Acceptance records only the merchant's claim.
+
+### 19.5 Claim State and Invalidation
+
+The v0.1 Settlement Claim states are `NONE`, `CLAIMED`, and `INVALIDATED`. `SUPERSEDED` is not a Settlement Claim state in v0.1.
+
+Only the currently authorized Merchant Registry Authority MAY invalidate its Payment Registration or Settlement Claim, and each invalidation MUST include a reason-code commitment. A `CLAIMED` record MAY transition to `INVALIDATED`; the Payment Registration then becomes `INVALIDATED`.
+
+Invalidation MUST NOT release the Payment ID, RecipientCommitment, or Transfer Locator. An invalidated claim MUST remain historically visible and MUST NOT be replaced by a second claim for the same Payment ID. A correction requiring a new payment obligation MUST use a new Payment ID and a new recipient commitment.
+
+### 19.6 Atomic Replacement Link
+
+A replacement operation MUST atomically create the new Payment Registration and append a Replacement Link Record. The old and new registrations MUST belong to the same Merchant ID and the same Merchant Order Reference commitment. The new Payment ID MUST differ from the previous Payment ID, MUST not already be registered, and MUST contain `replaces_payment_id` referencing the previous Payment ID. The replacement MUST use new recipient commitments on any chain where the previous Payment ID already reserved an address.
+
+The previous registration MUST have no Settlement Claim. If its effective state is `REGISTERED`, the Registry MUST transition it to `SUPERSEDED`. If its effective state is `EXPIRED`, it MUST remain `EXPIRED`; the Registry MUST append the link without rewriting the prior state. `CANCELLED`, `SUPERSEDED`, `INVALIDATED`, or `SETTLED` registrations MUST NOT be replaced through this operation.
+
+The Replacement Link Record MUST preserve `previous_payment_id`, `replacement_payment_id`, `merchant_id_hash`, `order_reference_hash`, `replacement_reason_code`, `previous_registration_state`, and the Registry block reference. The operation MUST revert entirely if the new registration, any recipient reservation, or the replacement conditions fail.
+
+### 19.7 Historical Uniqueness and Observable Events
+
+Payment ID, RecipientCommitment, and Transfer Locator reservations MUST remain queryable for the lifetime of the Registry Namespace. Expiration, cancellation, supersession, invalidation, and claim invalidation MUST NOT delete or release them.
+
+The Registry MUST emit versioned events for registration, recipient reservation, expiration, cancellation, invalidation, replacement linking, claim acceptance, and claim invalidation. Events and state reads MUST be sufficient to reconstruct the registration and claim history. The Registry's state MUST never be interpreted as external-chain verification or as a Receipt Issuer signature.

@@ -78,3 +78,7 @@ The Node.js runner `interop/javascript/verify-receipt-crypto-vector.mjs` indepen
 ## Merchant Identity Record
 
 `test_merchant_identity.py` covers CP-MID-1, canonical DNS Merchant ID syntax, Identity Anchor Ed25519 signatures, contiguous identity history, authority epoch transitions, challenge non-reuse, signing-key history, and normalized Registry-event binding. The tests explicitly preserve the boundary that domain-control evidence and live Registry events require independent acquisition and validation.
+
+## TRON event decoding
+
+`test_tron_transfer.py` covers offline TRC-20 Transfer decoding, Base58Check contract address decoding, exact contract/recipient/amount binding, execution status, ABI topic padding, multiple matches, and preservation of TransactionInfo log ordinals. It does not establish solidification, RPC authenticity, source independence, or finality.

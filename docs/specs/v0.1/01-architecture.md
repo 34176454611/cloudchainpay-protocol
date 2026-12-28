@@ -484,3 +484,37 @@ It does not certify that any component has been implemented, deployed, tested, o
 Each component must receive its own implementation and security status.
 
 ---
+
+
+**Document governance:** Status: Draft. Version: 0.1. Last Updated: 2026-12-28. Implementation Status: Specification draft; not production-ready.
+
+
+---
+
+## 15. Normative Reconciliation Addendum — Multi-Chain Architecture and Registry Host
+
+**Status:** Draft normative clarification. This section supersedes earlier TRON-only Registry-host language where inconsistent.
+
+### 15.1 Registry Host and Payment Chains
+
+Ethereum Mainnet is the selected target network for the initial Claim Registry deployment. This is a target-network decision only; it does not imply that a Registry contract has been deployed or establish its address, deployer, administrator, upgrade authority, pause authority, or recovery mechanism.
+
+The Registry Host Chain is independent of the Payment Chain. A Payment Intent MUST identify its payment network and exact asset in each `payment_options[]` entry. A supported payment option MAY use TRON Mainnet, Ethereum Mainnet, or BNB Smart Chain Mainnet once its versioned Chain, Asset, Binding, and Finality Profiles have been reviewed and frozen.
+
+### 15.2 Single Initial Namespace
+
+The initial deployment model targets one Registry Namespace, identified by the specific Registry deployment instance and protocol/schema version on Ethereum Mainnet. Uniqueness guarantees apply only within that Namespace. The protocol makes no cross-Registry global uniqueness claim.
+
+If the initial Registry becomes unavailable, a client MUST NOT silently switch to another Registry and claim that the original Namespace's uniqueness guarantees continue.
+
+### 15.3 Payment Options
+
+A Payment Intent MAY contain multiple alternative payment options under one Payment ID. Options are alternatives, not additive installments. The Registry MUST permit at most one successful claim for the Payment ID across all options. If more than one option is paid, the second payment is a duplicate-payment/conflict case; the protocol does not merge, net, or automatically refund it.
+
+### 15.4 Component Boundaries
+
+The Registry records merchant-authorized registration and claim declarations. It does not validate arbitrary external-chain transfers. The Independent Verifier independently obtains and evaluates the external transaction, specific transfer event, exact asset, recipient, amount, and chain finality.
+
+### 15.5 Initial Profile Boundary
+
+The initial payment-network candidates are TRON Mainnet, Ethereum Mainnet, and BNB Smart Chain Mainnet. Candidate status is not production support. v0.1 defines account-model profiles only; UTXO support is reserved for a future profile. Exact network anchors, asset contract addresses, decimals, and finality parameters remain open until independently verified and frozen.

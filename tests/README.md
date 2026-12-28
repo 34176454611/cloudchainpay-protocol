@@ -74,3 +74,7 @@ The Node.js runner `interop/javascript/verify-order-reference-vector.mjs` indepe
 ## Cross-language Receipt crypto vector
 
 The Node.js runner `interop/javascript/verify-receipt-crypto-vector.mjs` independently checks Receipt JCS content, Content Hash, issuer-signature input, and Ed25519 verification. CI runs it with the other JavaScript known-answer vectors.
+
+## Merchant Identity Record
+
+`test_merchant_identity.py` covers CP-MID-1, canonical DNS Merchant ID syntax, Identity Anchor Ed25519 signatures, contiguous identity history, authority epoch transitions, challenge non-reuse, signing-key history, and normalized Registry-event binding. The tests explicitly preserve the boundary that domain-control evidence and live Registry events require independent acquisition and validation.

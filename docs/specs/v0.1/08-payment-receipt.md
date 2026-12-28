@@ -1354,3 +1354,7 @@ An entry marked `external_reference: true` identifies evidence not embedded in t
 Receipt revisions MUST be validated as an ordered contiguous sequence beginning at revision 1. The Receipt ID and Payment ID MUST remain stable across revisions. Revision 1 MUST NOT link to a prior revision. Each subsequent `previous_revision_hash` MUST equal the immediately preceding revision's SHA-256 Receipt Content Hash. A broken, missing, reordered, or forked link MUST be reported as an invalid revision chain.
 
 The Python reference helper `reference/receipt_validation.py` implements local manifest checks and linear revision-link checks. It does not validate issuer authorization, chain facts, Registry state, finality, or the truth of external references. These checks are independent of the detached Receipt Content Hash and Issuer Signature defined in Section 20.
+
+## 22. Independent JavaScript Receipt Cryptography
+
+The repository includes `interop/javascript/receipt-crypto.mjs` and a known-answer runner at `interop/javascript/verify-receipt-crypto-vector.mjs`. The Node.js implementation independently reproduces the RFC 8785 Receipt content bytes, Receipt Content Hash, issuer-signature message, and Ed25519 issuer signature verification. CI executes it alongside the Python Receipt crypto implementation.

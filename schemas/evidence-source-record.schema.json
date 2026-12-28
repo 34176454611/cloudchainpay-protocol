@@ -145,5 +145,59 @@
     "dependency_review_complete": {
       "type": "boolean"
     }
-  }
+  },
+  "allOf": [
+    {
+      "if": {
+        "properties": {
+          "operator_identity_verified": {
+            "const": true
+          }
+        },
+        "required": [
+          "operator_identity_verified"
+        ]
+      },
+      "then": {
+        "required": [
+          "operator_id"
+        ]
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "independent_infrastructure": {
+            "const": true
+          }
+        },
+        "required": [
+          "independent_infrastructure"
+        ]
+      },
+      "then": {
+        "required": [
+          "infrastructure_owner_id",
+          "independence_evidence_ref"
+        ]
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "dependency_review_complete": {
+            "const": true
+          }
+        },
+        "required": [
+          "dependency_review_complete"
+        ]
+      },
+      "then": {
+        "required": [
+          "dependency_ids"
+        ]
+      }
+    }
+  ]
 }

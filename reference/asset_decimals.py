@@ -25,6 +25,12 @@ def decode_abi_uint8(return_data):
 def validate_decimals_read(read, chain_ref, asset_standard, asset_identifier):
     if not isinstance(read, dict):
         raise ValueError("decimals read evidence must be an object")
+    if not isinstance(chain_ref, str) or not chain_ref:
+        raise ValueError("expected ChainRef must be a non-empty string")
+    if asset_standard not in ("erc20", "trc20"):
+        raise ValueError("asset_standard must be erc20 or trc20")
+    if not isinstance(asset_identifier, str) or not asset_identifier:
+        raise ValueError("expected Asset Identifier must be a non-empty string")
     if read.get("chain_ref") != chain_ref:
         raise ValueError("decimals read ChainRef mismatch")
     if read.get("asset_standard") != asset_standard:

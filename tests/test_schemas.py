@@ -8,12 +8,14 @@ from jsonschema import Draft202012Validator, FormatChecker
 ROOT = Path(__file__).resolve().parents[1]
 INTENT_SCHEMA = json.loads((ROOT / "schemas/payment-intent.schema.json").read_text())
 RECEIPT_SCHEMA = json.loads((ROOT / "schemas/payment-receipt.schema.json").read_text())
+SOURCE_RECORD_SCHEMA = json.loads((ROOT / "schemas/evidence-source-record.schema.json").read_text())
 
 
 class SchemaTests(unittest.TestCase):
     def test_schemas_are_valid_draft_2020_12_schemas(self):
         Draft202012Validator.check_schema(INTENT_SCHEMA)
         Draft202012Validator.check_schema(RECEIPT_SCHEMA)
+        Draft202012Validator.check_schema(SOURCE_RECORD_SCHEMA)
         self.assertEqual(INTENT_SCHEMA["$schema"],
                          "https://json-schema.org/draft/2020-12/schema")
         self.assertEqual(RECEIPT_SCHEMA["$schema"],
@@ -77,6 +79,23 @@ class SchemaTests(unittest.TestCase):
         }
         with self.assertRaises(Exception):
             Draft202012Validator(INTENT_SCHEMA, format_checker=FormatChecker()).validate(sample)
+
+    def test_valid_evidence_source_record(self):
+        sample = {
+            "source_record_version": "0.1",
+            "source_id": "rpc-endpoint-a",
+            "operator_id": "operator-a",
+            "operator_identity_verified": True,
+            "source_type": "RPC_PROVIDER",
+            "acquisition_method": "eth_getTransactionReceipt",
+            "direct_node_operation": True,
+            "observation_time": "2026-12-28T00:00:00Z",
+            "evidence_item_id": "tx-receipt-1",
+            "evidence_assurance_level": "E1",
+            "source_independence_level": "S2",
+            "dependency_ids": ["backend-cluster:a"]
+        }
+        Draft202012Validator(SOURCE_RECORD_SCHEMA, format_checker=FormatChecker()).validate(sample)
 
     def test_valid_minimal_receipt_structure(self):
         sample = {

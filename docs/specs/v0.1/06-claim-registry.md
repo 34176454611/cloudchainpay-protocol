@@ -1112,7 +1112,6 @@ Payment ID, RecipientCommitment, and Transfer Locator reservations MUST remain q
 
 The Registry MUST emit versioned events for registration, recipient reservation, expiration, cancellation, invalidation, replacement linking, claim acceptance, and claim invalidation. Events and state reads MUST be sufficient to reconstruct the registration and claim history. The Registry's state MUST never be interpreted as external-chain verification or as a Receipt Issuer signature.
 
-
 ---
 
 ## 20. Proposed Registry Administrative-Control Boundary — Pending ADR-0004 Approval

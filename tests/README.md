@@ -18,3 +18,6 @@ The suite does **not** test Ed25519 signatures, RFC 8785 JCS canonicalization, t
 - RFC 8785 JCS canonicalization, CP-ENC-1 consistency, Intent Hash, Ed25519 signing input/signature, strict duplicate-key parsing, and negative commitment-validation cases using `CP-INTENT-CRYPTO-001`.
 
 The Intent cryptographic helper depends on `rfc8785` and `cryptography`. It implements the draft byte profile in CCP-SPEC-004 Section 18 and is not a production verifier. The deterministic private key in the vector is test-only public material.
+
+- Pairwise and aggregate S0/S1/S2/S3/UNKNOWN source-independence classification, plus explicit minimum-independence and distinct-operator policy checks.
+- Draft 2020-12 Evidence Source Record schema validation.

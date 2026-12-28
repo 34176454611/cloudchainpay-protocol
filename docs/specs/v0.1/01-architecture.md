@@ -519,3 +519,14 @@ The Registry records merchant-authorized registration and claim declarations. It
 ### 15.5 Initial Profile Boundary
 
 The initial payment-network candidates are TRON Mainnet, Ethereum Mainnet, and BNB Smart Chain Mainnet. Candidate status is not production support. v0.1 defines account-model profiles only; UTXO support is reserved for a future profile. Exact network anchors, asset contract addresses, decimals, and finality parameters remain open until independently verified and frozen.
+
+
+---
+
+## 16. Proposed Governance Profile — Pending ADR-0004 Approval
+
+**Status:** Proposed, not yet normative. ADR-0004 recommends an immutable, non-proxy initial Ethereum Mainnet Registry with no global admin, no upgrade authority, no pause authority, and no recovery administrator. The Deployment Authority is deploy-only; Protocol Authority remains off-chain; Merchant Registry Authority is scoped per Merchant ID.
+
+If approved, a critical Registry defect requires clients to stop using the affected Namespace and, if necessary, deploy a new Registry under a new Namespace. No uniqueness guarantees transfer automatically. This profile MUST NOT be described as decentralized solely because the contract is immutable.
+
+Until ADR-0004 is accepted, the upgrade, pause, and recovery model remains an unresolved P0 deployment decision. The Registry contract MUST NOT be deployed with an assumed default administrator arrangement.

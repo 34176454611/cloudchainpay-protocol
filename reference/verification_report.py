@@ -15,6 +15,7 @@ REQUIRED_PREDICATES = frozenset({
     "registry_registration",
     "transfer_execution",
     "transfer_event",
+    "chain_profile",
     "asset_profile",
     "payment_binding",
     "settlement_claim",
@@ -23,6 +24,8 @@ REQUIRED_PREDICATES = frozenset({
     "evidence_assurance",
     "source_independence",
     "receipt_integrity",
+    "evidence_manifest",
+    "receipt_revision_chain",
 })
 
 PREDICATE_STATES = frozenset({

@@ -380,3 +380,25 @@ The privacy analysis MUST distinguish:
 v0.1 does not provide transaction confidentiality, address unlinkability, anonymous merchant identity, private Registry state, or cryptographic selective disclosure. Implementations SHOULD minimize personal and commercial data, avoid publishing raw order references, and disclose the privacy consequences of public recipient-address assignment.
 
 A hash of a predictable order reference MUST NOT be described as anonymization. Future privacy extensions require a separate threat model, protocol profile, and interoperable proof mechanism.
+
+
+---
+
+## 16. Proposed Registry Governance Threat Model — Pending ADR-0004 Approval
+
+**Status:** Proposed, not yet normative.
+
+The initial Registry governance profile is a security boundary, not an implementation detail. The threat model MUST distinguish:
+
+- A malicious or compromised Deployment Authority attempting to deploy unexpected bytecode or constructor configuration.
+- A hidden or compromised Administrative Authority attempting to pause, upgrade, rewrite, or release Registry state.
+- A malicious Protocol Authority attempting to present off-chain specification changes as if they changed deployed contract behavior.
+- A compromised Merchant Registry Authority attempting unauthorized claims or invalidations within its own Merchant ID.
+- A Registry vulnerability that cannot be patched because the deployment is immutable.
+- A Registry outage or chain-level failure that tempts clients to switch Namespace without preserving uniqueness.
+
+Under the ADR-0004 proposal, the global admin/upgrade/pause threat is reduced by removing those roles, but deploy-time integrity and immutable-code vulnerability risks remain. The deployment process SHOULD publish verified source, compiler settings, constructor arguments, runtime bytecode hash, deployment transaction, and Namespace descriptor.
+
+If a critical defect is discovered, incident responders SHOULD publish a clear stop-use advisory and affected Namespace descriptor. Clients MUST NOT silently redirect active Payment Intents or Receipts to another Registry. A replacement deployment has a new uniqueness scope and requires new Payment Intents or an explicitly reviewed migration protocol.
+
+No claim of decentralization, immutability, or security certification is justified solely by the absence of an administrator.

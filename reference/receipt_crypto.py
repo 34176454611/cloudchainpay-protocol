@@ -13,8 +13,8 @@ from cryptography.hazmat.primitives.asymmetric.ed25519 import (
 from reference.intent_crypto import _check_json_tree, parse_json_document
 
 
-CONTENT_HASH_DOMAIN = b"CCP-RECEIPT-CONTENT-HASH-V1\\x00"
-ISSUER_SIGN_DOMAIN = b"CCP-RECEIPT-ISSUER-SIGN-V1\\x00"
+CONTENT_HASH_DOMAIN = b"CCP-RECEIPT-CONTENT-HASH-V1\x00"
+ISSUER_SIGN_DOMAIN = b"CCP-RECEIPT-ISSUER-SIGN-V1\x00"
 IDENTIFIER_RE = re.compile(r"^[A-Za-z0-9._:-]{1,128}$")
 HEX_32_RE = re.compile(r"^[0-9a-f]{64}$")
 

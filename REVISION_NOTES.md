@@ -176,3 +176,7 @@ Added `schemas/verification-report.schema.json`, Draft 2020-12 meta-validation, 
 ## P1 — Independent JavaScript Intent cryptography
 
 Added a dependency-free Node.js implementation of the restricted v0.1 JCS/Intent Hash/Ed25519 profile and a runner that independently reproduces the published canonical bytes, digest, signing-message bytes, and signature verification. CI now runs the JavaScript vector alongside the Python reference tests. This establishes cross-language reproduction for the published vector only; duplicate-key JSON parsing and full semantic validation remain requirements of a production parser.
+
+## P1 — Independent JavaScript CP-ENC-1 implementation
+
+Added `interop/javascript/payment-id.mjs` and a Node.js known-answer runner for CP-ENC-1. CI now checks the exact tagged preimage and Payment ID in both Python and JavaScript, extending the cross-language checks beyond Intent hashing and signatures.

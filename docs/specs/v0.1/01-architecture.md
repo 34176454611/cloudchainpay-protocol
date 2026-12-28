@@ -531,7 +531,6 @@ A critical Registry defect requires clients to stop using the affected Namespace
 
 The accepted profile has no upgrade, pause, or recovery authority. The Registry contract MUST NOT be deployed with an assumed default administrator arrangement. Deployment-specific bytecode and Namespace verification remain mandatory before production use.
 
-
 ## 17. Normative Precedence and Reconciled v0.1 Baseline
 
 This section is a normative editorial reconciliation. It resolves stale introductory and illustrative statements in earlier sections of this document. It does not silently change the accepted governance decision or claim that external release gates have passed.

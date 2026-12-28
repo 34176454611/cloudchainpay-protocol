@@ -20,6 +20,8 @@ contract CloudChainPayRegistryV0_1 is ICloudChainPayRegistryV0_1 {
         address authority;
         uint32 epoch;
         bool active;
+        bytes32 identityRecordHash;
+        uint64 identityVersion;
     }
 
     struct PaymentData {
@@ -77,25 +79,57 @@ contract CloudChainPayRegistryV0_1 is ICloudChainPayRegistryV0_1 {
         merchant.authority = msg.sender;
         merchant.epoch = 1;
         merchant.active = true;
-        emit MerchantAuthorityRegistered(merchantIdHash, msg.sender, 1, identityRecordHash);
+        merchant.identityRecordHash = identityRecordHash;
+        merchant.identityVersion = 1;
+        emit MerchantAuthorityRegistered(merchantIdHash, msg.sender, 1, 1, identityRecordHash);
     }
 
     function rotateMerchantAuthority(
         bytes32 merchantIdHash,
         address newAuthority,
-        bytes32 identityRecordHash
+        bytes32 previousIdentityRecordHash,
+        bytes32 newIdentityRecordHash,
+        uint64 newIdentityVersion
     ) external override {
         MerchantAuthorityData storage merchant = _merchantAuthorities[merchantIdHash];
         _requireMerchantAuthority(merchant);
         require(newAuthority != address(0), "ZERO_NEW_AUTHORITY");
         require(newAuthority != merchant.authority, "SAME_AUTHORITY");
-        require(identityRecordHash != bytes32(0), "ZERO_IDENTITY_RECORD");
+        _advanceIdentityRecord(
+            merchant, previousIdentityRecordHash, newIdentityRecordHash, newIdentityVersion
+        );
         require(merchant.epoch < type(uint32).max, "AUTHORITY_EPOCH_OVERFLOW");
         address previous = merchant.authority;
         merchant.authority = newAuthority;
         merchant.epoch += 1;
         emit MerchantAuthorityRotated(
-            merchantIdHash, previous, newAuthority, merchant.epoch, identityRecordHash
+            merchantIdHash,
+            previous,
+            newAuthority,
+            merchant.epoch,
+            merchant.identityVersion,
+            merchant.identityRecordHash
+        );
+    }
+
+    function updateMerchantIdentityRecord(
+        bytes32 merchantIdHash,
+        bytes32 previousIdentityRecordHash,
+        bytes32 newIdentityRecordHash,
+        uint64 newIdentityVersion
+    ) external override {
+        MerchantAuthorityData storage merchant = _merchantAuthorities[merchantIdHash];
+        _requireMerchantAuthority(merchant);
+        bytes32 previous = merchant.identityRecordHash;
+        _advanceIdentityRecord(
+            merchant, previousIdentityRecordHash, newIdentityRecordHash, newIdentityVersion
+        );
+        emit MerchantIdentityRecordUpdated(
+            merchantIdHash,
+            previous,
+            newIdentityRecordHash,
+            newIdentityVersion,
+            merchant.epoch
         );
     }
 
@@ -108,7 +142,12 @@ contract CloudChainPayRegistryV0_1 is ICloudChainPayRegistryV0_1 {
         address previous = merchant.authority;
         merchant.active = false;
         emit MerchantAuthorityRevoked(
-            merchantIdHash, previous, merchant.epoch, reasonCodeHash
+            merchantIdHash,
+            previous,
+            merchant.epoch,
+            merchant.identityVersion,
+            merchant.identityRecordHash,
+            reasonCodeHash
         );
     }
 
@@ -348,6 +387,16 @@ contract CloudChainPayRegistryV0_1 is ICloudChainPayRegistryV0_1 {
         return (merchant.authority, merchant.epoch, merchant.active);
     }
 
+    function getMerchantIdentityRecord(bytes32 merchantIdHash)
+        external
+        view
+        override
+        returns (bytes32 identityRecordHash, uint64 identityVersion)
+    {
+        MerchantAuthorityData storage merchant = _merchantAuthorities[merchantIdHash];
+        return (merchant.identityRecordHash, merchant.identityVersion);
+    }
+
     function _registerPayment(PaymentRegistrationInput calldata input) internal {
         require(input.paymentIdHash != bytes32(0), "ZERO_PAYMENT_ID");
         require(_payments[input.paymentIdHash].status == PaymentStatus.NONE, "PAYMENT_EXISTS");
@@ -422,6 +471,21 @@ contract CloudChainPayRegistryV0_1 is ICloudChainPayRegistryV0_1 {
             input.expiresAt,
             merchant.epoch
         );
+    }
+
+    function _advanceIdentityRecord(
+        MerchantAuthorityData storage merchant,
+        bytes32 previousIdentityRecordHash,
+        bytes32 newIdentityRecordHash,
+        uint64 newIdentityVersion
+    ) private {
+        require(previousIdentityRecordHash == merchant.identityRecordHash, "IDENTITY_PREDECESSOR_MISMATCH");
+        require(newIdentityRecordHash != bytes32(0), "ZERO_IDENTITY_RECORD");
+        require(newIdentityRecordHash != previousIdentityRecordHash, "IDENTITY_RECORD_UNCHANGED");
+        require(merchant.identityVersion < type(uint64).max, "IDENTITY_VERSION_OVERFLOW");
+        require(newIdentityVersion == merchant.identityVersion + 1, "IDENTITY_VERSION_MISMATCH");
+        merchant.identityRecordHash = newIdentityRecordHash;
+        merchant.identityVersion = newIdentityVersion;
     }
 
     function _requireMerchantAuthority(MerchantAuthorityData storage merchant) private view {

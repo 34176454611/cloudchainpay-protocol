@@ -17,6 +17,14 @@
         "observed_hash": "d4e56740f876aef8c010b86a40d5f56745a118d0906a34e69aec8c0db1cb8fa3",
         "retrieved_at": "2026-12-28",
         "notes": "The official go-ethereum client source pins this mainnet genesis hash. This source constant is not a live independent-node observation."
+      },
+      {
+        "source": "Etherscan Ethereum Mainnet Block 0",
+        "source_url": "https://etherscan.io/block/0",
+        "evidence_class": "explorer_metadata",
+        "observed_hash": "d4e56740f876aef8c010b86a40d5f56745a118d0906a34e69aec8c0db1cb8fa3",
+        "retrieved_at": "2026-12-28",
+        "notes": "Explorer metadata reports this hash for block height 0. This is an indexed explorer observation, not an independently operated local node."
       }
     ]
   },

@@ -1,0 +1,108 @@
+import json
+import unittest
+from pathlib import Path
+
+from jsonschema import Draft202012Validator, FormatChecker
+
+
+ROOT = Path(__file__).resolve().parents[1]
+INTENT_SCHEMA = json.loads((ROOT / "schemas/payment-intent.schema.json").read_text())
+RECEIPT_SCHEMA = json.loads((ROOT / "schemas/payment-receipt.schema.json").read_text())
+
+
+class SchemaTests(unittest.TestCase):
+    def test_schemas_are_valid_draft_2020_12_schemas(self):
+        Draft202012Validator.check_schema(INTENT_SCHEMA)
+        Draft202012Validator.check_schema(RECEIPT_SCHEMA)
+        self.assertEqual(INTENT_SCHEMA["$schema"],
+                         "https://json-schema.org/draft/2020-12/schema")
+        self.assertEqual(RECEIPT_SCHEMA["$schema"],
+                         "https://json-schema.org/draft/2020-12/schema")
+
+    def test_valid_payment_intent_envelope(self):
+        sample = {
+            "intent": {
+                "protocol_version": "0.1",
+                "merchant_id": "dns:merchant.example",
+                "payment_id": "ccp1_" + "a" * 64,
+                "order_reference": "order-123",
+                "order_nonce": "01" * 16,
+                "payment_nonce": "02" * 16,
+                "payment_options": [{
+                    "option_id": "evm-usdc",
+                    "chain_ref": "candidate:ethereum-mainnet",
+                    "asset_ref": {
+                        "standard": "ERC-20",
+                        "identifier": "0x" + "1" * 40,
+                        "decimals": 6
+                    },
+                    "recipient": "0x" + "2" * 40,
+                    "amount_base_units": "1000000",
+                    "binding_profile": "address-binding/0.1",
+                    "finality_profile": "ethereum-finality/draft"
+                }],
+                "issued_at": "2026-12-28T00:00:00Z",
+                "expires_at": "2026-12-29T00:00:00Z"
+            },
+            "signature": {
+                "signature_version": "0.1",
+                "signature_algorithm": "Ed25519",
+                "key_id": "merchant-key-1",
+                "intent_hash": "b" * 64,
+                "signature": "AQID"
+            }
+        }
+        Draft202012Validator(INTENT_SCHEMA, format_checker=FormatChecker()).validate(sample)
+
+    def test_rejects_malformed_nonce(self):
+        sample = {
+            "intent": {
+                "protocol_version": "0.1",
+                "merchant_id": "dns:merchant.example",
+                "payment_id": "ccp1_" + "a" * 64,
+                "order_reference": "order-123",
+                "order_nonce": "abcd",
+                "payment_nonce": "02" * 16,
+                "payment_options": [],
+                "issued_at": "2026-12-28T00:00:00Z",
+                "expires_at": "2026-12-29T00:00:00Z"
+            },
+            "signature": {
+                "signature_version": "0.1",
+                "signature_algorithm": "Ed25519",
+                "key_id": "merchant-key-1",
+                "intent_hash": "b" * 64,
+                "signature": "AQID"
+            }
+        }
+        with self.assertRaises(Exception):
+            Draft202012Validator(INTENT_SCHEMA, format_checker=FormatChecker()).validate(sample)
+
+    def test_valid_minimal_receipt_structure(self):
+        sample = {
+            "receipt_version": "0.1",
+            "protocol_version": "0.1",
+            "receipt_id": "receipt-1",
+            "receipt_revision": 1,
+            "payment_id": "ccp1_" + "a" * 64,
+            "merchant_id": "dns:merchant.example",
+            "intent_hash": "b" * 64,
+            "content_hash": {"algorithm": "SHA-256", "value": "c" * 64},
+            "issuer_signature": {
+                "issuer_id": "issuer-1",
+                "key_id": "issuer-key-1",
+                "algorithm": "Ed25519",
+                "signature": "AQID"
+            },
+            "evidence_manifest": {
+                "manifest_version": "0.1",
+                "hash_algorithm": "SHA-256",
+                "entries": []
+            },
+            "issued_at": "2026-12-28T00:00:00Z"
+        }
+        Draft202012Validator(RECEIPT_SCHEMA, format_checker=FormatChecker()).validate(sample)
+
+
+if __name__ == "__main__":
+    unittest.main()

@@ -1,0 +1,132 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://cloudchainpay.org/schemas/asset-profile.schema.json",
+  "title": "CloudChainPay Asset Profile Candidate",
+  "description": "Structural schema for versioned asset identity and transfer interpretation. Passing this schema does not mean an asset is production-supported.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "profile_id",
+    "profile_version",
+    "status",
+    "asset_name",
+    "asset_symbol",
+    "chain_ref",
+    "asset_standard",
+    "asset_identifier",
+    "decimals",
+    "amount_encoding",
+    "transfer_model",
+    "transfer_event",
+    "transfer_semantics",
+    "risk_controls",
+    "issuer_reference",
+    "verification_requirements",
+    "open_items"
+  ],
+  "properties": {
+    "profile_id": {
+      "type": "string",
+      "pattern": "^[a-z0-9][a-z0-9._-]{2,95}$"
+    },
+    "profile_version": {
+      "type": "string",
+      "pattern": "^[0-9]+\\.[0-9]+\\.[0-9]+$"
+    },
+    "status": {
+      "enum": ["candidate", "draft", "frozen", "deprecated"]
+    },
+    "asset_name": {
+      "type": "string",
+      "minLength": 1
+    },
+    "asset_symbol": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 32
+    },
+    "chain_ref": {
+      "type": "string",
+      "pattern": "^[a-z0-9][a-z0-9:._-]{0,127}$"
+    },
+    "asset_standard": {
+      "enum": ["native", "erc20", "trc20"]
+    },
+    "asset_identifier": {
+      "type": "string",
+      "minLength": 1,
+      "description": "Native-asset identifier or exact canonical token contract identifier under the Chain Profile."
+    },
+    "decimals": {
+      "type": ["integer", "null"],
+      "minimum": 0,
+      "maximum": 255
+    },
+    "amount_encoding": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["representation", "unit", "conversion_rule"],
+      "properties": {
+        "representation": {"type": "string", "minLength": 1},
+        "unit": {"type": "string", "minLength": 1},
+        "conversion_rule": {"type": "string", "minLength": 1}
+      }
+    },
+    "transfer_model": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["model", "asset_contract_binding", "recipient_binding", "amount_binding"],
+      "properties": {
+        "model": {"type": "string", "minLength": 1},
+        "asset_contract_binding": {"type": "string", "minLength": 1},
+        "recipient_binding": {"type": "string", "minLength": 1},
+        "amount_binding": {"type": "string", "minLength": 1}
+      }
+    },
+    "transfer_event": {
+      "type": ["object", "null"],
+      "additionalProperties": false,
+      "required": ["event_name", "signature", "decoding_rule"],
+      "properties": {
+        "event_name": {"type": "string", "minLength": 1},
+        "signature": {"type": ["string", "null"]},
+        "decoding_rule": {"type": "string", "minLength": 1}
+      }
+    },
+    "transfer_semantics": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["accepted_movement", "fee_on_transfer", "rebasing", "mint_burn_and_blacklist"],
+      "properties": {
+        "accepted_movement": {"type": "string", "minLength": 1},
+        "fee_on_transfer": {"enum": ["reject", "measure_net_received", "not_applicable", "unresolved"]},
+        "rebasing": {"enum": ["reject", "balance_delta_required", "not_applicable", "unresolved"]},
+        "mint_burn_and_blacklist": {"type": "string", "minLength": 1}
+      }
+    },
+    "risk_controls": {
+      "type": "array",
+      "items": {"type": "string", "minLength": 1}
+    },
+    "issuer_reference": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["issuer", "source_url", "checked_at"],
+      "properties": {
+        "issuer": {"type": "string", "minLength": 1},
+        "source_url": {"type": "string", "format": "uri"},
+        "checked_at": {"type": "string", "format": "date"}
+      }
+    },
+    "verification_requirements": {
+      "type": "array",
+      "minItems": 1,
+      "items": {"type": "string", "minLength": 1}
+    },
+    "open_items": {
+      "type": "array",
+      "minItems": 1,
+      "items": {"type": "string", "minLength": 1}
+    }
+  }
+}

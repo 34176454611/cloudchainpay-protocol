@@ -1,0 +1,295 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://cloudchainpay.org/schemas/chain-profile.schema.json",
+  "title": "CloudChainPay Chain Profile Candidate",
+  "description": "Structural schema for versioned chain-profile artifacts. Passing this schema does not mean a network is production-supported.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "profile_id",
+    "profile_version",
+    "status",
+    "network_name",
+    "chain_ref",
+    "network_identity",
+    "transaction_format",
+    "address_format",
+    "event_model",
+    "finality_profile",
+    "evidence_requirements",
+    "open_items"
+  ],
+  "properties": {
+    "profile_id": {
+      "type": "string",
+      "pattern": "^[a-z0-9][a-z0-9._-]{2,63}$"
+    },
+    "profile_version": {
+      "type": "string",
+      "pattern": "^[0-9]+\\.[0-9]+\\.[0-9]+$"
+    },
+    "status": {
+      "enum": [
+        "candidate",
+        "draft",
+        "frozen",
+        "deprecated"
+      ]
+    },
+    "network_name": {
+      "type": "string",
+      "minLength": 1
+    },
+    "chain_ref": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "pattern": "^[a-z0-9][a-z0-9:._-]{0,127}$"
+    },
+    "network_identity": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "namespace",
+        "chain_id",
+        "genesis_hash",
+        "identity_verification"
+      ],
+      "properties": {
+        "namespace": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "chain_id": {
+          "type": [
+            "string",
+            "integer",
+            "null"
+          ]
+        },
+        "genesis_hash": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "identity_verification": {
+          "enum": [
+            "unverified",
+            "partially_verified",
+            "verified"
+          ]
+        }
+      }
+    },
+    "transaction_format": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "display_encoding",
+        "raw_length_bytes",
+        "prefix",
+        "execution_status_source"
+      ],
+      "properties": {
+        "display_encoding": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "raw_length_bytes": {
+          "type": [
+            "integer",
+            "null"
+          ],
+          "minimum": 1
+        },
+        "prefix": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "execution_status_source": {
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      }
+    },
+    "address_format": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "display_encoding",
+        "canonical_form",
+        "checksum_rule",
+        "raw_length_bytes",
+        "network_prefix"
+      ],
+      "properties": {
+        "display_encoding": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "canonical_form": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "checksum_rule": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "raw_length_bytes": {
+          "type": [
+            "integer",
+            "null"
+          ],
+          "minimum": 1
+        },
+        "network_prefix": {
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      }
+    },
+    "event_model": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "model",
+        "canonical_collection",
+        "event_index_semantics",
+        "failed_execution_event_handling"
+      ],
+      "properties": {
+        "model": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "canonical_collection": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "event_index_semantics": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "failed_execution_event_handling": {
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      }
+    },
+    "finality_profile": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "mechanism",
+        "acceptance_rule",
+        "reorg_handling",
+        "status"
+      ],
+      "properties": {
+        "mechanism": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "acceptance_rule": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "reorg_handling": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "status": {
+          "enum": [
+            "unresolved",
+            "research_required",
+            "proposed",
+            "reviewed"
+          ]
+        }
+      }
+    },
+    "evidence_requirements": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "minimum_evidence_level",
+        "minimum_source_independence_level",
+        "minimum_distinct_verified_operator_count",
+        "required_artifacts"
+      ],
+      "properties": {
+        "minimum_evidence_level": {
+          "enum": [
+            "E1",
+            "E2",
+            "E3",
+            null
+          ]
+        },
+        "minimum_source_independence_level": {
+          "enum": [
+            "S0",
+            "S1",
+            "S2",
+            "S3",
+            "UNKNOWN",
+            null
+          ]
+        },
+        "minimum_distinct_verified_operator_count": {
+          "type": [
+            "integer",
+            "null"
+          ],
+          "minimum": 1
+        },
+        "required_artifacts": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        }
+      }
+    },
+    "open_items": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "string",
+        "minLength": 1
+      }
+    }
+  }
+}

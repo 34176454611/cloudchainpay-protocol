@@ -141,6 +141,9 @@
         "type": "string",
         "maxLength": 1024
       }
+    },
+    "dependency_review_complete": {
+      "type": "boolean"
     }
   }
 }

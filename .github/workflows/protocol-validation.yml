@@ -55,12 +55,14 @@ jobs:
           go-version: '1.24.13'
           cache: false
       - name: Resolve pinned Go module dependencies
-        run: go mod download
+        run: |
+          go mod tidy
+          cat go.sum
         working-directory: interop/go
       - name: Run independent Go cryptographic vectors
         run: |
           go test -mod=readonly ./...
-          cat go.sum
+          go mod verify
         working-directory: interop/go
       - name: Validate JSON syntax
         run: |

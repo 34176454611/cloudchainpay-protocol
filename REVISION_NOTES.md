@@ -46,17 +46,21 @@ The addenda clarify multi-chain options, Ethereum Registry hosting, Namespace-sc
 - `schemas/payment-intent.schema.json`: Draft 2020-12 structural schema for a Payment Intent envelope.
 - `schemas/payment-receipt.schema.json`: Draft 2020-12 structural schema for a Receipt draft, including source-independence snapshots.
 - `schemas/evidence-source-record.schema.json`: Draft 2020-12 schema for source provenance and independence metadata.
+- `docs/guides/wallet-address-allocation-v0.1.md`: Wallet-side allocation, derivation metadata, non-reuse, fees, and consolidation guidance.
 - `reference/verifier.py`: Minimal in-memory deterministic matching and uniqueness model.
 - `reference/payment_id.py`: Byte-level CP-ENC-1 Payment ID derivation reference implementation.
 - `reference/intent_crypto.py`: Draft v0.1 strict JSON/JCS, Intent Hash, and Ed25519 commitment reference helpers (not a production verifier).
 - `reference/source_independence.py`: Pairwise and aggregate S0/S1/S2/S3/UNKNOWN classification, policy-threshold evaluation, and portable assessment snapshot generation from supplied source records.
 - `reference/receipt_crypto.py`: Draft Receipt Content Hash and detached Ed25519 issuer-attestation helpers (not a production Receipt Issuer or verifier).
+- `reference/recipient_commitment.py`: CP-RC-1 chain-scoped, asset-independent recipient commitment derivation.
+- `reference/recipient_reservations.py`: In-memory atomic model of permanent RecipientCommitment reservations (not an on-chain Registry implementation).
 - `contracts/ICloudChainPayRegistryV0_1.sol` and `contracts/README.md`: Draft Registry interface proposal and explicit unresolved design boundary.
 - `tests/test_payment_id.py` and `tests/vectors/payment-id-cp-enc-1.json`: Deterministic Payment ID vector and normalization/nonce tests.
 - `tests/test_intent_crypto.py` and `tests/vectors/payment-intent-crypto-v0.1.json`: JCS, Intent Hash, signature-message, and Ed25519 known-answer tests. The vector's private seed is public test-only material.
 - `tests/test_receipt_crypto.py` and `tests/vectors/receipt-crypto-v0.1.json`: Receipt Content Hash, canonical content, issuer-signature message, and Ed25519 known-answer tests. The vector's private seed is public test-only material.
 - `tests/test_reference_verifier.py`: Unit tests for the reference model.
 - `tests/test_source_independence.py`: Deterministic source-pair/set classification, S3 dependency-review gate, policy-threshold, and portable assessment tests.
+- `tests/test_recipient_commitment.py`, `tests/test_recipient_reservations.py`, and `tests/vectors/recipient-commitment-v0.1.json`: CP-RC-1 known-answer vector and atomic, permanent reservation behavior tests.
 - `tests/README.md`: Test scope and invocation.
 - `tests/test_schemas.py`: Draft 2020-12 schema meta-validation and sample structural tests.
 - `.github/workflows/protocol-validation.yml`: CI workflow for unit/schema tests, JSON syntax, and Markdown lint.
@@ -101,3 +105,8 @@ CCP-SPEC-010 Section 18 now defines pairwise S0/S1/S2/S3/UNKNOWN rules, weakest-
 ## Receipt trust-anchor update
 
 CCP-SPEC-008 Section 20 now defines the exact Receipt Content Hash boundary (the top-level `content_hash` and `issuer_signature` fields are excluded), RFC 8785 canonicalization, SHA-256 domain separator, and detached Ed25519 issuer-signature message binding both `issuer_id` and `key_id`. The Receipt schema now constrains issuer identity, algorithm, Base64 signature length, and UTC issuance time. SPEC-012 Section 19 records `CP-RECEIPT-CRYPTO-001`. GitHub Actions run [52257137730](https://github.com/34176454611/cloudchainpay-protocol/actions/runs/52257137730) completed successfully on commit `6945c070b94c4a65a0f38c44ac9e1434418ec489`: 45 Python tests passed, JSON syntax checks passed, the draft Solidity interface compiled, and Markdown lint reported zero issues. The test vector proves only deterministic reference behavior; issuer key authorization, live evidence truth, independent cross-language reproduction, and production security remain open.
+
+
+## Address Binding and recipient lifecycle update
+
+CCP-SPEC-005 Section 17 now defines CP-RC-1, with a chain-scoped commitment over ChainRef and the Chain Profile's canonical recipient string; AssetRef is excluded to prevent cross-asset address reuse by different Payment IDs. CCP-SPEC-006 Section 18 specifies atomic, permanent Registry reservation semantics. CCP-SPEC-009 Section 17 requires each Chain Profile to define canonical recipient formatting. The Payment Intent schema and cryptographic vector now require and sign `recipient_commitment`; the draft Solidity interface exposes `recipientCommitment`. A wallet implementation guide separates HD derivation/index management, private-key custody, fees, and consolidation from protocol-level rules. GitHub Actions run [52257970583](https://github.com/34176454611/cloudchainpay-protocol/actions/runs/52257970583) completed successfully on commit `0d189b3ab8af6501cec6a44830b1cb245709b703`: 56 Python tests passed, JSON syntax checks passed, the draft Solidity interface compiled, and Markdown lint reported zero issues. Chain-specific canonical recipient rules and production Registry enforcement remain draft gates; UTXO support remains out of scope.

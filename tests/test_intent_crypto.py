@@ -72,11 +72,11 @@ class IntentCryptoTests(unittest.TestCase):
 
     def test_utf8_bom_is_rejected(self):
         with self.assertRaises(ValueError):
-            parse_json_document(b"\\xef\\xbb\\xbf{}")
+            parse_json_document(b"\xef\xbb\xbf{}")
 
     def test_unpaired_surrogate_is_rejected_before_canonicalization(self):
         changed = copy.deepcopy(VECTOR["intent"])
-        changed["order_reference"] = "\\ud800"
+        changed["order_reference"] = "\ud800"
         with self.assertRaises(ValueError):
             canonicalize_intent(changed)
 

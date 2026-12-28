@@ -634,3 +634,65 @@ The following items remain open and must be completed before implementation is c
 No production-ready Payment Intent implementation is claimed.
 
 ---
+
+
+---
+
+## 17. Normative Reconciliation Addendum — v0.1 Third Revision
+
+**Status:** Draft normative clarification. This section supersedes inconsistent earlier proposals in this document. Where an earlier section conflicts with this addendum, this addendum controls for the v0.1 third-revision branch.
+
+### 17.1 Multi-Chain Payment Intent Shape
+
+A v0.1 Payment Intent represents one commercial payment obligation and MUST contain a non-empty `payment_options[]` array. Each option MUST identify exactly one payment network, one exact asset, one recipient, one positive base-unit amount, one Binding Profile, and one Finality Profile.
+
+Payment options are alternatives, not additive installments. A verifier MUST evaluate a transfer against one specific option. A merchant MUST NOT add amounts across options to satisfy the obligation. Partial payment, cumulative payment, and overpayment settlement remain out of scope.
+
+The Payment ID is shared by all options in the same Payment Intent. It identifies the commercial obligation and MUST NOT be recomputed when selecting among its alternative payment networks. A successful Registry claim for the Payment ID consumes the single settlement opportunity across all options.
+
+The canonical asset reference MUST be scoped by the exact ChainRef and identify the asset standard and chain-specific asset identifier. A ticker or display symbol alone is insufficient. The option MUST carry an explicit decimal precision or reference a versioned Asset Profile that fixes it.
+
+### 17.2 Nonce Encoding and Payment ID Inputs
+
+Both `order_nonce` and `payment_nonce` MUST be generated independently using a cryptographically secure random generator and MUST each contain exactly 16 raw bytes in v0.1. Their JSON representation MUST be exactly 32 lowercase hexadecimal characters. Implementations MUST decode the hexadecimal representation to the 16 raw bytes before cryptographic processing.
+
+Payment ID derivation MUST use the CP-ENC-1 encoding defined in Sections 3.5–3.6:
+
+`Encode(tag, value) = tag || uint32_be(length(value)) || value`
+
+The four tagged fields MUST appear in the defined order, with the exact Protocol Domain, canonical Merchant ID bytes, NFC-normalized Order Reference bytes, and 16 raw Order Nonce bytes. Payment Nonce MUST NOT participate in Payment ID derivation. Payment Nonce MUST participate in the signed Payment Intent commitment.
+
+The Order Nonce identifies the commercial obligation instance. The Payment Nonce identifies the particular signed Intent instance. Neither nonce may be substituted for the other.
+
+### 17.3 Canonical Intent and Signature Envelope
+
+The signed Payment Intent MUST be a single canonical JSON object serialized using RFC 8785 JCS. The signature envelope MUST be outside the object whose bytes are hashed, to avoid recursive commitment. The envelope MUST identify the signature algorithm, key identifier, Intent Hash, and signature value.
+
+The exact normative digest preimage, signature domain-separation bytes, signature-value encoding, and cross-language vectors remain implementation blockers until frozen in a subsequent cryptographic profile and SPEC-012. Implementations MUST NOT treat the illustrative constructions in Sections 6.3–6.4 as finalized interoperability rules until those vectors are published.
+
+The Payment Intent MUST include the derived `payment_id`, `payment_nonce`, and all `payment_options[]` fields in the signed commitment. A change to any signed field requires a new signature and a new Intent Hash.
+
+### 17.4 Replacement Semantics
+
+Replacing a Payment Intent MUST create a new Order Nonce, Payment Nonce, Payment ID, Intent Hash, and merchant signature. The replacement MUST include `replaces_payment_id`; an initial Intent MUST omit that field. The replacement reference participates in the Intent Hash and merchant signature but MUST NOT participate in Payment ID derivation.
+
+A replacement MUST preserve the old Intent and its evidence. It MUST NOT transfer an old on-chain payment or Transfer Locator to the new Payment ID. A replacement link is a historical relationship, not proof that the replacement payment was made.
+
+A Registry MAY atomically supersede an old registration only when its state and late-claim rules permit it. If the old registration is EXPIRED, its state MUST remain EXPIRED; the Registry MAY append a replacement-link record without rewriting that historical state. An expired registration MUST NOT be replaced until its applicable late-claim deadline has passed and no settlement claim or settlement record exists. If no late-claim window is configured, the profile MUST define expiration as the claim cutoff. If neither boundary is defined, the Registry MUST reject the replacement.
+
+### 17.5 Retry and Key Rotation
+
+A network retry of the same submission MUST reuse the exact same Payment ID, nonces, canonical Intent bytes, Intent Hash, and signature. A retry MUST NOT generate a new Intent.
+
+A signing-key rotation that leaves the Intent content unchanged MUST NOT change the Payment ID or Intent Hash. Historical signature validity MUST be evaluated against the merchant identity and key-authorization history applicable under the identity specification.
+
+### 17.6 Expiration and Inclusion
+
+Intent expiration, transfer inclusion time, Registry claim time, and finality observation time are distinct facts. A verifier MUST apply the versioned Chain Finality Profile to determine whether the transfer inclusion time satisfies the Intent's expiration rule. A merchant API timestamp or claim-submission timestamp MUST NOT substitute for chain inclusion evidence.
+
+A transaction included before expiry but finalized afterward MUST be evaluated under the explicit inclusion-time and finality rules of the selected profile. Where the profile does not define that case, the verifier MUST return an indeterminate or unsupported result rather than invent a grace period.
+
+### 17.7 Required Field Names
+
+For the v0.1 third-revision data model, the normative top-level field names are `protocol_version`, `merchant_id`, `payment_id`, `order_reference`, `order_nonce`, `payment_nonce`, `payment_options`, `issued_at`, `expires_at`, and the signature envelope. Each `payment_options[]` entry MUST contain `option_id`, `chain_ref`, `asset_ref`, `recipient`, `amount_base_units`, `binding_profile`, and `finality_profile`. Earlier single-chain fields such as top-level `chain_ref`, `asset_id`, `amount`, and `binding_mode` are superseded by the option structure.
+

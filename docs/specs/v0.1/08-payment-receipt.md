@@ -1246,3 +1246,28 @@ A verifier MUST distinguish:
 - Whether later revocation or compromise information changes the current trust assessment.
 
 An issuer signature MUST NOT override an invalid merchant signature, invalid Registry proof, mismatched transfer, insufficient finality, or unresolved evidence conflict.
+
+
+---
+
+## 19. Normative Reconciliation Addendum — Receipt Source-Independence Snapshot
+
+A Receipt that contains or relies upon external evidence MUST preserve the Evidence Source Records used for the associated verification report, or identify each record by a stable content-addressed external reference and explicitly state that the record is not embedded.
+
+For every verification report that uses source corroboration, the Receipt MUST preserve a source-independence assessment containing:
+
+- `assessment_version`;
+- `evidence_item_id` and `verification_policy_id`;
+- `source_record_ids[]`;
+- `aggregate_level` (S0, S1, S2, S3, or UNKNOWN);
+- `pairwise_assessments[]`, each identifying both source records, the pairwise level, and the basis;
+- `distinct_verified_operator_count`;
+- `minimum_source_independence_level`;
+- `minimum_distinct_verified_operator_count`;
+- `thresholds_satisfied`;
+- `assessed_at`;
+- verifier implementation/version and known limitations.
+
+The aggregate and pairwise assessments MUST be reproducible from the retained source records to the extent that the recorded provenance permits. If the verifier cannot reproduce the assessment, it MUST preserve the original issuer/verifier assertion as an assertion and MUST NOT describe it as independently re-established.
+
+The Receipt MUST distinguish source-provider responses from chain-originated evidence and cryptographic proofs. A source-independence snapshot MUST NOT be presented as proof that the sources returned truthful data. If source records or independence evidence are unavailable, the Receipt MUST mark the corresponding provenance or assessment as unavailable/UNKNOWN; it MUST NOT silently infer S2 or S3.

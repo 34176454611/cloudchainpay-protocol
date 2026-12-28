@@ -577,7 +577,6 @@ The reference tests MUST verify the canonical bytes, hash, signature message, si
 
 The deterministic private seed included in the vector is intentionally public test material. It MUST NOT be used for any merchant identity or real payment. The vector is a Python reference target; at least one independent implementation in another language MUST reproduce the same canonical bytes, hash, and Ed25519 verification result before cross-language interoperability can be claimed.
 
-
 ---
 
 ## 18. Normative Reconciliation Addendum — Source-Independence Conformance Cases

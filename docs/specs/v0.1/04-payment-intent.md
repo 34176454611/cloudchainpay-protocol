@@ -796,7 +796,6 @@ The recipient string MUST already be canonical under the referenced Chain Profil
 
 The CP-RC-1 known-answer vector is `CP-RECIPIENT-COMMITMENT-001` in `tests/vectors/recipient-commitment-v0.1.json`. The Payment Intent cryptographic vector has been updated to include `recipient_commitment`. A Registry reservation is keyed by RecipientCommitment within its Namespace and is permanent; details are specified by CCP-SPEC-006 Section 18.
 
-
 ---
 
 ## 20. Normative Reconciliation Addendum — CP-OR-1 Order Reference Commitment for Registry Replacement

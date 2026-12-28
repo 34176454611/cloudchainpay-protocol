@@ -1118,7 +1118,7 @@ If accepted, a contract implementation MUST NOT include hidden owner/guardian ro
 
 A new deployment is a new Registry Namespace. It MUST NOT claim inherited uniqueness from the prior Namespace. The no-pause/no-upgrade proposal creates a material residual risk: a critical defect cannot be patched in place and users must cease interaction and migrate through a separately identified Namespace.
 
-## 20. Normative Reconciliation Addendum — CP-REG-1 EVM Commitment Encoding
+## 21. Normative Reconciliation Addendum — CP-REG-1 EVM Commitment Encoding
 
 This section defines the draft EVM Registry commitment encoding used by `CloudChainPayRegistryV0_1.sol`. It controls over earlier unresolved statements about option-hash preimages. All identifiers below are exact byte strings; callers MUST apply the relevant Payment Intent, Chain Profile, Asset Profile, and Binding Profile canonicalization rules before hashing.
 
@@ -1173,7 +1173,7 @@ registryNamespaceId = keccak256(abi.encode(
 
 Payment ID Hash, Intent Hash, Order Reference Hash, Recipient Commitment, and Transfer Locator Hash are passed as their respective 32-byte protocol digests. The Registry does not reinterpret their external preimages. Transfer Locator Hash uniqueness is enforced only inside this deployment's Namespace.
 
-## 21. Registry Implementation Boundary and Merchant Bootstrap Risk
+## 22. Registry Implementation Boundary and Merchant Bootstrap Risk
 
 `contracts/CloudChainPayRegistryV0_1.sol` is a first draft implementation of the interface. It is immutable and has no owner, global administrator, pause, upgrade, or recovery function. The constructor grants no continuing deployer privilege. Merchant authority registration, rotation, and revocation are scoped to one Merchant ID. Revocation is terminal in this draft; there is no recovery authority.
 
@@ -1183,14 +1183,14 @@ The contract stores merchant-declared registration and claim commitments. It doe
 
 This implementation is draft code, not audited or deployed. CP-REG-1 and its contract behavior require independent Solidity tests, fuzzing, invariant testing, gas review, reproducible compilation, and security audit before any deployment decision.
 
-## 22. Independent JavaScript CP-OR-1 Reproduction
+## 23. Independent JavaScript CP-OR-1 Reproduction
 
 The repository includes `interop/javascript/order-reference.mjs` and a known-answer runner at `interop/javascript/verify-order-reference-vector.mjs`. It reproduces the CP-OR-1 tagged preimage and SHA-256 commitment and rejects non-NFC input. CI executes it alongside the Python implementation.
 
-## 22. Executable Registry Contract Test Baseline
+## 24. Executable Registry Contract Test Baseline
 
 A Foundry test suite now executes the draft Registry implementation and covers merchant identity-history anchoring, authority rotation and terminal revocation, permanent recipient/locator reservations, claim invalidation, exclusive expiration, replacement state transitions, and rollback atomicity on a failed replacement. CI compiles the interface and implementation and runs the EVM tests. The suite also fuzzes recipient, Transfer Locator, and Payment ID uniqueness and Registry Namespace separation (512 runs per fuzz test in CI). It does not replace exhaustive invariant testing, static analysis, formal verification, gas review, or an independent audit.
 
-## 23. CP-REG-1 Executable Reference Vector
+## 25. CP-REG-1 Executable Reference Vector
 
 The repository includes `reference/registry_encoding.py` and `tests/vectors/registry-encoding-v0.1.json`. The Python helper implements Ethereum Keccak-256 (not FIPS SHA3-256), the fixed-word `abi.encode` option commitment, and the dynamic `bytes32[]` options commitment. The independent JavaScript implementation is in `interop/javascript/registry-encoding.mjs`; CI executes both known-answer runners against `tests/vectors/registry-encoding-v0.1.json`. The vector covers exact ABI preimages, intermediate field hashes, option commitment, and ordered options commitment. Tests cover option-order binding, duplicate option identifiers, the 16-option limit, and invalid non-ASCII ChainRef values. These implementations are independent encoding checks; they do not authenticate a deployed contract or transaction.

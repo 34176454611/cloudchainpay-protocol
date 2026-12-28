@@ -80,11 +80,21 @@ def build_predicate_snapshot(results):
             raise ValueError("duplicate predicate_id")
         if state not in PREDICATE_STATES:
             raise ValueError("unknown predicate state")
+        evidence_ids = item.get("evidence_item_ids", [])
+        reason_codes = item.get("reason_codes", [])
+        if not isinstance(evidence_ids, list) or not all(
+            isinstance(value, str) and value for value in evidence_ids
+        ):
+            raise ValueError("evidence_item_ids must be an array of non-empty strings")
+        if not isinstance(reason_codes, list) or not all(
+            isinstance(value, str) and value for value in reason_codes
+        ):
+            raise ValueError("reason_codes must be an array of non-empty strings")
         seen.add(predicate_id)
         normalized.append({
             "predicate_id": predicate_id,
             "status": state,
-            "evidence_item_ids": sorted(set(item.get("evidence_item_ids", []))),
-            "reason_codes": sorted(set(item.get("reason_codes", []))),
+            "evidence_item_ids": sorted(set(evidence_ids)),
+            "reason_codes": sorted(set(reason_codes)),
         })
     return normalized

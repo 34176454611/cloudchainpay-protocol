@@ -158,3 +158,7 @@ The in-memory payment-matching reference now returns INDETERMINATE when any matc
 ## P1 — Offline EVM ERC-20 transfer decoding
 
 Added `reference/evm_transfer.py` and adversarial tests for EVM receipt-log Transfer decoding. The helper binds the exact emitting contract, event signature, indexed address encoding, recipient, raw integer amount, successful execution status, and transaction-local receipt log ordinal. It returns all matching events rather than choosing one. It is an offline decoder only: live RPC acquisition, receipt/header authentication, finality, source independence, and contract-risk review remain outside its scope.
+
+## P1 — Exact-version Asset Profile resolver
+
+Added `reference/profile_resolution.py` and tests requiring exactly one matching Asset Profile ID/version, frozen status for production policy, and exact ChainRef, standard, identifier, and decimals equality with the signed Payment Intent. Candidate profiles and unresolved decimals are rejected for production resolution. Artifact authenticity and immutability remain caller/verifier responsibilities.

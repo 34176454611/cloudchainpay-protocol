@@ -1,4 +1,4 @@
-module cloudchainpay-protocol/interop/go
+module github.com/34176454611/cloudchainpay-protocol/interop/go
 
 go 1.24
 

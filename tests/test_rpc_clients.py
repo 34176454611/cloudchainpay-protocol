@@ -1,4 +1,7 @@
 import json
+from pathlib import Path
+
+from jsonschema import Draft202012Validator, FormatChecker
 import urllib.error
 import unittest
 from datetime import datetime, timezone
@@ -14,6 +17,10 @@ from reference.rpc_clients import (
 
 
 NOW = datetime(2026, 12, 28, 12, 0, 0, tzinfo=timezone.utc)
+ROOT = Path(__file__).resolve().parents[1]
+RPC_OBSERVATION_SCHEMA = json.loads(
+    (ROOT / "schemas/rpc-observation.schema.json").read_text()
+)
 
 
 class FakeTransport:
@@ -61,6 +68,25 @@ class FakeOpener:
 
 
 class RPCClientTests(unittest.TestCase):
+    def test_rpc_observation_schema_accepts_evm_and_tron_snapshots(self):
+        evm_transport = FakeTransport()
+        evm = EVMJSONRPCClient(
+            "https://rpc.example", "operator-a",
+            transport=evm_transport, clock=lambda: NOW
+        ).chain_id()
+        Draft202012Validator(
+            RPC_OBSERVATION_SCHEMA, format_checker=FormatChecker()
+        ).validate(evm)
+
+        tron_transport = FakeTransport({"blockNumber": 10}, b'{"blockNumber":10}')
+        tron = TRONHTTPClient(
+            "https://api.tron.example", "tron-operator-a",
+            transport=tron_transport, clock=lambda: NOW
+        ).get_now_block(solidified=True)
+        Draft202012Validator(
+            RPC_OBSERVATION_SCHEMA, format_checker=FormatChecker()
+        ).validate(tron)
+
     def test_evm_json_rpc_request_and_observation(self):
         transport = FakeTransport()
         client = EVMJSONRPCClient(

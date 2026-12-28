@@ -65,6 +65,14 @@ class EvmTransferDecoderTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             self.decode(receipt([log]))
 
+    def test_rejects_non_evm_chain_ref_and_out_of_range_amount(self):
+        with self.assertRaises(ValueError):
+            decode_erc20_transfer_candidates(
+                receipt(), "tron:728126428", CONTRACT, RECIPIENT, 1250000
+            )
+        with self.assertRaises(ValueError):
+            self.decode(amount=2**256)
+
     def test_wrong_transaction_hash_length_is_rejected(self):
         r = receipt()
         r["transactionHash"] = "0x1234"

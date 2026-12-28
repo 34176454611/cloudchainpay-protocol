@@ -16,6 +16,7 @@ interface ICloudChainPayRegistryV0_1 {
     struct PaymentOptionCommitment {
         bytes32 optionIdHash;
         bytes32 chainRefHash;
+        bytes32 chainProfileHash;
         bytes32 assetRefHash;
         bytes32 recipientCommitment;
         bytes32 bindingProfileHash;

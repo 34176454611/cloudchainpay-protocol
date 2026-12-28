@@ -341,9 +341,7 @@ Implementations MUST preserve the protocol's trust boundaries and disclose the l
 
 ---
 
-
 **Document governance:** Status: Draft. Version: 0.1. Last Updated: 2026-12-28. Implementation Status: Specification draft; not production-ready.
-
 
 ---
 
@@ -370,6 +368,7 @@ Implementations MUST preserve the protocol's trust boundaries and disclose the l
 ### 15.2 Privacy Threat Actors
 
 The privacy analysis MUST distinguish:
+
 - Public blockchain observers, who can inspect public addresses, transactions, and timing.
 - Registry readers, who can inspect public registration and claim metadata.
 - Receipt holders, who may receive a more complete evidence package.

@@ -97,6 +97,24 @@ class SchemaTests(unittest.TestCase):
         }
         Draft202012Validator(SOURCE_RECORD_SCHEMA, format_checker=FormatChecker()).validate(sample)
 
+    def test_evidence_source_schema_rejects_unsubstantiated_operator_or_s3(self):
+        sample = {
+            "source_record_version": "0.1",
+            "source_id": "rpc-endpoint-a",
+            "operator_identity_verified": True,
+            "source_type": "RPC_PROVIDER",
+            "acquisition_method": "eth_getTransactionReceipt",
+            "observation_time": "2026-12-28T00:00:00Z",
+            "evidence_item_id": "tx-receipt-1",
+            "evidence_assurance_level": "E1",
+            "source_independence_level": "S3",
+            "direct_node_operation": True,
+            "independent_infrastructure": True,
+            "dependency_review_complete": True
+        }
+        with self.assertRaises(Exception):
+            Draft202012Validator(SOURCE_RECORD_SCHEMA, format_checker=FormatChecker()).validate(sample)
+
     def test_valid_minimal_receipt_structure(self):
         sample = {
             "receipt_version": "0.1",

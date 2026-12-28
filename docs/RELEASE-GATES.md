@@ -20,7 +20,8 @@ This register distinguishes completed design/reference artifacts from production
 - Local Receipt Manifest integrity and linear revision-chain reference validation.
 - Versioned AssetRef fields in Payment Intent, signed by the merchant; exact-version Asset Profile resolver and tests.
 - Candidate Chain Profile and Asset Profile artifacts.
-- Offline EVM ERC-20 Transfer log decoder.
+- Offline EVM ERC-20 and TRON TRC-20 Transfer log decoders (caller-supplied receipt snapshots only).
+- CP-MID-1 Merchant ID commitment, Merchant Identity Record schema, and signed identity-history reference validator.
 - Verification Report schema and deterministic outcome-precedence helper.
 - First-pass immutable Solidity Registry implementation; CI compiles it with the interface.
 
@@ -53,7 +54,7 @@ The first-pass contract uses first-come-first-served Merchant ID authority regis
 
 - Implement a complete offline receipt-package reader and evidence-manifest resolver.
 - Integrate Intent parsing, Payment ID, Intent Hash, merchant signature, and historical merchant-key authorization.
-- Implement Merchant Identity Anchor and authority-history verification.
+- Integrate Merchant Identity Anchor, domain challenge evidence acquisition, Registry event authentication, and authority-history verification. The current identity helper validates signed records but does not independently validate HTTPS/TLS or DNS evidence.
 - Implement Registry Namespace, registration, replacement, claim, invalidation, and uniqueness-history verification against Ethereum Mainnet data.
 - Implement chain adapters for all selected payment networks; the current EVM decoder is an offline event decoder only.
 - Implement TRON transaction/receipt/log decoding with pinned source semantics.

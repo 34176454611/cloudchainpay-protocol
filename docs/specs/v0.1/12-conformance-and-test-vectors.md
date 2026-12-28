@@ -622,4 +622,4 @@ The conformance suite MUST test the v0.1 Registration and Settlement Claim trans
 - Active old registration becoming SUPERSEDED; expired old registration remaining EXPIRED after replacement linking.
 - No Registry state or event being interpreted as external-chain verification or VERIFIED status.
 
-The deterministic Python Registry model is an in-memory state-transition test target only. It does not implement EVM storage, transaction execution, gas behavior, reentrancy protection, or production concurrency guarantees.
+The conformance suite MUST execute CP-OR-1 vector `CP-ORDER-REFERENCE-COMMITMENT-001` from `tests/vectors/order-reference-commitment-v0.1.json` and verify that replacement links compare the same derived Order Reference commitment. The deterministic Python Registry model is an in-memory state-transition test target only. It does not implement EVM storage, transaction execution, gas behavior, reentrancy protection, or production concurrency guarantees.

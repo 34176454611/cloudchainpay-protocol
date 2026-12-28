@@ -12,7 +12,38 @@ import urllib.parse
 import urllib.request
 from datetime import datetime, timezone
 
-from reference.intent_crypto import parse_json_document
+
+
+def _reject_duplicate_pairs(pairs):
+    result = {}
+    for key, value in pairs:
+        if key in result:
+            raise ValueError("duplicate JSON object key")
+        result[key] = value
+    return result
+
+
+def _reject_json_constant(value):
+    raise ValueError("non-JSON numeric constant is not permitted: " + value)
+
+
+def _reject_json_float(value):
+    raise ValueError("floating-point values are not permitted in RPC evidence snapshots")
+
+
+def _parse_rpc_json(raw):
+    try:
+        text = raw.decode("utf-8", errors="strict")
+    except UnicodeDecodeError as exc:
+        raise ValueError("RPC response is not valid UTF-8") from exc
+    if text.startswith("\ufeff"):
+        raise ValueError("RPC response MUST NOT contain a UTF-8 BOM")
+    return json.loads(
+        text,
+        object_pairs_hook=_reject_duplicate_pairs,
+        parse_constant=_reject_json_constant,
+        parse_float=_reject_json_float,
+    )
 
 
 class RPCTransportError(RuntimeError):
@@ -108,7 +139,7 @@ class HTTPJSONTransport:
         if len(raw) > self.max_response_bytes:
             raise RPCTransportError("HTTP response exceeds configured byte limit")
         try:
-            parsed = parse_json_document(raw)
+            parsed = _parse_rpc_json(raw)
         except (UnicodeDecodeError, ValueError) as exc:
             raise RPCProtocolError("HTTP endpoint returned invalid strict JSON") from exc
         return raw, parsed

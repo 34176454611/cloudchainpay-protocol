@@ -148,7 +148,8 @@ interface ICloudChainPayRegistryV0_1 {
 
     function registerPayment(PaymentRegistrationInput calldata input) external;
 
-    /// @notice registerPayment requires replacesPaymentIdHash == bytes32(0).\n    /// @notice Permissionless state transition after the exclusive expiresAt cutoff.
+    /// @notice registerPayment requires replacesPaymentIdHash == bytes32(0).
+    /// @notice Permissionless state transition after the exclusive expiresAt cutoff.
     function expirePayment(bytes32 paymentIdHash) external;
     function cancelPayment(bytes32 paymentIdHash, bytes32 reasonCodeHash) external;
     function invalidatePaymentRegistration(bytes32 paymentIdHash, bytes32 reasonCodeHash) external;

@@ -1,0 +1,47 @@
+import json
+import unittest
+from pathlib import Path
+
+from jsonschema import Draft202012Validator
+
+
+ROOT = Path(__file__).resolve().parents[1]
+
+
+class ChainProfileCandidateTests(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        schema_path = ROOT / "schemas" / "chain-profile.schema.json"
+        cls.schema = json.loads(schema_path.read_text(encoding="utf-8"))
+        Draft202012Validator.check_schema(cls.schema)
+        cls.validator = Draft202012Validator(cls.schema)
+        cls.profile_paths = sorted((ROOT / "profiles" / "candidates").glob("*.json"))
+
+    def test_candidate_profiles_exist_and_validate(self):
+        self.assertEqual(len(self.profile_paths), 3)
+        for path in self.profile_paths:
+            with self.subTest(profile=path.name):
+                profile = json.loads(path.read_text(encoding="utf-8"))
+                self.validator.validate(profile)
+                self.assertEqual(profile["status"], "candidate")
+
+    def test_network_candidates_are_not_claimed_as_frozen(self):
+        profiles = {
+            json.loads(path.read_text(encoding="utf-8"))["network_name"]: json.loads(
+                path.read_text(encoding="utf-8")
+            )
+            for path in self.profile_paths
+        }
+        self.assertEqual(
+            set(profiles),
+            {"Ethereum Mainnet", "BNB Smart Chain Mainnet", "TRON Mainnet"},
+        )
+        self.assertEqual(profiles["Ethereum Mainnet"]["chain_ref"], "eip155:1")
+        self.assertEqual(profiles["BNB Smart Chain Mainnet"]["chain_ref"], "eip155:56")
+        self.assertIsNone(profiles["TRON Mainnet"]["chain_ref"])
+        for profile in profiles.values():
+            self.assertNotEqual(profile["finality_profile"]["status"], "reviewed")
+
+
+if __name__ == "__main__":
+    unittest.main()

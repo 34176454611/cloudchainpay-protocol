@@ -89,8 +89,12 @@ def validate_identity_record(record):
         raise ValueError("unsupported Merchant Identity Record version")
     merchant_id = validate_merchant_id(record.get("merchant_id"))
     version = record.get("identity_version")
-    if isinstance(version, bool) or not isinstance(version, int) or version < 1:
-        raise ValueError("identity_version must be a positive integer")
+    if (
+        isinstance(version, bool)
+        or not isinstance(version, int)
+        or not 1 <= version <= 9007199254740991
+    ):
+        raise ValueError("identity_version must be a positive I-JSON safe integer")
     previous_hash = record.get("previous_record_hash")
     if version == 1 and previous_hash is not None:
         raise ValueError("identity version 1 must not have a predecessor")
@@ -172,8 +176,10 @@ def validate_identity_record(record):
         if valid_from > issued:
             raise ValueError("merchant signing key cannot become valid after identity record issuance")
         effective = key.get("status_effective_at")
-        if key["status"] == "ACTIVE" and "status_effective_at" in key:
-            raise ValueError("ACTIVE signing key must not have status_effective_at")
+        if key["status"] == "ACTIVE" and (
+            "status_effective_at" in key or "reason_code" in key
+        ):
+            raise ValueError("ACTIVE signing key must not have status_effective_at or reason_code")
         if key["status"] != "ACTIVE":
             effective_time = _parse_timestamp(effective, "merchant_signing_key.status_effective_at")
             if effective_time < valid_from or effective_time > issued:
@@ -231,6 +237,7 @@ def validate_identity_record_chain(records):
     previous_issued_at = None
     previous_challenge_ids = set()
     previous_challenge_values = set()
+    expected_registry_event_type = None
 
     for index, (record, result) in enumerate(zip(records, validated), start=1):
         if result["merchant_id"] != merchant_id:
@@ -252,6 +259,15 @@ def validate_identity_record_chain(records):
         previous_challenge_values.add(challenge["challenge_value"])
         if index == 1 and authority["authority_status"] != "ACTIVE":
             raise ValueError("initial Registry Authority must be ACTIVE")
+        if previous_authority is None:
+            expected_registry_event_type = "MerchantAuthorityRegistered"
+        elif authority["authority_status"] == "REVOKED":
+            expected_registry_event_type = "MerchantAuthorityRevoked"
+        elif authority["authority_address"] != previous_authority["authority_address"]:
+            expected_registry_event_type = "MerchantAuthorityRotated"
+        else:
+            expected_registry_event_type = "MerchantIdentityRecordUpdated"
+
         if previous_authority is not None:
             if previous_authority["authority_status"] == "REVOKED":
                 raise ValueError("a revoked Registry Authority has no v0.1 recovery transition")
@@ -312,6 +328,7 @@ def validate_identity_record_chain(records):
         "identity_anchor_public_key": anchor_public,
         "registry_authority": validated[-1]["registry_authority"],
         "merchant_signing_keys": validated[-1]["merchant_signing_keys"],
+        "expected_registry_event_type": expected_registry_event_type,
         "domain_control_status": "NOT_INDEPENDENTLY_VERIFIED_BY_THIS_HELPER",
     }
 
@@ -340,15 +357,8 @@ def validate_registry_identity_event(identity_history, event):
         if event.get(field) != value:
             raise ValueError("Registry event " + field + " does not match signed identity history")
     event_type = event.get("event_type")
-    if authority["authority_status"] == "REVOKED":
-        if event_type != "MerchantAuthorityRevoked":
-            raise ValueError("revoked identity authority must be matched to a revocation event")
-    elif event_type not in (
-        "MerchantAuthorityRegistered",
-        "MerchantAuthorityRotated",
-        "MerchantIdentityRecordUpdated",
-    ):
-        raise ValueError("active identity history must be matched to a registration, rotation, or identity-update event")
+    if event_type != identity_history.get("expected_registry_event_type"):
+        raise ValueError("Registry event type does not match the final identity-history transition")
     if event.get("identity_record_hash") != identity_history["identity_record_hash"]:
         raise ValueError("Registry event identity_record_hash does not match signed identity record")
     return True

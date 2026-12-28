@@ -1224,3 +1224,9 @@ TRON distinguishes transaction execution information from a solidified execution
 ### 20.4 Cross-Network Constraint
 
 A Finality Profile is a versioned policy object, not a scalar confirmation count. It MUST identify the network-native finality mechanism, evidence acquisition method, acceptance condition, fallback behavior, reorganization/catastrophic-failure handling, and reassessment rules. If required finality evidence is unavailable, contradictory, or below policy, the verifier MUST return INDETERMINATE (or a stricter failure state defined by the verifier policy); it MUST NOT silently downgrade to an unreviewed confirmation heuristic.
+
+## 21. EVM ERC-20 Transfer Decoder Reference Boundary
+
+The repository includes `reference/evm_transfer.py`, an offline decoder for EVM transaction-receipt logs using the ERC-20 `Transfer(address,address,uint256)` event. It checks explicit successful receipt status, transaction-hash encoding, exact emitting contract, event signature, indexed address padding, recipient, raw integer amount, and preserves the original receipt-log ordinal as the event index. It returns every exact matching event; callers MUST treat multiple matches as AMBIGUOUS unless a separate normative rule resolves them.
+
+The helper consumes a receipt object supplied by its caller. It does not fetch RPC data, authenticate the receipt against a block header, establish canonical chain inclusion or finality, prove source independence, or inspect token contract behavior. Ethereum and BNB Smart Chain Finality Profiles and Asset Profiles remain candidates until their separate freeze gates are met.

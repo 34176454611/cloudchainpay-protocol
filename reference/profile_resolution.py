@@ -104,9 +104,19 @@ def resolve_chain_profile(profiles, chain_profile_ref, chain_ref, require_frozen
         genesis_hash = identity.get("genesis_hash")
         if not isinstance(genesis_hash, str) or not re.fullmatch(r"(?:0x)?[0-9a-fA-F]{64}", genesis_hash):
             raise ProfileResolutionError("Chain Profile genesis hash is missing or malformed")
+        for section, required_fields in (
+            ("transaction_format", ("display_encoding", "raw_length_bytes", "prefix", "execution_status_source")),
+            ("address_format", ("display_encoding", "canonical_form", "checksum_rule", "raw_length_bytes")),
+            ("event_model", ("model", "canonical_collection", "event_index_semantics", "failed_execution_event_handling")),
+        ):
+            values = profile.get(section)
+            if not isinstance(values, dict) or any(values.get(field) is None for field in required_fields):
+                raise ProfileResolutionError("Chain Profile " + section + " is incomplete")
         finality = profile.get("finality_profile")
         if not isinstance(finality, dict) or finality.get("status") != "reviewed":
             raise ProfileResolutionError("Chain Profile Finality Profile has not been reviewed")
+        if any(not isinstance(finality.get(field), str) or not finality.get(field) for field in ("mechanism", "acceptance_rule", "reorg_handling")):
+            raise ProfileResolutionError("Chain Profile finality rules are incomplete")
         evidence = profile.get("evidence_requirements")
         if not isinstance(evidence, dict):
             raise ProfileResolutionError("Chain Profile evidence requirements are missing")

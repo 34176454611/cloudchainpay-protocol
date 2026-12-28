@@ -2,8 +2,8 @@
 // Draft interface only. Replace the LicenseRef after the repository license is selected.
 pragma solidity ^0.8.24;
 
-/// @notice Draft interface only. It does not verify transfers on external payment chains.
-/// @dev Function signatures and storage semantics are provisional and require security review.
+/// @notice Draft Registry interface. It does not verify transfers on external payment chains.
+/// @dev Paired with CloudChainPayRegistryV0_1.sol; both remain unaudited draft artifacts.
 interface ICloudChainPayRegistryV0_1 {
     enum PaymentStatus {
         NONE, REGISTERED, EXPIRED, CANCELLED, SUPERSEDED, INVALIDATED, SETTLED // SETTLED means claim recorded, not VERIFIED

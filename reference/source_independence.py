@@ -108,6 +108,10 @@ def assess_source_set(records, evidence_item_id, verification_policy_id,
                       assessed_at, verifier_implementation_id):
     """Build the portable assessment object defined by the Receipt schema."""
     records = list(records)
+    if minimum_level not in _LEVELS:
+        raise ValueError("minimum_level must be S0, S1, S2, or S3")
+    if not isinstance(minimum_distinct_operators, int) or isinstance(minimum_distinct_operators, bool) or minimum_distinct_operators < 1:
+        raise ValueError("minimum_distinct_operators must be a positive integer")
     if not isinstance(evidence_item_id, str) or not evidence_item_id:
         raise ValueError("evidence_item_id is required")
     if not isinstance(verification_policy_id, str) or not verification_policy_id:
@@ -125,6 +129,10 @@ def assess_source_set(records, evidence_item_id, verification_policy_id,
     pairwise = []
     shared_dependencies = set()
     limitations = []
+    if not records:
+        limitations.append("no source records available")
+    elif len(records) == 1:
+        limitations.append("single source observation; no corroboration pair exists")
     for left, right in combinations(records, 2):
         level, basis = classify_source_pair(left, right)
         pairwise.append({

@@ -54,3 +54,7 @@ The Node.js runner at `interop/javascript/verify-intent-vector.mjs` independentl
 ## Cross-language Payment ID vector
 
 The Node.js runner `interop/javascript/verify-payment-id-vector.mjs` independently checks the CP-ENC-1 preimage and Payment ID. CI runs it with the Intent cryptographic vector runner.
+
+## Offline Receipt preflight
+
+`test_offline_preflight.py` builds synthetic signed Intent/Profile/Receipt fixtures and checks local signature/content-hash/profile/manifest validation, tamper rejection, unavailable evidence handling, and the invariant that offline preflight never returns VERIFIED.

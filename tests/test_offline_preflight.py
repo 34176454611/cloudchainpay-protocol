@@ -1,0 +1,174 @@
+import copy
+import hashlib
+import json
+import unittest
+from pathlib import Path
+
+from cryptography.hazmat.primitives import serialization
+from cryptography.hazmat.primitives.asymmetric.ed25519 import Ed25519PrivateKey
+
+from reference.intent_crypto import create_signature_envelope
+from reference.offline_preflight import preflight_receipt_package
+from reference.profile_resolution import (
+    compute_asset_profile_hash,
+    compute_chain_profile_hash,
+)
+from reference.receipt_crypto import create_receipt_issuer_attestation
+
+
+ROOT = Path(__file__).resolve().parents[1]
+VECTOR = json.loads((ROOT / "tests/vectors/payment-intent-crypto-v0.1.json").read_text())
+
+
+def raw_public_key(private_seed):
+    return Ed25519PrivateKey.from_private_bytes(private_seed).public_key().public_bytes(
+        serialization.Encoding.Raw, serialization.PublicFormat.Raw
+    )
+
+
+class OfflinePreflightTests(unittest.TestCase):
+    def setUp(self):
+        self.merchant_seed = bytes.fromhex(VECTOR["test_only_private_seed_hex"])
+        self.issuer_seed = bytes.fromhex("11" * 32)
+        self.chain_profile = {
+            "profile_id": "chain.test.ethereum",
+            "profile_version": "0.1.0",
+            "status": "frozen",
+            "network_name": "Synthetic Test Network",
+            "chain_ref": "eip155:1",
+            "network_identity": {
+                "namespace": "eip155", "chain_id": 1,
+                "genesis_hash": "0x" + "ab" * 32,
+                "identity_verification": "verified",
+            },
+            "transaction_format": {
+                "display_encoding": "hex", "raw_length_bytes": 32,
+                "prefix": "0x", "execution_status_source": "receipt status",
+            },
+            "address_format": {
+                "display_encoding": "hex", "canonical_form": "20 bytes",
+                "checksum_rule": "decoded bytes", "raw_length_bytes": 20,
+                "network_prefix": None,
+            },
+            "event_model": {
+                "model": "EVM logs", "canonical_collection": "receipt.logs",
+                "event_index_semantics": "zero-based receipt log ordinal",
+                "failed_execution_event_handling": "reject failed receipts",
+            },
+            "finality_profile": {
+                "mechanism": "synthetic", "acceptance_rule": "test only",
+                "reorg_handling": "test only", "status": "reviewed",
+            },
+            "evidence_requirements": {
+                "minimum_evidence_level": "E1",
+                "minimum_source_independence_level": "S0",
+                "minimum_distinct_verified_operator_count": 1,
+                "required_artifacts": ["receipt"],
+            },
+            "open_items": [],
+        }
+        self.asset_profile = {
+            "profile_id": "asset.test.ethereum",
+            "profile_version": "0.1.0",
+            "status": "frozen",
+            "asset_name": "Synthetic Test Asset",
+            "asset_symbol": "TST",
+            "chain_ref": "eip155:1",
+            "asset_standard": "erc20",
+            "asset_identifier": "0x1111111111111111111111111111111111111111",
+            "decimals": 6,
+            "transfer_event": {
+                "event_name": "Transfer",
+                "signature": "0x" + "dd" * 32,
+                "decoding_rule": "synthetic",
+            },
+            "transfer_semantics": {
+                "fee_on_transfer": "reject",
+                "rebasing": "reject",
+            },
+            "open_items": [],
+        }
+        self.intent = copy.deepcopy(VECTOR["intent"])
+        option = self.intent["payment_options"][0]
+        option["chain_profile_ref"]["profile_hash"] = compute_chain_profile_hash(self.chain_profile)
+        option["asset_ref"]["profile_hash"] = compute_asset_profile_hash(self.asset_profile)
+        self.merchant_signature = create_signature_envelope(
+            self.intent, VECTOR["signature_key_id"], self.merchant_seed
+        )
+        self.raw_file = b"synthetic evidence fixture"
+        manifest = {
+            "manifest_version": "0.1",
+            "hash_algorithm": "SHA-256",
+            "entries": [{
+                "item_id": "fixture-1",
+                "path": "evidence/fixture.bin",
+                "byte_length": len(self.raw_file),
+                "hash_algorithm": "SHA-256",
+                "content_hash": hashlib.sha256(self.raw_file).hexdigest(),
+            }],
+        }
+        self.receipt = {
+            "receipt_version": "0.1",
+            "protocol_version": "0.1",
+            "receipt_id": "synthetic-receipt",
+            "receipt_revision": 1,
+            "previous_revision_hash": None,
+            "payment_id": self.intent["payment_id"],
+            "merchant_id": self.intent["merchant_id"],
+            "intent": self.intent,
+            "intent_hash": self.merchant_signature["intent_hash"],
+            "merchant_signature": self.merchant_signature,
+            "evidence_manifest": manifest,
+            "issued_at": "2026-12-28T00:00:00Z",
+        }
+        self.receipt.update(create_receipt_issuer_attestation(
+            self.receipt, "test-issuer", "issuer-key-1", self.issuer_seed
+        ))
+
+    def preflight(self, receipt=None, files=None, history=None):
+        return preflight_receipt_package(
+            self.receipt if receipt is None else receipt,
+            {"evidence/fixture.bin": self.raw_file} if files is None else files,
+            raw_public_key(self.merchant_seed),
+            raw_public_key(self.issuer_seed),
+            [self.chain_profile],
+            [self.asset_profile],
+            revision_history=history,
+        )
+
+    def test_valid_local_package_preflight_remains_indeterminate(self):
+        result = self.preflight()
+        self.assertEqual(result["final_status"], "INDETERMINATE")
+        self.assertEqual(result["predicates"]["intent_structure"], "PASS")
+        self.assertEqual(result["predicates"]["merchant_signature"], "PASS")
+        self.assertEqual(result["predicates"]["chain_profile"], "PASS")
+        self.assertEqual(result["predicates"]["asset_profile"], "PASS")
+        self.assertEqual(result["predicates"]["receipt_integrity"], "PASS")
+        self.assertEqual(result["predicates"]["evidence_manifest"], "PASS")
+        self.assertEqual(result["predicates"]["transfer_execution"], "INDETERMINATE")
+
+    def test_tampered_embedded_evidence_is_rejected(self):
+        result = self.preflight(files={"evidence/fixture.bin": b"tampered"})
+        self.assertEqual(result["final_status"], "REJECTED")
+        self.assertEqual(result["predicates"]["evidence_manifest"], "FAIL")
+
+    def test_unavailable_manifest_file_is_indeterminate(self):
+        result = self.preflight(files={})
+        self.assertEqual(result["final_status"], "INDETERMINATE")
+        self.assertEqual(result["predicates"]["evidence_manifest"], "INDETERMINATE")
+
+    def test_tampered_intent_signature_is_rejected(self):
+        changed = copy.deepcopy(self.receipt)
+        changed["intent"]["payment_options"][0]["amount_base_units"] = "1250001"
+        result = self.preflight(receipt=changed)
+        self.assertEqual(result["final_status"], "REJECTED")
+        self.assertEqual(result["predicates"]["intent_hash"], "FAIL")
+
+    def test_offline_preflight_never_claims_verified(self):
+        result = self.preflight()
+        self.assertNotEqual(result["final_status"], "VERIFIED")
+        self.assertTrue(any("No live RPC" in item for item in result["limitations"]))
+
+
+if __name__ == "__main__":
+    unittest.main()

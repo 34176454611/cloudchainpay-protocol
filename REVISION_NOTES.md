@@ -202,3 +202,7 @@ Added `reference/offline_preflight.py` to compose local Intent parsing and crypt
 ## P1 — Independent JavaScript CP-TL-1 implementation
 
 Added `interop/javascript/transfer-locator.mjs` and a Node.js known-answer runner for the EVM account-event CP-TL-1 vector. CI now reproduces the exact tagged preimage and SHA-256 locator hash in Python and JavaScript. UTXO remains future-only and is not claimed as v0.1 support.
+
+## P1 — Independent JavaScript CP-RC-1 implementation
+
+Added a dependency-free JavaScript CP-RC-1 recipient commitment implementation and known-answer runner. CI now checks the exact tagged preimage, SHA-256 commitment, and chain-scoped separation in Python and JavaScript.

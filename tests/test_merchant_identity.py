@@ -382,7 +382,7 @@ class MerchantIdentityTests(unittest.TestCase):
             intent["merchant_id"], intent["order_reference"], bytes.fromhex(intent["order_nonce"])
         )
         envelope = create_signature_envelope(
-            intent, "merchant-key-1", bytes.fromhex(VECTOR["test_only_private_seed_hex"])
+            intent, "merchant-key-1", SIGNING_SEED_1
         )
         result = authorize_intent_signature(intent, envelope, [self.record1])
         self.assertTrue(result["authorized"])
@@ -402,7 +402,7 @@ class MerchantIdentityTests(unittest.TestCase):
             intent["merchant_id"], intent["order_reference"], bytes.fromhex(intent["order_nonce"])
         )
         envelope = create_signature_envelope(
-            intent, "unregistered-key", bytes.fromhex(VECTOR["test_only_private_seed_hex"])
+            intent, "unregistered-key", SIGNING_SEED_1
         )
         with self.assertRaisesRegex(ValueError, "absent from the identity snapshot"):
             authorize_intent_signature(intent, envelope, [self.record1])
@@ -427,7 +427,7 @@ class MerchantIdentityTests(unittest.TestCase):
             intent["merchant_id"], intent["order_reference"], bytes.fromhex(intent["order_nonce"])
         )
         envelope = create_signature_envelope(
-            intent, "merchant-key-1", bytes.fromhex(VECTOR["test_only_private_seed_hex"])
+            intent, "merchant-key-1", SIGNING_SEED_1
         )
         with self.assertRaisesRegex(ValueError, "not yet valid"):
             authorize_intent_signature(intent, envelope, [record])
@@ -456,7 +456,7 @@ class MerchantIdentityTests(unittest.TestCase):
             intent["merchant_id"], intent["order_reference"], bytes.fromhex(intent["order_nonce"])
         )
         envelope = create_signature_envelope(
-            intent, "merchant-key-1", bytes.fromhex(VECTOR["test_only_private_seed_hex"])
+            intent, "merchant-key-1", SIGNING_SEED_1
         )
         result = authorize_intent_signature(intent, envelope, [record])
         self.assertTrue(result["authorized"])

@@ -1336,3 +1336,26 @@ This ordering does not permit an unsupported or incomplete check to be treated a
 The repository includes `reference/offline_preflight.py`. It verifies the locally supplied Payment Intent structure, Payment ID and Intent Hash consistency, merchant Ed25519 signature, exact Chain and Asset Profile content hashes and frozen-profile gates, Receipt Content Hash and issuer attestation, Evidence Manifest byte lengths/digests, and supplied linear Receipt revision history.
 
 This component is explicitly a preflight, not the complete Independent Verifier. It does not validate merchant identity or historical key authorization, query or authenticate live chain data, verify external-chain transfer execution, inspect live Registry state, establish claim/locator uniqueness, assess chain finality, or prove source independence. Those predicates remain INDETERMINATE. The preflight MUST NOT return VERIFIED; it returns INDETERMINATE when local checks pass but mandatory external predicates remain unevaluated.
+
+
+---
+
+## 20. RPC Observation Binding for EVM and TRON Transfer Candidates
+
+The reference adapter `reference/chain_evidence.py` assembles decoded transfer candidates only after validating the portable RPC Observation records and binding their request/response identities.
+
+For EVM, the adapter requires:
+- an `eth_chainId` observation matching the selected EVM ChainRef;
+- an `eth_getTransactionReceipt` observation for the requested transaction hash;
+- an `eth_getBlockByHash` observation explicitly requested for the receipt's block hash;
+- exact equality between the receipt block hash and returned block hash;
+- equal receipt/block heights; and
+- exactly one occurrence of the transaction hash in the returned block transaction list.
+
+Only then are the receipt logs passed to the ERC-20 decoder. The event index remains the zero-based ordinal in the original receipt `logs` array.
+
+For TRON, the adapter requires a `/wallet/gettransactionbyid` observation and a `/walletsolidity/gettransactioninfobyid` observation for the same transaction ID, from the same recorded source and endpoint origin. The transaction body must expose the requested `txID` and `raw_data`; the solidified TransactionInfo must expose the same `id`, a non-negative block number, successful execution status, and the receipt log collection. Only then are the original log ordinals passed to the TRC-20 decoder.
+
+These adapters intentionally do not combine observations from multiple endpoints into an independence claim. Their output is E1 with source independence UNKNOWN. An EVM receipt/block relationship returned by one RPC provider is not a cryptographic inclusion proof. A TRON solidified-endpoint response is a provider assertion, not an independently authenticated consensus proof. The adapter therefore always sets `finality_satisfied=false`; EVM finality remains UNRESOLVED and TRON is labeled SOLIDIFIED_ENDPOINT_SIGNAL_ONLY.
+
+The adapters are evidence-normalization components, not production finality verifiers. Candidate Chain Profiles remain ineligible under production policy until network identity, event semantics, finality acceptance, and source-independence requirements have been reviewed and frozen. A downstream verifier MUST NOT upgrade these outputs to VERIFIED solely because a transfer candidate was decoded.

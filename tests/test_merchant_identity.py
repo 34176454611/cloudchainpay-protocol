@@ -192,6 +192,48 @@ class MerchantIdentityTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             validate_registry_identity_event(result, event)
 
+    def test_revoked_registry_authority_cannot_be_reactivated(self):
+        record2 = signed_record(
+            2, compute_identity_record_hash(self.record1).hex(),
+            "0x" + "11" * 20, 1, "REVOKED", [self.key1],
+            "challenge-2", "02" * 32,
+            "2026-12-28T00:10:00Z", "2026-12-29T00:00:00Z",
+            "2026-12-28T00:15:00Z",
+        )
+        record3 = signed_record(
+            3, compute_identity_record_hash(record2).hex(),
+            "0x" + "11" * 20, 1, "ACTIVE", [self.key1],
+            "challenge-3", "03" * 32,
+            "2026-12-28T00:20:00Z", "2026-12-29T00:00:00Z",
+            "2026-12-28T00:25:00Z",
+        )
+        with self.assertRaises(ValueError):
+            validate_identity_record_chain([self.record1, record2, record3])
+
+    def test_revoked_signing_key_cannot_be_reactivated(self):
+        revoked_key = copy.deepcopy(self.key1)
+        revoked_key.update({
+            "status": "REVOKED",
+            "status_effective_at": "2026-12-28T00:10:00Z",
+            "reason_code": "KEY_COMPROMISED",
+        })
+        record2 = signed_record(
+            2, compute_identity_record_hash(self.record1).hex(),
+            "0x" + "11" * 20, 1, "ACTIVE", [revoked_key],
+            "challenge-2", "02" * 32,
+            "2026-12-28T00:10:00Z", "2026-12-29T00:00:00Z",
+            "2026-12-28T00:15:00Z",
+        )
+        record3 = signed_record(
+            3, compute_identity_record_hash(record2).hex(),
+            "0x" + "11" * 20, 1, "ACTIVE", [self.key1],
+            "challenge-3", "03" * 32,
+            "2026-12-28T00:20:00Z", "2026-12-29T00:00:00Z",
+            "2026-12-28T00:25:00Z",
+        )
+        with self.assertRaises(ValueError):
+            validate_identity_record_chain([self.record1, record2, record3])
+
 
 if __name__ == "__main__":
     unittest.main()

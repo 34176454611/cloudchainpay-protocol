@@ -26,8 +26,10 @@ jobs:
       - name: Run unit and schema tests
         run: python -m unittest discover -s tests -v
 
-      - name: Run independent JavaScript cryptographic vector
-        run: node interop/javascript/verify-intent-vector.mjs
+      - name: Run independent JavaScript cryptographic vectors
+        run: |
+          node interop/javascript/verify-payment-id-vector.mjs
+          node interop/javascript/verify-intent-vector.mjs
 
       - name: Validate JSON syntax
         run: |

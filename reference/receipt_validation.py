@@ -101,13 +101,18 @@ def validate_receipt_revision_chain(revisions):
     for index, receipt in enumerate(revisions):
         if not isinstance(receipt, dict):
             raise ValueError("each receipt revision must be an object")
-        if receipt.get("receipt_revision") != index + 1:
-            raise ValueError("receipt revisions must be contiguous and start at one")
+        revision_number = receipt.get("receipt_revision")
+        if isinstance(revision_number, bool) or not isinstance(revision_number, int) or revision_number != index + 1:
+            raise ValueError("receipt revisions must be positive contiguous integers starting at one")
         if index == 0:
-            if receipt.get("previous_revision_hash") not in (None, ""):
+            if receipt.get("previous_revision_hash") is not None:
                 raise ValueError("first receipt revision must not reference a previous revision")
             receipt_id = receipt.get("receipt_id")
             payment_id = receipt.get("payment_id")
+            if not isinstance(receipt_id, str) or not receipt_id:
+                raise ValueError("receipt_id must be a non-empty string")
+            if not isinstance(payment_id, str) or not re.fullmatch(r"ccp1_[0-9a-f]{64}", payment_id):
+                raise ValueError("payment_id must be a canonical Payment ID")
         else:
             if receipt.get("receipt_id") != receipt_id or receipt.get("payment_id") != payment_id:
                 raise ValueError("receipt_id and payment_id must remain stable across revisions")

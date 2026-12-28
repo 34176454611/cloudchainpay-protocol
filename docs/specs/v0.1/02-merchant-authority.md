@@ -178,3 +178,43 @@ It does not eliminate:
 The Registry contract and its authorization state machine must undergo implementation testing and independent security review before production deployment.
 
 ---
+
+
+**Document governance:** Status: Draft. Version: 0.1. Last Updated: 2026-12-28. Implementation Status: Specification draft; not production-ready.
+
+
+---
+
+## 14. Normative Reconciliation Addendum — Registry Authority Host and Key Separation
+
+**Status:** Draft normative clarification. This section supersedes earlier statements that identify TRON as the initial Registry Authority network.
+
+### 14.1 Registry Host
+
+The initial Claim Registry target network is Ethereum Mainnet. The Registry Authority account is therefore an account authorized by the specific Ethereum Mainnet Registry deployment. This does not mean that the Registry Authority account is the Merchant Signing Key or the Merchant Identity Anchor.
+
+Payment networks are independent of the Registry Host. A merchant may accept a payment option on a supported payment network while its registration and claim records are written to the Ethereum Mainnet Registry.
+
+### 14.2 Distinct Key Roles
+
+The protocol distinguishes at least:
+- **Merchant Identity Anchor:** Establishes continuity of the merchant identity record.
+- **Merchant Signing Key:** Ed25519 key used to sign Payment Intents and merchant statements.
+- **Registry Authority Account:** Ethereum account authorized by the Registry to submit registration, claim, and other permitted Registry operations.
+- **Receipt Issuer Key:** Key used by a Receipt Issuer to sign receipt commitments.
+
+These roles MUST have separately defined authorization and status histories. Compromise, rotation, or revocation of one role MUST NOT automatically be treated as compromise, rotation, or revocation of another.
+
+### 14.3 Authority Epoch and Historical Operations
+
+Registry Authority rotation MUST increment a Registry-defined authority epoch and preserve the historical account/epoch mapping. New operations MUST satisfy the currently effective authorization rules. Historical registration and claim records MUST remain attributable to the authority epoch under which they were accepted.
+
+The handling of transactions submitted before rotation but finalized after rotation MUST be defined by the Registry contract's deterministic ordering and finality rules before implementation. No off-chain operator discretion may silently decide the result.
+
+### 14.4 Recovery Scope
+
+The v0.1 protocol MUST NOT imply that a compromised or lost Registry Authority can always be recovered. Recovery is supported only if the deployed Registry contract exposes an explicit, documented, and independently verifiable recovery mechanism. If no such mechanism is deployed, the protocol MUST state that on-chain authority recovery is unsupported for that Registry instance. A project operator MUST NOT claim unilateral recovery authority unless it is explicitly encoded in the verified deployment.
+
+### 14.5 Deployment Configuration Is Unresolved
+
+The Ethereum Mainnet Registry contract address, deployment account, Registry Authority administration, upgradeability, pause authority, timelock, and emergency recovery configuration remain unresolved. This specification does not assert that a contract has been deployed or that any particular governance model is active.

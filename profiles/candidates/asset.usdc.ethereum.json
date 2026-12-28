@@ -1,0 +1,55 @@
+{
+  "profile_id": "asset.usdc.ethereum",
+  "profile_version": "0.1.0",
+  "status": "candidate",
+  "asset_name": "USD Coin",
+  "asset_symbol": "USDC",
+  "chain_ref": "eip155:1",
+  "asset_standard": "erc20",
+  "asset_identifier": "0xa0b86991c6218b36c1d19d4a2e9eb0ce3606eb48",
+  "decimals": null,
+  "amount_encoding": {
+    "representation": "unsigned integer in the token's smallest unit",
+    "unit": "raw token units",
+    "conversion_rule": "Human-readable decimal amount MUST be converted using the frozen decimals value; floating-point arithmetic is forbidden."
+  },
+  "transfer_model": {
+    "model": "ERC-20 Transfer event",
+    "asset_contract_binding": "The emitting log address MUST equal the exact 20-byte asset_identifier after Chain Profile normalization.",
+    "recipient_binding": "Decode the indexed recipient address and compare its 20-byte value with the canonical Payment Binding recipient.",
+    "amount_binding": "Decode the uint256 event value and compare exactly with the Payment Intent raw amount."
+  },
+  "transfer_event": {
+    "event_name": "Transfer",
+    "signature": "Transfer(address,address,uint256)",
+    "decoding_rule": "Candidate ERC-20 event decoding; topic hash, topic count, indexed address padding, data length, and event-index mapping must be frozen in the Chain and Asset Profile conformance vectors."
+  },
+  "transfer_semantics": {
+    "accepted_movement": "A successful canonical Transfer event emitted by the exact Circle-issued native USDC contract, with exact recipient and amount, subject to the profile's execution and finality rules.",
+    "fee_on_transfer": "reject",
+    "rebasing": "reject",
+    "mint_burn_and_blacklist": "Zero-address mint/burn events do not satisfy a merchant payment. Blacklist, pause, proxy, and implementation changes require explicit profile risk review."
+  },
+  "risk_controls": [
+    "Circle distinguishes native USDC from bridged tokens; a bridged token using the USDC ticker is not this asset.",
+    "Ticker equality with any other chain's USDC does not establish asset equivalence.",
+    "Contract controls and upgrade characteristics require explicit review."
+  ],
+  "issuer_reference": {
+    "issuer": "Circle",
+    "source_url": "https://www.circle.com/multi-chain-usdc/ethereum",
+    "checked_at": "2026-12-28"
+  },
+  "verification_requirements": [
+    "Verify chain_ref and exact contract address against the frozen Ethereum Chain Profile.",
+    "Read and independently corroborate decimals from the deployed contract before freezing this profile.",
+    "Validate receipt status, exact emitting contract, event signature and layout, recipient, raw amount, and event locator.",
+    "Apply the selected Ethereum finality and evidence-source policies."
+  ],
+  "open_items": [
+    "Read and independently corroborate on-chain decimals; do not infer decimals from issuer UI or ticker.",
+    "Freeze event topic hash, exact topic/data lengths, and known-answer decoding vectors.",
+    "Inspect contract implementation, proxy/upgrade characteristics, pause and blacklist behavior.",
+    "Define profile review and historical applicability for issuer or contract changes."
+  ]
+}

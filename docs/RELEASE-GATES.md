@@ -21,7 +21,7 @@ This register distinguishes completed design/reference artifacts from production
 - Versioned AssetRef fields in Payment Intent, signed by the merchant; exact-version Asset Profile resolver and tests.
 - Candidate Chain Profile and Asset Profile artifacts.
 - Offline EVM ERC-20 and TRON TRC-20 Transfer log decoders (caller-supplied receipt snapshots only).
-- CP-MID-1 Merchant ID commitment, Merchant Identity Record schema, and signed identity-history reference validator.
+- CP-MID-1 Merchant ID commitment, Merchant Identity Record schema, signed identity-history reference validator, and on-chain Registry identity-hash/version history anchoring.
 - Verification Report schema and deterministic outcome-precedence helper.
 - First-pass immutable Solidity Registry implementation; CI compiles it with the interface.
 

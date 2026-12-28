@@ -1,62 +1,62 @@
-# Draft Registry Contract Interface
+# CloudChainPay Registry Contract
 
-**Status:** Draft interface and first-pass implementation; not audited or deployment-ready.  
-**Target host:** Ethereum Mainnet (selected target network only; no deployment is asserted).  
-**Interface:** `ICloudChainPayRegistryV0_1.sol`
+**Status:** First-pass draft implementation; not audited or deployment-ready.  
+**Target host:** Ethereum Mainnet (`eip155:1`) is the selected Registry Host network. No deployment is asserted.  
+**Solidity:** 0.8.24, configured in `foundry.toml`.
 
-This interface is a discussion artifact for the Registry boundary. It is not an implementation, audited contract, ABI freeze, or deployment recommendation.
+## Scope
 
-## Intended invariants
+The repository contains both:
 
-- The Registry is hosted on Ethereum Mainnet, independently of payment networks.
-- A Registry Namespace is tied to a specific deployment instance and schema/version context.
-- Payment ID uniqueness and Transfer Locator uniqueness are scoped to that Namespace.
-- Payment Intent options are alternatives. A Payment ID may have at most one successful claim across all options.
-- Claim acceptance records an authorized merchant declaration. The contract does not verify an external-chain transaction, event, recipient, asset, amount, or finality.
-- Registry Authority is distinct from the Ed25519 Merchant Signing Key and Receipt Issuer Key.
-- Registration and claim operations must preserve historical records and enforce both uniqueness keys atomically.
+- `ICloudChainPayRegistryV0_1.sol`: the Solidity interface; and
+- `CloudChainPayRegistryV0_1.sol`: a first-pass immutable implementation of that interface.
 
-## Deliberately unresolved
+The implementation records merchant-authorized declarations. It does not verify merchant Ed25519 signatures, DNS/domain ownership, external payment-chain transactions, token events, Asset Profile authenticity, source independence, or payment-chain finality. Those checks belong to the Independent Verifier and its evidence adapters.
 
-Before this interface can become normative, the project must specify and test:
+## Implemented contract behavior
 
-- Exact canonical hashing of option commitments and Transfer Locator. Payment ID, CP-RC-1 recipient commitment, and CP-OR-1 order reference commitment byte encodings are specified in the protocol documents.
-- Implement the permanent CP-RC-1 reservation map: key by the chain-scoped canonical recipient commitment (AssetRef excluded), allow repeated commitments only for the same Payment ID, and reject cross-Payment-ID reuse atomically.
-- The Registry cannot independently prove that a supplied recipient commitment matches the signed recipient string; an Independent Verifier MUST recompute CP-RC-1 before VERIFIED.
-- Implement the normative registration, exclusive expiration cutoff, cancellation, invalidation, atomic replacement, claim, and historical uniqueness semantics in CCP-SPEC-006 Section 19.
-- Implement and test that invalidated claims continue to consume Payment ID and Transfer Locator uniqueness.
-- Merchant authority recovery behavior; no recovery is implied by this interface.
-- Deployment, administrative, protocol-governance, pause, upgrade, and emergency powers.
-- Event versioning, storage layout, ABI compatibility, gas bounds, and reorganization handling on the Registry Host.
-- Solidity compiler version, build reproducibility, formal verification, and security audit.
+- Deployment-scoped Registry Namespace ID bound to chain ID, contract address, schema version, and protocol version.
+- Merchant-scoped Registry Authority registration, authority rotation, identity-record hash/version anchoring, and terminal revocation.
+- Registration with a maximum of 16 alternative payment options.
+- CP-REG-1 option commitment recomputation and ordered options commitment.
+- Permanent chain-scoped recipient commitment reservations.
+- Exclusive `expiresAt` cutoff and permissionless expiration.
+- Merchant-authorized cancellation and invalidation.
+- Atomic Payment ID replacement with same-Merchant and same-order-reference commitment checks.
+- One accepted settlement claim per Payment ID and one owner per Transfer Locator hash in the Namespace.
+- Invalidation retains Payment ID and Transfer Locator reservations.
+- Read methods for registration, claim, replacement link, reservation owners, and merchant authority/identity history.
 
-## Important limitation
+The contract does not itself derive the Payment ID, CP-RC-1 Recipient Commitment, CP-OR-1 Order Reference Commitment, or CP-TL-1 Transfer Locator. Callers supply the specified hashes; the Independent Verifier must independently recompute and compare them against the signed Intent and chain evidence.
 
-The draft interface uses hash commitments for option and Transfer Locator values. Their canonical preimages remain unresolved. A caller cannot safely invent these hashes; a future normative Registry Encoding Profile and cross-language test vectors must define them. CP-RC-1 recipient and CP-OR-1 order-reference commitments are defined separately in the protocol specifications.
+## Accepted governance constraints
 
-The interface MUST NOT be deployed or advertised as a production Registry.
+[ADR-0004](../docs/adr/ADR-0004-registry-immutability-and-governance.md) is Accepted for the v0.1 design:
 
-The draft interface now exposes `orderReferenceHash`, `replacesPaymentIdHash`, permissionless expiration, cancellation/invalidation, atomic replacement, and reservation-owner queries. It remains an interface draft only; none of these methods is implemented or deployed by this repository.
+- Non-proxy, non-upgradeable deployment.
+- No global owner, administrator, guardian, pause, upgrade, or recovery authority.
+- Deployer has no continuing privileged capability.
+- Merchant authority is scoped to its own Merchant ID.
+- A defective deployment is abandoned in favor of a new Registry Namespace; uniqueness does not carry over automatically.
 
-## Accepted governance profile
+These are design constraints, not a bytecode audit. Any deployment candidate must be checked against the accepted ADR and exact verified runtime bytecode.
 
-[ADR-0004](../docs/adr/ADR-0004-registry-immutability-and-governance.md) is **Accepted**. The v0.1 initial Registry profile is a non-proxy immutable deployment with no global owner, admin, guardian, pause, upgrade, or recovery authority. The Solidity file remains an interface draft only; compiling it does not enforce immutability or prove that a future deployment has no privileged bytecode paths. A production deployment MUST be checked against verified runtime bytecode and the accepted governance ADR.
+## Critical deployment blocker: Merchant ID bootstrap
 
+`registerMerchant` is first-come-first-served. The contract stores an opaque Identity Record hash but cannot prove DNS/domain control or validate the Identity Anchor signature. An attacker can register a victim's Merchant ID first and permanently occupy that authority slot in the Namespace.
 
-## Draft implementation added
+Because ADR-0004 deliberately removes global recovery and administrator powers, this is a denial-of-service risk that cannot be repaired in place. The Registry MUST NOT be deployed until a non-custodial bootstrap mechanism is selected, specified, and independently reviewed. A verifier rejecting a fraudulent record after the fact does not prevent the initial slot from being squatted.
 
-`CloudChainPayRegistryV0_1.sol` now provides a first Solidity implementation of the interface, including merchant-scoped authority registration/rotation/revocation, Payment ID and recipient reservation uniqueness, CP-REG-1 option commitments, exclusive expiration, cancellation/invalidation, atomic replacement, and one-claim-per-Payment-ID/Transfer-Locator behavior.
+## Test coverage
 
-The implementation is intentionally not production-ready. It does not verify merchant Ed25519 signatures, DNS/domain identity, external-chain transfers, Asset Profile authenticity, or finality. The initial merchant authority slot is first-come-first-served; `identityRecordHash` is opaque and is not checked by the contract. A verifier must validate the off-chain identity binding. Authority-slot squatting is a denial-of-service risk and a deployment blocker until the identity bootstrap process is independently reviewed.
+`test/CloudChainPayRegistryV0_1.t.sol` contains deterministic EVM tests and fuzz properties for Merchant Identity Record version anchoring and authority lifecycle, permanent recipient and Transfer Locator reservations, exclusive expiration, claim invalidation, active and expired replacement semantics, atomic rollback when replacement registration fails, Payment ID uniqueness, and deployment-specific Namespace separation.
 
-The contract has no owner/admin, pause, upgrade, or recovery surface, consistent with accepted ADR-0004. This also means a deployed defect cannot be patched in place. No contract deployment is authorized or claimed.
+GitHub Actions runs Foundry tests with 512 fuzz cases per configured fuzz property. This is meaningful regression coverage, not exhaustive invariant testing, formal verification, gas review, static analysis, or an independent security audit.
 
-## Executable EVM tests
+## Reproducible build configuration
 
-The repository includes a Foundry test suite at `test/CloudChainPayRegistryV0_1.t.sol` covering Merchant Identity Record version anchoring, authority rotation/revocation, permanent recipient and Transfer Locator reservations, exclusive expiry, settlement claim invalidation, active/expired replacement, and replacement rollback atomicity. CI runs `forge test` using the pinned Solidity compiler version in `foundry.toml`.
+`foundry.toml` pins Solidity 0.8.24, Cancun EVM target, optimizer settings, via-IR compilation, and metadata/bytecode-hash behavior. A deployment review must reproduce and publish the exact compiler version, configuration, creation bytecode, runtime bytecode, and deployed code hash.
 
-The suite includes deterministic state-transition tests and fuzz properties for permanent recipient reservation, Transfer Locator uniqueness, Payment ID uniqueness, and Namespace separation. CI runs 512 fuzz cases per fuzz test. This is not exhaustive invariant coverage, formal verification, gas audit, or independent security review.
+## Release boundary
 
-## Reproducible compiler configuration
-
-`foundry.toml` pins Solidity 0.8.24, Cancun EVM target, optimizer settings, via-IR compilation, and metadata/bytecode-hash behavior. Any future deployment review MUST reproduce and publish the exact compiler version, configuration, creation bytecode, runtime bytecode, and deployed code hash. The current CI compilation is a syntax/build check, not a deployment artifact approval.
+The implementation is a research/reference artifact. No deployment, production readiness, security audit, or permission to deploy is implied. See [v0.1 Completion and Release Gates](../docs/RELEASE-GATES.md).

@@ -1326,3 +1326,9 @@ The deterministic status precedence is:
 7. VERIFIED only when every mandatory predicate is PASS.
 
 This ordering does not permit an unsupported or incomplete check to be treated as PASS. The reference helper `reference/verification_report.py` implements the status precedence and deterministic predicate snapshot normalization; it does not perform the predicates themselves.
+
+## 22. Offline Receipt Package Preflight Reference
+
+The repository includes `reference/offline_preflight.py`. It verifies the locally supplied Payment Intent structure, Payment ID and Intent Hash consistency, merchant Ed25519 signature, exact Chain and Asset Profile content hashes and frozen-profile gates, Receipt Content Hash and issuer attestation, Evidence Manifest byte lengths/digests, and supplied linear Receipt revision history.
+
+This component is explicitly a preflight, not the complete Independent Verifier. It does not validate merchant identity or historical key authorization, query or authenticate live chain data, verify external-chain transfer execution, inspect live Registry state, establish claim/locator uniqueness, assess chain finality, or prove source independence. Those predicates remain INDETERMINATE. The preflight MUST NOT return VERIFIED; it returns INDETERMINATE when local checks pass but mandatory external predicates remain unevaluated.

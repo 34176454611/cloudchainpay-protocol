@@ -630,3 +630,7 @@ The v0.1 reference test suite includes deterministic checks for Evidence Manifes
 ## 21. Verification Report Schema and Decision Vectors
 
 The repository now includes `schemas/verification-report.schema.json` and `reference/verification_report.py`. The test suite validates the Draft 2020-12 schema and deterministic status precedence across REJECTED, CONFLICT, AMBIGUOUS, UNSUPPORTED, PENDING, INDETERMINATE, and VERIFIED. Missing mandatory predicates result in INDETERMINATE. These tests validate report structure and decision ordering only; they do not establish that the underlying predicates were correctly evaluated.
+
+## 22. Cross-Language Intent Cryptography
+
+The published Payment Intent known-answer vector is now checked by both the Python reference implementation and an independent Node.js implementation. CI requires both to reproduce the canonical Intent bytes, Intent Hash, signature-message bytes, and Ed25519 verification result. This is a two-language cryptographic interoperability check for the current vector, not proof of broad implementation interoperability or full protocol conformance.

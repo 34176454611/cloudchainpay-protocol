@@ -154,3 +154,7 @@ Added `reference/receipt_validation.py` and deterministic tests for manifest pat
 ## P1 — Conservative unresolved-candidate matching
 
 The in-memory payment-matching reference now returns INDETERMINATE when any matching transfer candidate remains unresolved under the configured finality or evidence thresholds, even if another candidate is eligible. This prevents an incomplete evidence snapshot from being misreported as a unique match. Added an adversarial regression test and a normative clarification to CCP-SPEC-007. MATCHED remains a local matching result, not a protocol-level VERIFIED conclusion.
+
+## P1 — Offline EVM ERC-20 transfer decoding
+
+Added `reference/evm_transfer.py` and adversarial tests for EVM receipt-log Transfer decoding. The helper binds the exact emitting contract, event signature, indexed address encoding, recipient, raw integer amount, successful execution status, and transaction-local receipt log ordinal. It returns all matching events rather than choosing one. It is an offline decoder only: live RPC acquisition, receipt/header authentication, finality, source independence, and contract-risk review remain outside its scope.

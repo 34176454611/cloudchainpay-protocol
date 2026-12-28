@@ -646,3 +646,7 @@ The CP-TL-1 EVM account-event known-answer vector is checked by both Python and 
 ## 25. Cross-Language Recipient Commitment Vector
 
 The CP-RC-1 known-answer vector is checked by Python and JavaScript implementations. CI compares the exact tagged preimage and SHA-256 commitment and checks that changing ChainRef changes the commitment.
+
+## 26. Cross-Language Order Reference Commitment Vector
+
+The CP-OR-1 known-answer vector is checked by Python and JavaScript implementations. CI compares the exact tagged preimage and SHA-256 commitment and checks rejection of non-NFC order references.

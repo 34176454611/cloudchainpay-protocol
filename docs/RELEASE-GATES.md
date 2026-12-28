@@ -42,7 +42,7 @@ This register distinguishes completed design/reference artifacts from production
 - Review deployed code, proxy/implementation status, mint/burn, pause, blacklist, privileged roles, and upgrade controls.
 - Establish issuer references and historical profile applicability.
 - Resolve each candidate's exact canonical address representation and ensure the signed AssetRef exactly matches the frozen profile.
-- Candidate profiles with null decimals remain ineligible for Payment Intent production use.
+- Current candidates record explorer metadata observations of six decimals, but no profile is eligible for production use until direct on-chain decimals() reads, independent-node corroboration, event vectors, and contract-control review are completed.
 
 ### Registry identity bootstrap — BLOCKER
 

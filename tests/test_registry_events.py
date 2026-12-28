@@ -1,7 +1,7 @@
 import unittest
 
 from reference.registry_encoding import keccak256
-from reference.registry_events import decode_registry_log
+from reference.registry_events import bind_registry_identity_event, decode_registry_log
 
 
 REGISTRY = "0x" + "12" * 20
@@ -121,6 +121,52 @@ class RegistryEventDecoderTests(unittest.TestCase):
     def test_data_word_count_is_exact(self):
         log = make_log("PaymentExpired(bytes32)", indexed=("0x" + "11" * 32,))
         log["data"] = "0x" + "00" * 32
+        with self.assertRaises(ValueError):
+            self.decode(log)
+
+    def test_identity_event_binding_normalizes_authority_rotation(self):
+        log = make_log(
+            "MerchantAuthorityRotated(bytes32,address,address,uint32,uint64,bytes32)",
+            indexed=("0x" + "aa" * 32, "0x" + "bb" * 20, "0x" + "cc" * 20),
+            data=(4, 5, "0x" + "dd" * 32),
+        )
+        decoded = self.decode(log)
+        bound = bind_registry_identity_event(decoded, "ee" * 32)
+        self.assertEqual(bound["authority_address"], "0x" + "cc" * 20)
+        self.assertEqual(bound["authority_status"], "ACTIVE")
+        self.assertEqual(bound["registry_namespace_id"], "ee" * 32)
+
+    def test_identity_event_binding_normalizes_revocation(self):
+        log = make_log(
+            "MerchantAuthorityRevoked(bytes32,address,uint32,uint64,bytes32,bytes32)",
+            indexed=("0x" + "aa" * 32, "0x" + "bb" * 20),
+            data=(4, 5, "0x" + "dd" * 32, "0x" + "ff" * 32),
+        )
+        bound = bind_registry_identity_event(self.decode(log), "ee" * 32)
+        self.assertEqual(bound["authority_address"], "0x" + "bb" * 20)
+        self.assertEqual(bound["authority_status"], "REVOKED")
+
+    def test_identity_event_binding_rejects_zero_namespace(self):
+        log = make_log(
+            "MerchantAuthorityRegistered(bytes32,address,uint32,uint64,bytes32)",
+            indexed=("0x" + "aa" * 32, "0x" + "bb" * 20),
+            data=(1, 1, "0x" + "dd" * 32),
+        )
+        with self.assertRaises(ValueError):
+            bind_registry_identity_event(self.decode(log), "0" * 64)
+
+    def test_replacement_link_block_number_must_match_log_block(self):
+        log = make_log(
+            "PaymentIntentReplacementLinked(bytes32,bytes32,bytes32,bytes32,bytes32,uint8,uint64)",
+            indexed=("0x" + "01" * 32, "0x" + "02" * 32, "0x" + "03" * 32),
+            data=("0x" + "04" * 32, "0x" + "05" * 32, 1, 17),
+        )
+        with self.assertRaises(ValueError):
+            self.decode(log)
+
+    def test_removed_flag_must_be_boolean_false_when_present(self):
+        log = make_log("PaymentExpired(bytes32)", indexed=("0x" + "11" * 32,))
+        log["removed"] = "false"
         with self.assertRaises(ValueError):
             self.decode(log)
 

@@ -623,3 +623,7 @@ A merchant wallet SHOULD allocate a recipient once, persist its mapping to Payme
 Merchant-controlled consolidation or treasury sweeps occur after receipt of customer funds and MUST NOT change the original RecipientCommitment, Payment ID, Transfer Locator, or settlement evidence. Network fees MUST be treated according to the chain and asset profile; the verified transfer amount is the amount actually delivered under the specified transfer semantics, not an inferred amount after unrelated treasury movements.
 
 The v0.1 baseline is account-model only. UTXO output reservation, output-index allocation, change-output handling, and spent-output lifecycle are reserved for a future UTXO Binding Profile.
+
+## 18. Independent JavaScript CP-TL-1 Reproduction
+
+The repository includes `interop/javascript/transfer-locator.mjs` and a known-answer runner at `interop/javascript/verify-transfer-locator-vector.mjs`. The runner reproduces the published EVM account-event preimage and SHA-256 Transfer Locator hash. CI executes this vector alongside the Python implementation. This confirms the published account-event vector across two languages; the UTXO locator type remains reserved and is not enabled in the v0.1 supported-network baseline.

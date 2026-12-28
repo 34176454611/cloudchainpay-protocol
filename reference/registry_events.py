@@ -309,6 +309,8 @@ def verify_registry_log_in_receipt(log, receipt, expected_registry_address, expe
             continue
         if candidate["address"].lower() != target_address:
             continue
+        if "removed" in candidate and candidate["removed"] is not False:
+            continue
         candidate_block_hash = candidate.get("blockHash")
         candidate_tx_hash = candidate.get("transactionHash")
         if (

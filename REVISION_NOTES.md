@@ -47,8 +47,10 @@ The addenda clarify multi-chain options, Ethereum Registry hosting, Namespace-sc
 - `schemas/payment-receipt.schema.json`: Draft 2020-12 structural schema for a Receipt draft.
 - `reference/verifier.py`: Minimal in-memory deterministic matching and uniqueness model.
 - `reference/payment_id.py`: Byte-level CP-ENC-1 Payment ID derivation reference implementation.
+- `reference/intent_crypto.py`: Draft v0.1 strict JSON/JCS, Intent Hash, and Ed25519 commitment reference helpers (not a production verifier).
 - `contracts/ICloudChainPayRegistryV0_1.sol` and `contracts/README.md`: Draft Registry interface proposal and explicit unresolved design boundary.
 - `tests/test_payment_id.py` and `tests/vectors/payment-id-cp-enc-1.json`: Deterministic Payment ID vector and normalization/nonce tests.
+- `tests/test_intent_crypto.py` and `tests/vectors/payment-intent-crypto-v0.1.json`: JCS, Intent Hash, signature-message, and Ed25519 known-answer tests. The vector's private seed is public test-only material.
 - `tests/test_reference_verifier.py`: Unit tests for the reference model.
 - `tests/README.md`: Test scope and invocation.
 - `tests/test_schemas.py`: Draft 2020-12 schema meta-validation and sample structural tests.
@@ -60,8 +62,8 @@ The Python reference model does not perform cryptographic signature verification
 
 ## Open implementation blockers
 
-1. Publish cross-language CP-ENC-1 vectors and verify independent implementations against the included Python vector. The byte-level field encoding and one known vector are now present.
-2. Freeze JCS restrictions, Intent Hash preimage, signature domain separation, and signature encoding.
+1. Run the CP-ENC-1 and Payment Intent cryptographic vectors in at least one independent implementation in another language; the Python vectors alone do not establish interoperability.
+2. Freeze Receipt Content Hash, issuer-signature profile, Manifest canonicalization, and revision commitment rules.
 3. Freeze Receipt Content Hash, issuer-signature profile, Manifest canonicalization, and revision commitment rules.
 4. Define and review Registry interface, ABI, storage, authority transitions, and atomic claim behavior.
 5. Verify exact ChainRef anchors, token identifiers, contract addresses, decimals, and versioned finality parameters for each supported profile.
@@ -81,3 +83,8 @@ GitHub Actions run [52254256161](https://github.com/34176454611/cloudchainpay-pr
 - Markdown lint passed for the configured 19 Markdown files.
 
 These results validate only the included CP-ENC-1 reference implementation/vector, in-memory matching model, schema structures and sample payloads, draft interface syntax, and document formatting. They do not validate Ed25519 signatures, RFC 8785 JCS, the final Intent Hash/signature preimage, live RPC data, chain finality, deployed contract behavior, concurrency safety, or production security. No deployment or independent audit is claimed.
+
+
+## Payment Intent cryptographic profile update
+
+CCP-SPEC-004 Section 18 now defines the draft v0.1 byte-level JCS, Intent Hash, Ed25519 signing-message, key-id binding, signature encoding, nonce, and timestamp rules. SPEC-012 Section 17 records the known-answer vector. The Payment Intent JSON Schema, Python reference helper, negative tests, and CI dependency list were updated accordingly. These changes are pending validation by a GitHub Actions run on the resulting branch head; no successful result is claimed for this update until that run completes.

@@ -383,9 +383,9 @@ A hash of a predictable order reference MUST NOT be described as anonymization. 
 
 ---
 
-## 16. Proposed Registry Governance Threat Model — Pending ADR-0004 Approval
+## 16. Accepted Registry Governance Threat Model — ADR-0004
 
-**Status:** Proposed, not yet normative.
+**Status:** Accepted and normative for the v0.1 initial Registry profile.
 
 The initial Registry governance profile is a security boundary, not an implementation detail. The threat model MUST distinguish:
 
@@ -396,7 +396,7 @@ The initial Registry governance profile is a security boundary, not an implement
 - A Registry vulnerability that cannot be patched because the deployment is immutable.
 - A Registry outage or chain-level failure that tempts clients to switch Namespace without preserving uniqueness.
 
-Under the ADR-0004 proposal, the global admin/upgrade/pause threat is reduced by removing those roles, but deploy-time integrity and immutable-code vulnerability risks remain. The deployment process SHOULD publish verified source, compiler settings, constructor arguments, runtime bytecode hash, deployment transaction, and Namespace descriptor.
+Under the accepted ADR-0004 profile, the global admin/upgrade/pause threat is reduced by removing those roles, but deploy-time integrity and immutable-code vulnerability risks remain. The deployment process SHOULD publish verified source, compiler settings, constructor arguments, runtime bytecode hash, deployment transaction, and Namespace descriptor.
 
 If a critical defect is discovered, incident responders SHOULD publish a clear stop-use advisory and affected Namespace descriptor. Clients MUST NOT silently redirect active Payment Intents or Receipts to another Registry. A replacement deployment has a new uniqueness scope and requires new Payment Intents or an explicitly reviewed migration protocol.
 

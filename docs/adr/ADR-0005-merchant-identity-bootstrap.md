@@ -74,7 +74,6 @@ Research Option A (on-chain DNSSEC proof verification) first because it is the c
 
 If on-chain DNSSEC verification is not viable, the maintainer must choose whether to change the Merchant ID namespace (Option C) or explicitly accept and govern a threshold-attestation trust model (Option B). Option D requires a material governance amendment. Option E must remain a deployment blocker.
 
-
 ## Technical research update — 2026-12-28
 
 Option A is technically plausible, but its operational and governance consequences are more substantial than the initial alternatives table suggests.
@@ -85,9 +84,9 @@ ENS provides a production precedent for proving DNS TXT records on Ethereum with
 
 References:
 
-- ENS DNS registrar and DNSSEC overview: https://docs.ens.domains/registry/dns/
-- ENSIP-17 gasless DNS resolution: https://docs.ens.domains/ensip/17/
-- ENS DNSSEC oracle source: https://github.com/ensdomains/ens-contracts/tree/staging/contracts/dnssec-oracle
+- ENS DNS registrar and DNSSEC overview: [ENS DNS registrar and DNSSEC overview](https://docs.ens.domains/registry/dns/)
+- ENSIP-17 gasless DNS resolution: [ENSIP-17 gasless DNS resolution](https://docs.ens.domains/ensip/17/)
+- ENS DNSSEC oracle source: [ENS DNSSEC oracle source](https://github.com/ensdomains/ens-contracts/tree/staging/contracts/dnssec-oracle)
 
 ### Root trust-anchor rollover is a critical immutable-contract problem
 
@@ -95,9 +94,9 @@ The IANA root KSK rollover to KSK-2024 took effect on 11 October 2026. A verifie
 
 References:
 
-- IANA DNSSEC trust anchors and rollover schedule: https://www.iana.org/dnssec/files
-- ENS proposal for the 2026 root KSK rollover: https://docs.ens.domains/dao/proposals/7.13/
-- ENS proposal discussion and deployment details: https://discuss.ens.domains/t/executable-upgrade-dnssec-oracle-and-registrar-fro-the-2026-root-ksk-rollover/22497
+- IANA DNSSEC trust anchors and rollover schedule: [IANA DNSSEC trust anchors and rollover schedule](https://www.iana.org/dnssec/files)
+- ENS proposal for the 2026 root KSK rollover: [ENS proposal for the 2026 root KSK rollover](https://docs.ens.domains/dao/proposals/7.13/)
+- ENS proposal discussion and deployment details: [ENS proposal discussion and deployment details](https://discuss.ens.domains/t/executable-upgrade-dnssec-oracle-and-registrar-fro-the-2026-root-ksk-rollover/22497)
 
 This is directly relevant to ADR-0004. A fixed trust anchor in an immutable CloudChainPay Registry would eventually become stale. Replacing the Registry would create a new Namespace and would not inherit the old Merchant ID/payment uniqueness state. Allowing an administrator or DAO to update anchors would conflict with the accepted no-global-admin/no-upgrade model.
 
@@ -105,7 +104,7 @@ This is directly relevant to ADR-0004. A fixed trust anchor in an immutable Clou
 
 RFC 5011 defines automated DNSSEC trust-anchor updates, including a 30-day add hold-down (or the original TTL expiry, if longer), repeated validated observations, and revocation handling. A deterministic, permissionless on-chain implementation could in principle encode this state machine into immutable bytecode instead of relying on a mutable administrator.
 
-Reference: https://www.rfc-editor.org/rfc/rfc5011.html
+Reference: [RFC 5011](https://www.rfc-editor.org/rfc/rfc5011.html)
 
 This is a research candidate, not a completed design. The contract would need to authenticate the full DNSSEC chain, preserve validated DNSKEY RRset observations and their ordering, enforce hold-down rules, support the required DNSSEC algorithms/digests, and define failure behavior for trust-anchor compromise, algorithm deprecation, and exceptional root-key recovery. Chain timestamps alone do not prove that a resolver observed two independent DNSKEY RRsets; the proof format and replay rules must be specified and tested.
 
@@ -115,8 +114,8 @@ Ethereum's P-256 precompile materially reduces the cost of P-256 signature verif
 
 References:
 
-- ENS discussion of EIP-7951 and DNSSEC verification: https://discuss.ens.domains/t/updating-dnssec-verification-with-eip-7951/21754
-- ENS 2026 DNSSEC proposal's supported algorithm and trust-anchor details: https://discuss.ens.domains/t/pq-guidance-for-v2-native-dnssec-implementation/22570
+- ENS discussion of EIP-7951 and DNSSEC verification: [ENS discussion of EIP-7951 and DNSSEC verification](https://discuss.ens.domains/t/updating-dnssec-verification-with-eip-7951/21754)
+- ENS 2026 DNSSEC proposal's supported algorithm and trust-anchor details: [ENS 2026 DNSSEC proposal's supported algorithm and trust-anchor details](https://discuss.ens.domains/t/pq-guidance-for-v2-native-dnssec-implementation/22570)
 
 ### Identity-profile mismatch
 

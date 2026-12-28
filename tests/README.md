@@ -31,6 +31,6 @@ The dependency-free Node.js implementations and known-answer runners in `interop
 
 ## Solidity Registry tests
 
-The Foundry suite is in `test/CloudChainPayRegistryV0_1.t.sol` and is run by CI with Solidity 0.8.24 and 512 fuzz runs per fuzz property. It covers Registry Namespace separation, Merchant Identity Record versioning and authority lifecycle, registration/claim uniqueness, permanent reservations, exclusive expiration, cancellation/invalidation, replacement behavior and atomic rollback, unauthorized mutation/claim attempts, option ID uniqueness, option-count limits, and the first-registrar Merchant ID bootstrap risk.
+The Foundry suite is in `test/CloudChainPayRegistryV0_1.t.sol` and is run by CI with Solidity 0.8.24 and 512 fuzz runs per fuzz property. It covers Registry Namespace separation, Merchant Identity Record versioning and authority lifecycle, registration/claim uniqueness, permanent reservations, exclusive expiration, cancellation/invalidation, replacement behavior and atomic rollback, unauthorized mutation/claim attempts, option ID uniqueness, option-count limits, the first-registrar Merchant ID bootstrap risk, and direct equivalence between the CP-REG-1 Python/JavaScript vector and Solidity contract behavior.
 
 The Foundry suite is regression and adversarial test coverage, not exhaustive invariant testing, formal verification, gas review, static analysis, or an independent smart-contract audit. The contract does not verify merchant signatures, domain ownership, external payment transfers, token semantics, or finality.

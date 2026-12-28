@@ -100,7 +100,19 @@ def validate_rpc_observation(observation):
         parsed_response = _parse_rpc_json(response_raw)
     except (UnicodeDecodeError, ValueError) as exc:
         raise ValueError("RPC Observation raw response is not strict JSON") from exc
-    if not _same_json_value(parsed_response, observation["response"]):
+    if method.startswith(("eth_", "net_", "web3_")):
+        if (
+            not isinstance(parsed_response, dict)
+            or parsed_response.get("jsonrpc") != "2.0"
+            or parsed_response.get("id") != request["id"]
+            or parsed_response.get("error") is not None
+            or "result" not in parsed_response
+        ):
+            raise ValueError("EVM RPC raw response envelope does not match its request")
+        parsed_result = parsed_response["result"]
+    else:
+        parsed_result = parsed_response
+    if not _same_json_value(parsed_result, observation["response"]):
         raise ValueError("RPC Observation parsed response does not match raw response bytes")
 
     return True

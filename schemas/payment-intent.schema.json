@@ -103,8 +103,9 @@
         },
         "chain_ref": {
           "type": "string",
+          "pattern": "^[a-z0-9][a-z0-9:._-]{0,127}$",
           "minLength": 1,
-          "maxLength": 256
+          "maxLength": 128
         },
         "asset_ref": {
           "$ref": "#/$defs/assetRef"

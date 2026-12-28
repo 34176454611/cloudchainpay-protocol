@@ -1,7 +1,7 @@
 import unittest
 
 from reference.registry_encoding import keccak256
-from reference.registry_events import bind_registry_identity_event, decode_registry_log
+from reference.registry_events import bind_registry_identity_event, decode_registry_log, verify_registry_log_in_receipt
 
 
 REGISTRY = "0x" + "12" * 20
@@ -110,6 +110,61 @@ class RegistryEventDecoderTests(unittest.TestCase):
             decode_registry_log(log, REGISTRY, 0)
         with self.assertRaises(ValueError):
             decode_registry_log(log, REGISTRY, 2**256)
+
+    def test_registry_log_must_be_present_in_successful_receipt(self):
+        log = make_log("PaymentExpired(bytes32)", indexed=("0x" + "11" * 32,))
+        receipt = {
+            "status": "0x1",
+            "transactionHash": log["transactionHash"],
+            "blockHash": log["blockHash"],
+            "blockNumber": log["blockNumber"],
+            "logs": [log],
+        }
+        decoded = verify_registry_log_in_receipt(log, receipt, REGISTRY, 1)
+        self.assertEqual(decoded["event_type"], "PaymentExpired")
+
+    def test_registry_log_receipt_binding_rejects_failed_receipt(self):
+        log = make_log("PaymentExpired(bytes32)", indexed=("0x" + "11" * 32,))
+        receipt = {
+            "status": "0x0",
+            "transactionHash": log["transactionHash"],
+            "blockHash": log["blockHash"],
+            "blockNumber": log["blockNumber"],
+            "logs": [log],
+        }
+        with self.assertRaises(ValueError):
+            verify_registry_log_in_receipt(log, receipt, REGISTRY, 1)
+
+    def test_registry_log_receipt_binding_rejects_wrong_transaction_or_block(self):
+        log = make_log("PaymentExpired(bytes32)", indexed=("0x" + "11" * 32,))
+        receipt = {
+            "status": "0x1",
+            "transactionHash": "0x" + "aa" * 32,
+            "blockHash": log["blockHash"],
+            "blockNumber": log["blockNumber"],
+            "logs": [log],
+        }
+        with self.assertRaises(ValueError):
+            verify_registry_log_in_receipt(log, receipt, REGISTRY, 1)
+        receipt["transactionHash"] = log["transactionHash"]
+        receipt["blockHash"] = "0x" + "bb" * 32
+        with self.assertRaises(ValueError):
+            verify_registry_log_in_receipt(log, receipt, REGISTRY, 1)
+
+    def test_registry_log_receipt_binding_rejects_missing_or_duplicate_log(self):
+        log = make_log("PaymentExpired(bytes32)", indexed=("0x" + "11" * 32,))
+        receipt = {
+            "status": "0x1",
+            "transactionHash": log["transactionHash"],
+            "blockHash": log["blockHash"],
+            "blockNumber": log["blockNumber"],
+            "logs": [],
+        }
+        with self.assertRaises(ValueError):
+            verify_registry_log_in_receipt(log, receipt, REGISTRY, 1)
+        receipt["logs"] = [log, copy.deepcopy(log)]
+        with self.assertRaises(ValueError):
+            verify_registry_log_in_receipt(log, receipt, REGISTRY, 1)
 
     def test_all_remaining_registry_event_layouts_decode(self):
         cases = [

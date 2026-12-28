@@ -58,3 +58,7 @@ The Node.js runner `interop/javascript/verify-payment-id-vector.mjs` independent
 ## Offline Receipt preflight
 
 `test_offline_preflight.py` builds synthetic signed Intent/Profile/Receipt fixtures and checks local signature/content-hash/profile/manifest validation, tamper rejection, unavailable evidence handling, and the invariant that offline preflight never returns VERIFIED.
+
+## Cross-language Transfer Locator vector
+
+The Node.js runner `interop/javascript/verify-transfer-locator-vector.mjs` independently checks the CP-TL-1 account-event preimage and hash. CI runs it with the Payment ID and Intent crypto vectors.

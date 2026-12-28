@@ -145,11 +145,17 @@ def resolve_chain_profile(profiles, chain_profile_ref, chain_ref, require_frozen
         source_urls = set()
         normalized_genesis = genesis_hash.removeprefix("0x").lower()
         for observation in observations:
-            if not isinstance(observation, dict) or observation.get("observed_hash", "").removeprefix("0x").lower() != normalized_genesis:
+            if not isinstance(observation, dict):
+                raise ProfileResolutionError("genesis-hash observation must be an object")
+            observed_hash = observation.get("observed_hash")
+            if not isinstance(observed_hash, str) or observed_hash.removeprefix("0x").lower() != normalized_genesis:
                 raise ProfileResolutionError("genesis-hash observation does not match the pinned hash")
             source_url = observation.get("source_url")
+            source_name = observation.get("source")
             if not isinstance(source_url, str) or not source_url or source_url in source_urls:
                 raise ProfileResolutionError("genesis-hash observations must use distinct source URLs")
+            if not isinstance(source_name, str) or not source_name:
+                raise ProfileResolutionError("genesis-hash observation source name is missing")
             source_urls.add(source_url)
         for section, required_fields in (
             ("transaction_format", ("display_encoding", "raw_length_bytes", "prefix", "execution_status_source")),

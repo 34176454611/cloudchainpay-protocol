@@ -280,7 +280,13 @@
             "maximum": 255
           },
           "transfer_event": {
-            "type": "object"
+            "type": "object",
+            "properties": {
+              "signature": {
+                "type": "string",
+                "pattern": "^(?:0x)?[0-9a-fA-F]{64}$"
+              }
+            }
           },
           "transfer_semantics": {
             "properties": {
@@ -295,6 +301,12 @@
                 }
               }
             }
+          },
+          "asset_standard": {
+            "enum": [
+              "erc20",
+              "trc20"
+            ]
           }
         }
       }

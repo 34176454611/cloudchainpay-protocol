@@ -28,6 +28,7 @@ jobs:
 
       - name: Run independent JavaScript cryptographic vectors
         run: |
+          node interop/javascript/verify-merchant-id-vector.mjs
           node interop/javascript/verify-payment-id-vector.mjs
           node interop/javascript/verify-order-reference-vector.mjs
           node interop/javascript/verify-intent-vector.mjs

@@ -91,6 +91,20 @@ class VerificationReportTests(unittest.TestCase):
                 "reason_codes": ["lowercase_reason"],
             }])
 
+    def test_snapshot_rejects_null_details(self):
+        with self.assertRaises(ValueError):
+            build_predicate_snapshot([{
+                "predicate_id": "transfer_event",
+                "status": "PASS",
+                "details": None,
+            }])
+
+    def test_derive_final_status_rejects_non_string_state(self):
+        changed = dict(self.passing)
+        changed["finality"] = []
+        with self.assertRaises(ValueError):
+            derive_final_status(changed)
+
     def test_snapshot_rejects_overlong_details(self):
         with self.assertRaises(ValueError):
             build_predicate_snapshot([{

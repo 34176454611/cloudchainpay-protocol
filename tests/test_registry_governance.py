@@ -1,0 +1,37 @@
+import unittest
+from pathlib import Path
+
+
+ROOT = Path(__file__).resolve().parents[1]
+INTERFACE = (ROOT / "contracts/ICloudChainPayRegistryV0_1.sol").read_text()
+
+
+class RegistryGovernanceInterfaceTests(unittest.TestCase):
+    def test_draft_interface_has_no_global_admin_or_pause_surface(self):
+        forbidden = (
+            "function owner(",
+            "function pause(",
+            "function unpause(",
+            "function upgradeTo(",
+            "function setAdmin(",
+            "function setGuardian(",
+            "function setPauseAuthority(",
+            "function releaseRecipientReservation(",
+            "function releaseTransferLocator(",
+            "function selfdestruct(",
+            "delegatecall",
+        )
+        for token in forbidden:
+            with self.subTest(token=token):
+                self.assertNotIn(token, INTERFACE)
+
+    def test_merchant_authority_actions_are_explicitly_scoped(self):
+        self.assertIn("function registerPayment(", INTERFACE)
+        self.assertIn("function claimSettlement(", INTERFACE)
+        self.assertIn("function cancelPayment(", INTERFACE)
+        self.assertIn("function replacePayment(", INTERFACE)
+        self.assertIn("function invalidateSettlementClaim(", INTERFACE)
+
+
+if __name__ == "__main__":
+    unittest.main()

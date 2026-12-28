@@ -100,7 +100,7 @@ A v0.1 production release MUST NOT be declared until all of the following are sa
 
 ## Current validation boundary
 
-GitHub Actions validates Python unit/schema tests, JSON syntax, JavaScript known-answer vectors, Solidity compilation, and Markdown lint. These checks validate the repository artifacts and deterministic reference behavior only. They do not query live networks, authenticate RPC responses, prove finality, validate DNS identity, establish source-provider independence, exercise a deployed Registry against live chain data, or replace independent security review.
+GitHub Actions validates pinned Python/Node/Foundry toolchains, Python unit/schema tests, JSON syntax, JavaScript known-answer vectors, Solidity compilation, 20 Foundry tests, Markdown lint, and uploads commit-addressed Registry build artifacts. See [Build Reproducibility](BUILD-REPRODUCIBILITY.md). These checks validate the repository artifacts and deterministic reference behavior only. They do not query live networks, authenticate RPC responses, prove finality, validate DNS identity, establish source-provider independence, exercise a deployed Registry against live chain data, or replace independent security review.
 
 ## Registry Contract Test Status
 

@@ -14,6 +14,7 @@ This register distinguishes completed design/reference artifacts from production
 - CP-RC-1 recipient commitment and permanent reservation model.
 - CP-OR-1 order-reference commitment and replacement-link model.
 - CP-TL-1 Transfer Locator canonical encoding and vector.
+- CP-REG-1 Solidity ABI option/options commitment encoding with Python and JavaScript known-answer implementations.
 - Registry state-machine in-memory model, claim atomicity model, and replacement semantics.
 - Source-independence classifier and policy thresholds, separated from E1/E2/E3 evidence assurance.
 - Receipt Content Hash and issuer-attestation reference helpers and vectors.

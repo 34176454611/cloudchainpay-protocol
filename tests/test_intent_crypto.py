@@ -82,7 +82,7 @@ class IntentCryptoTests(unittest.TestCase):
 
     def test_non_nfc_order_reference_is_rejected(self):
         changed = copy.deepcopy(VECTOR["intent"])
-        changed["order_reference"] = "cafe\\u0301"
+        changed["order_reference"] = "café"  # e + COMBINING ACUTE ACCENT
         with self.assertRaises(ValueError):
             canonicalize_intent(changed)
 

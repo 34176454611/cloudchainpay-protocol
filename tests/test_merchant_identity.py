@@ -1,0 +1,188 @@
+import base64
+import copy
+import unittest
+
+from cryptography.hazmat.primitives import serialization
+from cryptography.hazmat.primitives.asymmetric.ed25519 import Ed25519PrivateKey
+
+from reference.merchant_identity import (
+    compute_identity_record_hash,
+    derive_merchant_id_hash,
+    identity_signature_message,
+    merchant_id_hash_hex,
+    validate_identity_record,
+    validate_identity_record_chain,
+    validate_registry_identity_event,
+)
+
+
+ANCHOR_SEED = bytes.fromhex("31" * 32)
+SIGNING_SEED_1 = bytes.fromhex("41" * 32)
+SIGNING_SEED_2 = bytes.fromhex("42" * 32)
+
+
+def pub_hex(seed):
+    return Ed25519PrivateKey.from_private_bytes(seed).public_key().public_bytes(
+        serialization.Encoding.Raw, serialization.PublicFormat.Raw
+    ).hex()
+
+
+def signed_record(version, previous_hash, authority, epoch, authority_status,
+                  keys, challenge_id, challenge_value, observed, expires, issued):
+    anchor_key = Ed25519PrivateKey.from_private_bytes(ANCHOR_SEED)
+    record = {
+        "record_version": "0.1",
+        "merchant_id": "dns:merchant.example",
+        "identity_version": version,
+        "previous_record_hash": previous_hash,
+        "identity_anchor": {
+            "algorithm": "Ed25519",
+            "key_id": "identity-anchor-1",
+            "public_key": pub_hex(ANCHOR_SEED),
+        },
+        "registry_authority": {
+            "chain_ref": "eip155:1",
+            "registry_namespace_id": "aa" * 32,
+            "registry_address": "0x" + "bb" * 20,
+            "authority_address": authority,
+            "authority_epoch": epoch,
+            "authority_status": authority_status,
+        },
+        "domain_binding": {
+            "challenge_id": challenge_id,
+            "challenge_value": challenge_value,
+            "methods": ["https", "dns_txt"],
+            "observed_at": observed,
+            "expires_at": expires,
+            "evidence_item_ids": ["https-" + challenge_id, "dns-" + challenge_id],
+        },
+        "merchant_signing_keys": copy.deepcopy(keys),
+        "issued_at": issued,
+    }
+    digest = compute_identity_record_hash(record)
+    signature = anchor_key.sign(identity_signature_message(digest, "identity-anchor-1"))
+    record["signature"] = {
+        "algorithm": "Ed25519",
+        "key_id": "identity-anchor-1",
+        "signature": base64.b64encode(signature).decode("ascii"),
+    }
+    return record
+
+
+class MerchantIdentityTests(unittest.TestCase):
+    def setUp(self):
+        self.key1 = {
+            "key_id": "merchant-key-1",
+            "algorithm": "Ed25519",
+            "public_key": pub_hex(SIGNING_SEED_1),
+            "status": "ACTIVE",
+            "valid_from": "2026-12-01T00:00:00Z",
+        }
+        self.record1 = signed_record(
+            1, None, "0x" + "11" * 20, 1, "ACTIVE", [self.key1],
+            "challenge-1", "01" * 32,
+            "2026-12-28T00:00:00Z", "2026-12-29T00:00:00Z",
+            "2026-12-28T00:05:00Z",
+        )
+
+    def test_cp_mid_1_canonical_hash_vector(self):
+        self.assertEqual(
+            merchant_id_hash_hex("dns:merchant.example"),
+            "29cb86df73e010879418e07cce0071da9bcb17d25b9d33e3f8e8327fd5dc3184",
+        )
+        self.assertEqual(len(derive_merchant_id_hash("dns:merchant.example")), 32)
+
+    def test_noncanonical_merchant_ids_are_rejected(self):
+        for value in ["dns:Merchant.example", "dns:merchant.example.", "https://merchant.example", "dns:localhost"]:
+            with self.subTest(value=value):
+                with self.assertRaises(ValueError):
+                    derive_merchant_id_hash(value)
+
+    def test_single_signed_identity_record_validates(self):
+        result = validate_identity_record(self.record1)
+        self.assertEqual(result["merchant_id"], "dns:merchant.example")
+        self.assertEqual(result["identity_version"], 1)
+        self.assertEqual(result["domain_binding_status"], "EVIDENCE_REFERENCES_RECORDED_NOT_INDEPENDENTLY_VERIFIED")
+
+    def test_identity_record_signature_detects_tampering(self):
+        changed = copy.deepcopy(self.record1)
+        changed["registry_authority"]["authority_address"] = "0x" + "22" * 20
+        with self.assertRaises(ValueError):
+            validate_identity_record(changed)
+
+    def test_identity_history_links_records_and_rotates_authority(self):
+        key1 = copy.deepcopy(self.key1)
+        key1.update({
+            "status": "SUPERSEDED",
+            "status_effective_at": "2026-12-28T00:30:00Z",
+            "reason_code": "KEY_ROTATED",
+        })
+        key2 = {
+            "key_id": "merchant-key-2",
+            "algorithm": "Ed25519",
+            "public_key": pub_hex(SIGNING_SEED_2),
+            "status": "ACTIVE",
+            "valid_from": "2026-12-28T00:30:00Z",
+        }
+        first_hash = compute_identity_record_hash(self.record1).hex()
+        record2 = signed_record(
+            2, first_hash, "0x" + "22" * 20, 2, "ACTIVE", [key1, key2],
+            "challenge-2", "02" * 32,
+            "2026-12-28T00:35:00Z", "2026-12-29T00:00:00Z",
+            "2026-12-28T00:40:00Z",
+        )
+        result = validate_identity_record_chain([self.record1, record2])
+        self.assertEqual(result["identity_version"], 2)
+        self.assertEqual(result["registry_authority"]["authority_epoch"], 2)
+        self.assertEqual(result["merchant_signing_keys"]["merchant-key-1"]["status"], "SUPERSEDED")
+
+    def test_wrong_predecessor_hash_is_rejected(self):
+        record2 = signed_record(
+            2, "ff" * 32, "0x" + "11" * 20, 1, "ACTIVE", [self.key1],
+            "challenge-2", "02" * 32,
+            "2026-12-28T00:10:00Z", "2026-12-29T00:00:00Z",
+            "2026-12-28T00:15:00Z",
+        )
+        with self.assertRaises(ValueError):
+            validate_identity_record_chain([self.record1, record2])
+
+    def test_authority_rotation_requires_epoch_increment(self):
+        record2 = signed_record(
+            2, compute_identity_record_hash(self.record1).hex(),
+            "0x" + "22" * 20, 1, "ACTIVE", [self.key1],
+            "challenge-2", "02" * 32,
+            "2026-12-28T00:10:00Z", "2026-12-29T00:00:00Z",
+            "2026-12-28T00:15:00Z",
+        )
+        with self.assertRaises(ValueError):
+            validate_identity_record_chain([self.record1, record2])
+
+    def test_domain_challenge_cannot_be_reused(self):
+        record2 = signed_record(
+            2, compute_identity_record_hash(self.record1).hex(),
+            "0x" + "11" * 20, 1, "ACTIVE", [self.key1],
+            "challenge-1", "01" * 32,
+            "2026-12-28T00:10:00Z", "2026-12-29T00:00:00Z",
+            "2026-12-28T00:15:00Z",
+        )
+        with self.assertRaises(ValueError):
+            validate_identity_record_chain([self.record1, record2])
+
+    def test_registry_event_must_match_signed_identity_history(self):
+        result = validate_identity_record_chain([self.record1])
+        event = {
+            "merchant_id_hash": result["merchant_id_hash"],
+            "identity_record_hash": result["identity_record_hash"],
+            "authority_address": result["registry_authority"]["authority_address"],
+            "authority_epoch": result["registry_authority"]["authority_epoch"],
+            "registry_namespace_id": result["registry_authority"]["registry_namespace_id"],
+            "registry_address": result["registry_authority"]["registry_address"],
+        }
+        self.assertTrue(validate_registry_identity_event(result, event))
+        event["authority_address"] = "0x" + "22" * 20
+        with self.assertRaises(ValueError):
+            validate_registry_identity_event(result, event)
+
+
+if __name__ == "__main__":
+    unittest.main()

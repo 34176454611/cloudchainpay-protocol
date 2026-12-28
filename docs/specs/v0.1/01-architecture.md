@@ -137,7 +137,7 @@ Responsibilities:
 - Preserve historical claim records.
 - Support independently operated Registry instances.
 
-The initial implementation proposes a Pre-Registered Claim Registry on TRON.
+The selected initial Registry Host is Ethereum Mainnet. The Registry Host is separate from each payment chain; the Solidity Registry implementation remains an unaudited draft.
 
 The Registry does not custody funds and does not directly verify external TRC-20 transfer events.
 
@@ -402,9 +402,9 @@ The proposed v0.1 baseline is:
 
 | Category | Proposed Technology |
 |---|---|
-| Blockchain | TRON |
-| Asset | USDT TRC-20 |
-| Registry Contract | Solidity / TVM |
+| Payment networks | TRON Mainnet, Ethereum Mainnet, and BNB Smart Chain Mainnet candidates |
+| Assets | Chain-specific Asset Profile candidates; none frozen for production |
+| Registry Contract | Solidity on Ethereum Mainnet (draft implementation) |
 | Merchant Signature | Ed25519 |
 | Hash | SHA-256 |
 | JSON Canonicalization | RFC 8785 JCS |
@@ -423,12 +423,12 @@ The protocol is designed for incremental development.
 
 **v0.1 — Initial Protocol**
 
-- TRON.
-- USDT TRC-20.
+- Ethereum Mainnet Registry Host, separate from payment networks.
+- TRON, Ethereum, and BNB Smart Chain account-model payment profiles as candidates pending freeze gates.
+- Exact chain-scoped Asset Profiles; no ticker-only identity.
 - Address Binding.
-- Pre-Registered Claim Registry.
-- Independent Verification.
-- Portable Payment Receipt.
+- Immutable, non-proxy Claim Registry draft under the accepted ADR-0004 governance profile.
+- Independent Verification and portable Payment Receipt; full production verifier remains incomplete.
 
 **v0.2 — Interoperability**
 
@@ -473,6 +473,7 @@ The v0.1 protocol specification set consists of the following documents:
 | CCP-SPEC-010 | Evidence Sources and Reliability |
 | CCP-SPEC-011 | Security Considerations and Threat Model |
 | CCP-SPEC-012 | Protocol Conformance and Test Vectors |
+| CCP-SPEC-013 | Versioned Asset Profiles |
 
 The specification set is a coordinated Draft. The presence of all documents does not mean that every schema, profile, test vector, implementation, or security assessment is complete.
 
@@ -529,3 +530,22 @@ The initial payment-network candidates are TRON Mainnet, Ethereum Mainnet, and B
 A critical Registry defect requires clients to stop using the affected Namespace and, if necessary, deploy a new Registry under a new Namespace. No uniqueness guarantees transfer automatically. This profile MUST NOT be described as decentralized solely because the contract is immutable.
 
 The accepted profile has no upgrade, pause, or recovery authority. The Registry contract MUST NOT be deployed with an assumed default administrator arrangement. Deployment-specific bytecode and Namespace verification remain mandatory before production use.
+
+
+## 17. Normative Precedence and Reconciled v0.1 Baseline
+
+This section is a normative editorial reconciliation. It resolves stale introductory and illustrative statements in earlier sections of this document. It does not silently change the accepted governance decision or claim that external release gates have passed.
+
+1. **Registry Host:** Ethereum Mainnet is the selected Registry Host. Any earlier statement that the initial Registry is hosted on TRON, including Sections 3.4, 6.1, 6.5, 10, or the original v0.1 milestone summary, is superseded. Payment chains and the Registry Host are separate roles.
+2. **Payment networks:** TRON Mainnet, Ethereum Mainnet, and BNB Smart Chain Mainnet are candidate payment networks. A candidate is not a frozen or production-supported profile. A payment option is eligible for production only when its exact Chain, Asset, Binding, and Finality Profiles pass the release gates.
+3. **Assets:** Asset identity is chain-scoped and exact. A ticker or display symbol is never sufficient. The current Asset Profile artifacts are candidates; no candidate is promoted to production support by this architecture document.
+4. **Registry governance:** ADR-0004 is accepted. The initial Registry profile is immutable and non-proxy, has no global administrator, upgrade, pause, or recovery authority, and uses merchant-scoped authority. A new Registry deployment creates a new Namespace and does not inherit uniqueness from the old Namespace.
+5. **Registry semantics:** The Registry records merchant-authorized declarations and enforces uniqueness only within its Namespace. It does not verify external payment-chain transfers, token events, or finality. A Registry SETTLED state is not an Independent Verifier VERIFIED result.
+6. **Verification status:** The repository contains reference helpers, offline decoders, and an offline preflight. These do not constitute a complete live Independent Verifier. No implementation may claim end-to-end VERIFIED capability until every mandatory predicate is independently evaluated.
+7. **Conformance and implementation status:** Deterministic CI tests establish only the behavior exercised by those tests. They do not prove live RPC correctness, finality, source independence, identity bootstrap security, deployed-contract behavior, or production security.
+
+Where this section conflicts with earlier text, this section controls for the third-revision branch. Component-specific specifications and accepted ADRs control their respective detailed rules.
+
+---
+
+**Document governance addendum:** Section 17 is normative for the third-revision branch. Earlier TRON-only Registry-host and single-chain v0.1 descriptions are historical text and MUST NOT be used as the current deployment or support statement.

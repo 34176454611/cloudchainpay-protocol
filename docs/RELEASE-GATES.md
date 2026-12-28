@@ -93,7 +93,7 @@ A v0.1 production release MUST NOT be declared until all of the following are sa
 5. Registry contract passes executable, fuzz, invariant, and adversarial tests.
 6. Independent smart-contract and verifier security reviews are completed and findings are resolved.
 7. Cross-language and end-to-end conformance reports are published.
-8. Repository license is selected by the maintainer and applied consistently.
+8. Repository license is selected by the maintainer and applied consistently; see proposed [ADR-0006](adr/ADR-0006-repository-licensing.md).
 9. Reproducible build, software provenance, vulnerability disclosure, and operational procedures are published.
 10. The maintainer separately authorizes any testnet/mainnet deployment. No deployment is implied by this register.
 

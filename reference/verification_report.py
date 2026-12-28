@@ -24,6 +24,7 @@ REQUIRED_PREDICATES = frozenset({
     "evidence_assurance",
     "source_independence",
     "receipt_integrity",
+    "receipt_issuer_authorization",
     "evidence_manifest",
     "receipt_revision_chain",
 })

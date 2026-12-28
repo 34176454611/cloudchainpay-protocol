@@ -154,7 +154,7 @@ def validate_intent_crypto_fields(intent):
             raise ValueError("each payment option must contain an exact Chain Profile reference")
         if not isinstance(chain_profile_ref["profile_id"], str) or not re.fullmatch(r"[a-z0-9][a-z0-9._-]{2,63}", chain_profile_ref["profile_id"]):
             raise ValueError("Chain Profile profile_id is not canonical")
-        if not isinstance(chain_profile_ref["profile_version"], str) or not re.fullmatch(r"[0-9]+\\.[0-9]+\\.[0-9]+", chain_profile_ref["profile_version"]):
+        if not isinstance(chain_profile_ref["profile_version"], str) or not re.fullmatch(r"[0-9]+\.[0-9]+\.[0-9]+", chain_profile_ref["profile_version"]):
             raise ValueError("Chain Profile version must be semantic version MAJOR.MINOR.PATCH")
         if not isinstance(asset_ref, dict):
             raise ValueError("each payment option must contain an AssetRef object")

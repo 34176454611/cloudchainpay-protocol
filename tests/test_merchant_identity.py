@@ -195,6 +195,52 @@ class MerchantIdentityTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             validate_registry_identity_event(result, event)
 
+    def test_new_signing_key_cannot_be_backdated_before_prior_identity_record(self):
+        new_key = {
+            "key_id": "merchant-key-2",
+            "algorithm": "Ed25519",
+            "public_key": pub_hex(SIGNING_SEED_2),
+            "status": "ACTIVE",
+            "valid_from": "2026-12-28T00:04:00Z",
+        }
+        record2 = signed_record(
+            2, compute_identity_record_hash(self.record1).hex(),
+            "0x" + "11" * 20, 1, "ACTIVE", [self.key1, new_key],
+            "challenge-2", "02" * 32,
+            "2026-12-28T00:10:00Z", "2026-12-29T00:00:00Z",
+            "2026-12-28T00:15:00Z",
+        )
+        with self.assertRaises(ValueError):
+            validate_identity_record_chain([self.record1, record2])
+
+    def test_signing_key_revocation_cannot_be_backdated_before_prior_record(self):
+        revoked_key = copy.deepcopy(self.key1)
+        revoked_key.update({
+            "status": "REVOKED",
+            "status_effective_at": "2026-12-28T00:04:00Z",
+            "reason_code": "KEY_COMPROMISED",
+        })
+        record2 = signed_record(
+            2, compute_identity_record_hash(self.record1).hex(),
+            "0x" + "11" * 20, 1, "ACTIVE", [revoked_key],
+            "challenge-2", "02" * 32,
+            "2026-12-28T00:10:00Z", "2026-12-29T00:00:00Z",
+            "2026-12-28T00:15:00Z",
+        )
+        with self.assertRaises(ValueError):
+            validate_identity_record_chain([self.record1, record2])
+
+    def test_identity_record_issuance_time_cannot_move_backwards(self):
+        record2 = signed_record(
+            2, compute_identity_record_hash(self.record1).hex(),
+            "0x" + "11" * 20, 1, "ACTIVE", [self.key1],
+            "challenge-2", "02" * 32,
+            "2026-12-28T00:01:00Z", "2026-12-29T00:00:00Z",
+            "2026-12-28T00:04:00Z",
+        )
+        with self.assertRaises(ValueError):
+            validate_identity_record_chain([self.record1, record2])
+
     def test_revoked_registry_authority_cannot_be_reactivated(self):
         record2 = signed_record(
             2, compute_identity_record_hash(self.record1).hex(),

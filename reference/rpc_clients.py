@@ -121,8 +121,22 @@ def _observation_time(clock):
             raise ValueError("observation clock must return timezone-aware datetime")
         return value.astimezone(timezone.utc).isoformat(timespec="seconds").replace("+00:00", "Z")
     if isinstance(value, str) and value:
-        return value
+        try:
+            parsed = datetime.fromisoformat(value.replace("Z", "+00:00"))
+        except ValueError as exc:
+            raise ValueError("observation clock string must be ISO 8601") from exc
+        if parsed.tzinfo is None:
+            raise ValueError("observation clock string must include a timezone")
+        return parsed.astimezone(timezone.utc).isoformat(timespec="seconds").replace("+00:00", "Z")
     raise ValueError("observation clock must return a timestamp string or aware datetime")
+
+
+def _validate_block_tag(block_tag):
+    if not isinstance(block_tag, str) or not re.fullmatch(
+        r"(?:latest|safe|finalized|earliest|pending|0x(?:0|[1-9a-fA-F][0-9a-fA-F]*))",
+        block_tag,
+    ):
+        raise ValueError("block_tag must be a canonical quantity or supported tag")
 
 
 def _observation(source_id, method, request, raw, response, observed_at, endpoint_url):
@@ -196,11 +210,7 @@ class EVMJSONRPCClient:
         return self.call("eth_getBlockByHash", [block_hash, full_transactions])
 
     def get_block_by_number(self, block_tag, full_transactions=False):
-        if not isinstance(block_tag, str) or not re.fullmatch(
-            r"(?:latest|safe|finalized|earliest|pending|0x(?:0|[1-9a-fA-F][0-9a-fA-F]*))",
-            block_tag,
-        ):
-            raise ValueError("block_tag must be a canonical quantity or supported tag")
+        _validate_block_tag(block_tag)
         if not isinstance(full_transactions, bool):
             raise ValueError("full_transactions must be boolean")
         return self.call("eth_getBlockByNumber", [block_tag, full_transactions])
@@ -208,11 +218,13 @@ class EVMJSONRPCClient:
     def get_code(self, address, block_tag="latest"):
         if not isinstance(address, str) or not re.fullmatch(r"0x[0-9a-fA-F]{40}", address):
             raise ValueError("address must be a 20-byte EVM address")
+        _validate_block_tag(block_tag)
         return self.call("eth_getCode", [address, block_tag])
 
     def call_contract(self, transaction, block_tag="latest"):
         if not isinstance(transaction, dict):
             raise ValueError("eth_call transaction must be an object")
+        _validate_block_tag(block_tag)
         return self.call("eth_call", [transaction, block_tag])
 
     def get_logs(self, filter_object):
@@ -227,6 +239,9 @@ class TRONHTTPClient:
             raise ValueError("source_id must be non-empty")
         if not isinstance(base_url, str) or not base_url:
             raise ValueError("base_url must be non-empty")
+        parsed_base = urllib.parse.urlsplit(base_url)
+        if parsed_base.path not in ("", "/") or parsed_base.query or parsed_base.fragment:
+            raise ValueError("TRON base_url must be an origin without path, query, or fragment")
         self.base_url = base_url.rstrip("/")
         self.source_id = source_id
         self.headers = dict(headers or {})

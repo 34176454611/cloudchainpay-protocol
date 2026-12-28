@@ -340,3 +340,44 @@ No single signature, Registry record, RPC response, receipt hash, or verifier at
 Implementations MUST preserve the protocol's trust boundaries and disclose the limits of each conclusion. The security of the system must be assessed component by component and across the complete evidence path.
 
 ---
+
+
+**Document governance:** Status: Draft. Version: 0.1. Last Updated: 2026-12-28. Implementation Status: Specification draft; not production-ready.
+
+
+---
+
+## 15. Normative Reconciliation Addendum — Cross-Component Threat Matrix and Privacy Boundary
+
+**Status:** Draft normative clarification.
+
+### 15.1 Threat Matrix
+
+| Threat actor or failure | Protected property | Required control | Residual limitation |
+|---|---|---|---|
+| Malicious merchant | Intent authenticity and binding | Merchant signature, Registry claim authorization, independent transfer verification | A valid merchant can still lie about commercial fulfillment |
+| Compromised Merchant Signing Key | Intent authenticity | Key status history, revocation, historical authorization checks | Pre-compromise signatures may be difficult to classify without reliable time evidence |
+| Compromised Registry Authority | Registry state integrity | Authority epochs, narrowly scoped contract permissions, historical events | Contract governance and recovery depend on the deployed implementation |
+| Compromised Receipt Issuer | Receipt provenance | Receipt content hash, issuer signature, underlying evidence preservation | Issuer signature does not make evidence true |
+| Malicious RPC provider | Evidence integrity | Corroboration, source-independence recording, local-node option, raw response preservation | Multiple providers may share upstream infrastructure |
+| Chain reorganization | Settlement finality | Versioned Chain Finality Profile and re-verification | No fixed confirmation count is a permanent guarantee |
+| Duplicate or ambiguous transfers | Payment attribution | Exact Transfer Locator, atomic claim, AMBIGUOUS/CONFLICT result | Cross-Registry duplicate claims are outside the uniqueness guarantee |
+| Registry outage or governance failure | Claim availability and namespace continuity | Explicit Registry identity and failure disclosure | No automatic migration preserving uniqueness is implied |
+| Domain expiration or transfer | Merchant identity continuity | Time-bounded domain evidence, stable identity anchor, historical records | Domain control does not prove legal identity |
+| Receipt substitution or archive loss | Evidence integrity and availability | Manifest hashes, issuer signature, independent archival | Hashes do not guarantee data availability |
+| Privacy inference by observers | Commercial confidentiality | Data minimization and opaque order references | v0.1 does not provide transaction-graph privacy |
+
+### 15.2 Privacy Threat Actors
+
+The privacy analysis MUST distinguish:
+- Public blockchain observers, who can inspect public addresses, transactions, and timing.
+- Registry readers, who can inspect public registration and claim metadata.
+- Receipt holders, who may receive a more complete evidence package.
+- Merchant infrastructure operators, who may observe customer/order associations.
+- RPC and indexing providers, who may infer queried addresses, transaction identifiers, and merchant activity.
+
+### 15.3 v0.1 Privacy Boundary
+
+v0.1 does not provide transaction confidentiality, address unlinkability, anonymous merchant identity, private Registry state, or cryptographic selective disclosure. Implementations SHOULD minimize personal and commercial data, avoid publishing raw order references, and disclose the privacy consequences of public recipient-address assignment.
+
+A hash of a predictable order reference MUST NOT be described as anonymization. Future privacy extensions require a separate threat model, protocol profile, and interoperable proof mechanism.

@@ -1,0 +1,55 @@
+{
+  "profile_id": "asset.usdt.ethereum",
+  "profile_version": "0.1.0",
+  "status": "candidate",
+  "asset_name": "Tether USD₮",
+  "asset_symbol": "USDT",
+  "chain_ref": "eip155:1",
+  "asset_standard": "erc20",
+  "asset_identifier": "0xdac17f958d2ee523a2206206994597c13d831ec7",
+  "decimals": null,
+  "amount_encoding": {
+    "representation": "unsigned integer in the token's smallest unit",
+    "unit": "raw token units",
+    "conversion_rule": "Human-readable decimal amount MUST be converted using the frozen decimals value; floating-point arithmetic is forbidden."
+  },
+  "transfer_model": {
+    "model": "ERC-20 Transfer event",
+    "asset_contract_binding": "The emitting log address MUST equal the exact 20-byte asset_identifier after Chain Profile normalization.",
+    "recipient_binding": "Decode the indexed recipient address and compare its 20-byte value with the canonical Payment Binding recipient.",
+    "amount_binding": "Decode the uint256 event value and compare exactly with the Payment Intent raw amount."
+  },
+  "transfer_event": {
+    "event_name": "Transfer",
+    "signature": "Transfer(address,address,uint256)",
+    "decoding_rule": "Candidate ERC-20 event decoding; topic hash, topic count, indexed address padding, data length, and event-index mapping must be frozen in the Chain and Asset Profile conformance vectors."
+  },
+  "transfer_semantics": {
+    "accepted_movement": "A successful canonical Transfer event emitted by the exact token contract, with exact recipient and amount, subject to the profile's execution and finality rules.",
+    "fee_on_transfer": "reject",
+    "rebasing": "reject",
+    "mint_burn_and_blacklist": "Zero-address mint/burn events do not satisfy a merchant payment. Blacklist, pause, proxy, and implementation changes require explicit profile risk review."
+  },
+  "risk_controls": [
+    "Tether documents that this Ethereum USD₮ contract does not return a Boolean value from transfer; verifier logic MUST rely on validated execution evidence and the emitted transfer event, not an assumed return value.",
+    "Contract implementation and proxy status must be inspected and monitored under a versioned asset policy.",
+    "Ticker equality with any other chain's USDT does not establish asset equivalence."
+  ],
+  "issuer_reference": {
+    "issuer": "Tether",
+    "source_url": "https://tether.to/en/supported-protocols/",
+    "checked_at": "2026-12-28"
+  },
+  "verification_requirements": [
+    "Verify chain_ref and exact contract address against the frozen Ethereum Chain Profile.",
+    "Read and independently corroborate decimals from the deployed contract before freezing this profile.",
+    "Validate receipt status, exact emitting contract, event signature and layout, recipient, raw amount, and event locator.",
+    "Apply the selected Ethereum finality and evidence-source policies."
+  ],
+  "open_items": [
+    "Read and independently corroborate on-chain decimals; do not infer decimals from ticker or third-party token lists.",
+    "Freeze event topic hash, exact topic/data lengths, and known-answer decoding vectors.",
+    "Inspect contract code, proxy/upgrade characteristics, privileged controls, pause and blacklist behavior.",
+    "Define historical profile applicability if token contract behavior or issuer policy changes."
+  ]
+}

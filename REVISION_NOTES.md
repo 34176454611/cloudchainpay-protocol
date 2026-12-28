@@ -233,7 +233,6 @@ Added `foundry.toml` and `test/CloudChainPayRegistryV0_1.t.sol`. CI now installs
 
 The first expanded Foundry run passed: GitHub Actions [52307231095](https://github.com/34176454611/cloudchainpay-protocol/actions/runs/52307231095) completed with 158 Python tests, all JavaScript known-answer vectors, JSON syntax, Solidity 0.8.24 compilation, 13 EVM tests, 512 fuzz runs each for Payment ID, Recipient Commitment, and Transfer Locator uniqueness (1,536 fuzz cases total), and Markdown lint. No live network verification, audit, or deployment is implied.
 
-
 ## P1 — Receipt schema enforcement in offline preflight
 
 The offline Receipt preflight now validates the complete top-level Receipt envelope against `schemas/payment-receipt.schema.json` with Draft 2020-12 and format checking before cryptographic processing. Structural violations are reported as Receipt integrity failures; tests cover unknown top-level fields and invalid timestamps. This remains offline package validation and does not authenticate live identity, Registry, chain inclusion, finality, or source independence.
@@ -246,7 +245,6 @@ Expanded Foundry tests to reject unauthorized mutation and claims, duplicate opt
 
 Reconciled the root README, Registry implementation guide, and test guide with the current repository contents and validation boundaries. In particular, the docs now distinguish the Solidity interface from the first-pass implementation and identify the non-recoverable Merchant ID bootstrap squatting risk as a deployment blocker.
 
-
 ## P1 — Strict input parsing and evidence-record hardening
 
 Fixed the Payment Intent parser's UTF-8 BOM check and added negative tests for BOM and unpaired-surrogate input. Added preflight_receipt_document as a byte/text entry point that applies the strict JSON parser before Receipt schema, cryptographic, profile, and manifest preflight; duplicate JSON member names and UTF-8 BOMs are rejected before processing. Hardened Asset decimals evidence validation to enforce ChainRef-family/standard agreement, safe-integer block heights, unique read IDs and source-record IDs, valid expected decimals, and non-empty profile identity arguments. These helpers validate caller-supplied evidence; they do not acquire or authenticate live RPC responses.
@@ -257,11 +255,9 @@ GitHub Actions run [52313628141](https://github.com/34176454611/cloudchainpay-pr
 
 Updated the architecture document to identify Ethereum Mainnet as the selected Registry Host, separate from the candidate payment networks, and to remove the stale TRON-only Registry-host claim from the architecture diagram and initial deployment description. Added a normative precedence section identifying historical TRON-only text as superseded and restating the candidate-only profile, immutable governance, Registry declaration, and Independent Verifier boundaries. The README specification inventory now includes CCP-SPEC-013. No Registry deployment or payment-network production support is implied.
 
-
 ## P1 — CP-REG-1 Python EVM encoding reference
 
 Added `reference/registry_encoding.py` with a pure-Python Ethereum Keccak-256 implementation, fixed-word Solidity `abi.encode` option commitment, and dynamic ordered `bytes32[]` options commitment. Added `CP-REGISTRY-ENCODING-001` with intermediate hashes and exact ABI preimages, plus tests for Keccak-vs-SHA3 correctness, option order, profile/AssetRef/recipient binding, duplicate IDs, and the 16-option bound. CI now validates the vector JSON. This provides an independent reference check of the Solidity encoding; it is not proof of deployed contract behavior.
-
 
 ## P1 — Cross-language CP-REG-1 vector
 

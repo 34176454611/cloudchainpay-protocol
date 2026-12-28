@@ -52,6 +52,11 @@ class AssetProfileCandidateTests(unittest.TestCase):
                 self.assertEqual(profile["status"], "candidate")
                 self.assertTrue(profile["open_items"])
 
+    def test_frozen_status_requires_verified_asset_fields_and_no_open_items(self):
+        profile = json.loads(self.profile_paths[0].read_text(encoding="utf-8"))
+        profile["status"] = "frozen"
+        self.assertFalse(self.validator.is_valid(profile))
+
 
 if __name__ == "__main__":
     unittest.main()

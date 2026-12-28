@@ -139,6 +139,18 @@ def resolve_chain_profile(profiles, chain_profile_ref, chain_ref, require_frozen
         genesis_hash = identity.get("genesis_hash")
         if not isinstance(genesis_hash, str) or not re.fullmatch(r"(?:0x)?[0-9a-fA-F]{64}", genesis_hash):
             raise ProfileResolutionError("Chain Profile genesis hash is missing or malformed")
+        observations = identity.get("genesis_hash_observations")
+        if not isinstance(observations, list) or len(observations) < 2:
+            raise ProfileResolutionError("Chain Profile requires at least two genesis-hash observations")
+        source_urls = set()
+        normalized_genesis = genesis_hash.removeprefix("0x").lower()
+        for observation in observations:
+            if not isinstance(observation, dict) or observation.get("observed_hash", "").removeprefix("0x").lower() != normalized_genesis:
+                raise ProfileResolutionError("genesis-hash observation does not match the pinned hash")
+            source_url = observation.get("source_url")
+            if not isinstance(source_url, str) or not source_url or source_url in source_urls:
+                raise ProfileResolutionError("genesis-hash observations must use distinct source URLs")
+            source_urls.add(source_url)
         for section, required_fields in (
             ("transaction_format", ("display_encoding", "raw_length_bytes", "prefix", "execution_status_source")),
             ("address_format", ("display_encoding", "canonical_form", "checksum_rule", "raw_length_bytes")),

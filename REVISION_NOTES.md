@@ -46,6 +46,8 @@ The addenda clarify multi-chain options, Ethereum Registry hosting, Namespace-sc
 - `schemas/payment-intent.schema.json`: Draft 2020-12 structural schema for a Payment Intent envelope.
 - `schemas/payment-receipt.schema.json`: Draft 2020-12 structural schema for a Receipt draft.
 - `reference/verifier.py`: Minimal in-memory deterministic matching and uniqueness model.
+- `reference/payment_id.py`: Byte-level CP-ENC-1 Payment ID derivation reference implementation.
+- `tests/test_payment_id.py` and `tests/vectors/payment-id-cp-enc-1.json`: Deterministic Payment ID vector and normalization/nonce tests.
 - `tests/test_reference_verifier.py`: Unit tests for the reference model.
 - `tests/README.md`: Test scope and invocation.
 - `tests/test_schemas.py`: Draft 2020-12 schema meta-validation and sample structural tests.
@@ -57,7 +59,7 @@ The Python reference model does not perform cryptographic signature verification
 
 ## Open implementation blockers
 
-1. Freeze byte-exact CP-ENC-1 encoding and cross-language test vectors.
+1. Publish cross-language CP-ENC-1 vectors and verify independent implementations against the included Python vector. The byte-level field encoding and one known vector are now present.
 2. Freeze JCS restrictions, Intent Hash preimage, signature domain separation, and signature encoding.
 3. Freeze Receipt Content Hash, issuer-signature profile, Manifest canonicalization, and revision commitment rules.
 4. Define and review Registry interface, ABI, storage, authority transitions, and atomic claim behavior.
@@ -71,7 +73,7 @@ The Python reference model does not perform cryptographic signature verification
 ## Validation boundary
 
 GitHub Actions run [52253742089](https://github.com/34176454611/cloudchainpay-protocol/actions/runs/52253742089) completed successfully on branch commit `e3292ede2f0e62af46140faf8611679f0999c6cd`:
-- 13 Python unit/schema tests passed.
+- 13 Python unit/schema tests passed in the recorded run before the CP-ENC-1 vector tests were added. A new CI run is pending for the expanded suite.
 - Both JSON Schema files passed Draft 2020-12 meta-schema checks and sample structural validation.
 - Both JSON files passed JSON syntax validation.
 - Markdown lint passed for the configured 19 Markdown files.

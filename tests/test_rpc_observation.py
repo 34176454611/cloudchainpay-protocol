@@ -64,6 +64,33 @@ class RPCObservationTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             validate_rpc_observation(observation)
 
+    def test_rpc_observation_preserves_large_exact_integer_response(self):
+        raw = b'{"balance":9007199254740993}'
+        parsed = json.loads(raw)
+        client = EVMJSONRPCClient(
+            "https://rpc.example/v1",
+            "provider-1",
+            transport=FakeTransport(parsed, raw),
+            clock=lambda: "2026-12-28T12:00:00Z",
+        )
+        observation = client.call("eth_getBalance", [])
+        self.assertTrue(validate_rpc_observation(observation))
+
+    def test_rpc_observation_uses_type_sensitive_json_equality(self):
+        observation = self.make_observation()
+        raw = '{"jsonrpc":"2.0","id":1,"result":true}'
+        observation["raw_response_utf8"] = raw
+        observation["response_sha256"] = hashlib.sha256(raw.encode()).hexdigest()
+        observation["response"] = {"jsonrpc": "2.0", "id": 1, "result": 1}
+        with self.assertRaisesRegex(ValueError, "does not match raw response"):
+            validate_rpc_observation(observation)
+
+    def test_rpc_observation_method_must_match_request(self):
+        observation = self.make_observation()
+        observation["method"] = "eth_getBalance"
+        with self.assertRaisesRegex(ValueError, "request does not match"):
+            validate_rpc_observation(observation)
+
     def test_evidence_assurance_must_remain_e1(self):
         observation = self.make_observation()
         observation["evidence_assurance"] = "E3"

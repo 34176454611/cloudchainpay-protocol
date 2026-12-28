@@ -1334,3 +1334,14 @@ The Receipt Content Hash MUST cover the revision number and predecessor commitme
 The machine-readable draft vector is `CP-RECEIPT-CRYPTO-001` in `tests/vectors/receipt-crypto-v0.1.json`. It fixes the Receipt Content JCS bytes, content hash, issuer-signature message, test public key, and signature. Its private seed is public test material and MUST NOT be used for a real Receipt Issuer.
 
 The Python reference helper and vector establish a reproducible draft test target. They do not establish cross-language interoperability, issuer key governance, evidence truth, long-term data availability, or production security.
+
+
+---
+
+## 21. Normative Reconciliation Addendum — Receipt Registry State Snapshot
+
+A Receipt that relies on a Registry registration or Settlement Claim MUST preserve the exact Registry Namespace reference, Payment Registration state, Intent Hash, option identifier, RecipientCommitment reservation reference, Transfer Locator reservation reference, and the relevant Registry event/block references.
+
+Where a Payment Intent was replaced, the Receipt MUST preserve the Replacement Link Record, including previous and replacement Payment IDs, Merchant ID commitment, CP-OR-1 Order Reference commitment, replacement reason-code commitment, previous registration state, and Registry block reference. The Receipt MUST distinguish the Registry's declaration state from the Independent Verifier's external-chain result.
+
+A Receipt MUST NOT label Registry `SETTLED` as `VERIFIED`. If the registration or claim is `INVALIDATED`, the Receipt MUST preserve the invalidation reason-code commitment and historical event reference. The snapshot MUST remain bound by the Receipt Content Hash defined in Section 20.

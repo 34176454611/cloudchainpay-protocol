@@ -7,7 +7,7 @@
   "chain_ref": "eip155:1",
   "asset_standard": "erc20",
   "asset_identifier": "0xa0b86991c6218b36c1d19d4a2e9eb0ce3606eb48",
-  "decimals": null,
+  "decimals": 6,
   "amount_encoding": {
     "representation": "unsigned integer in the token's smallest unit",
     "unit": "raw token units",
@@ -42,14 +42,24 @@
   },
   "verification_requirements": [
     "Verify chain_ref and exact contract address against the frozen Ethereum Chain Profile.",
-    "Read and independently corroborate decimals from the deployed contract before freezing this profile.",
+    "Independently call decimals() on the deployed contract from the frozen Chain Profile and corroborate the returned value through a second independent node/provider.",
     "Validate receipt status, exact emitting contract, event signature and layout, recipient, raw amount, and event locator.",
     "Apply the selected Ethereum finality and evidence-source policies."
   ],
   "open_items": [
-    "Read and independently corroborate on-chain decimals; do not infer decimals from issuer UI or ticker.",
+    "Perform direct on-chain decimals() reads and independent corroboration; explorer metadata observations are not sufficient for freezing.",
     "Freeze event topic hash, exact topic/data lengths, and known-answer decoding vectors.",
     "Inspect contract implementation, proxy/upgrade characteristics, pause and blacklist behavior.",
     "Define profile review and historical applicability for issuer or contract changes."
+  ],
+  "decimals_observations": [
+    {
+      "source": "Etherscan USDC token tracker",
+      "source_url": "https://etherscan.io/token/0xa0b86991c6218b36c1d19d4a2e9eb0ce3606eb48",
+      "evidence_class": "explorer_metadata",
+      "observed_decimals": 6,
+      "retrieved_at": "2026-12-28",
+      "notes": "Provider metadata reports six decimals. This is a research observation only; it is not a direct eth_call/TVM contract read or independent-node corroboration and MUST NOT satisfy the profile freeze gate."
+    }
   ]
 }

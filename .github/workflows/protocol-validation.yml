@@ -35,6 +35,7 @@ jobs:
           node interop/javascript/verify-receipt-crypto-vector.mjs
           node interop/javascript/verify-recipient-commitment-vector.mjs
           node interop/javascript/verify-transfer-locator-vector.mjs
+          node interop/javascript/verify-registry-encoding-vector.mjs
 
       - name: Validate JSON syntax
         run: |

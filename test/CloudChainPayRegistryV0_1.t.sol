@@ -166,6 +166,42 @@ contract CloudChainPayRegistryV0_1Test {
             "bootstrap behavior changed; update the documented blocker");
     }
 
+
+    function testCPREG1KnownVectorMatchesSolidityImplementation() public {
+        ICloudChainPayRegistryV0_1.PaymentOptionCommitment[] memory options =
+            new ICloudChainPayRegistryV0_1.PaymentOptionCommitment[](1);
+        options[0] = ICloudChainPayRegistryV0_1.PaymentOptionCommitment({
+            optionIdHash: 0xc7c63b8bafc33aa5221fea52672881776f7b9d1aa8eebc29f8c758178230dd1a,
+            chainRefHash: 0x38b2caf37cccf00b6fbc0feb1e534daf567950e4d48066d0e3669028fe5f83e6,
+            chainProfileHash: 0x5b3370a8dc5d71bb00cd0094c24baa0d7a597544367e29f06e7ff9f18f05c2e2,
+            assetRefHash: 0x544e41150e051f63e6f68fd7829a2a986628be180e6ecbba2eab46ced71f755f,
+            recipientCommitment: 0x5ddb215f00b957d48d5f15582af06580d5ba1cdfbab758295e8285ec5468730c,
+            bindingProfileHash: 0x5b80037c5c146802f9daa67583fe7784c3b020f525ccf2c72664d66d56dd7316,
+            finalityProfileHash: 0x095c733009cd1ea73dc95e3f57f83dc14df7e7d360602e511aaf8132a23a328c,
+            optionCommitmentHash: 0x3f6015583efaeb9116124547daeb9c2f0ed1cfc64fb4aa5d517b04d3c9b0a7c0
+        });
+        ICloudChainPayRegistryV0_1.PaymentRegistrationInput memory input =
+            ICloudChainPayRegistryV0_1.PaymentRegistrationInput({
+                paymentIdHash: keccak256("cp-reg-vector-payment"),
+                intentHash: keccak256("cp-reg-vector-intent"),
+                merchantIdHash: merchantIdHash,
+                orderReferenceHash: keccak256("cp-reg-vector-order"),
+                replacesPaymentIdHash: bytes32(0),
+                optionsCommitment: 0x9aedd321f223560072e2bce80b1ddbd3a45fd8b11697da4c30fd0f89b4dccc31,
+                expiresAt: uint64(block.timestamp + 1000),
+                options: options
+            });
+
+        vm.prank(merchantAuthority);
+        registry.registerPayment(input);
+        ICloudChainPayRegistryV0_1.PaymentRegistrationView memory viewData =
+            registry.getPaymentRegistration(input.paymentIdHash);
+        require(
+            viewData.optionsCommitment == input.optionsCommitment,
+            "CP-REG-1 Python/JavaScript vector differs from Solidity"
+        );
+    }
+
     function testNamespaceIsDeploymentAndChainScoped() public view {
         require(registry.registryNamespaceId() != bytes32(0), "namespace is zero");
         require(registry.registrySchemaVersion() == 1, "wrong schema version");

@@ -862,7 +862,6 @@ A production verification policy MUST require the resolved Chain Profile to be f
 
 The Chain Profile content hash is `SHA256(ASCII("CCP-CHAIN-PROFILE-CONTENT-HASH-V1") || 0x00 || JCS(complete_chain_profile_document))`. The Asset Profile content hash is `SHA256(ASCII("CCP-ASSET-PROFILE-CONTENT-HASH-V1") || 0x00 || JCS(complete_asset_profile_document))`. The profile documents do not include their own hash fields. These distinct domains prevent cross-type substitution.
 
-
 ## 25. Normative Reconciliation Addendum — Payment Option Count and Structural Validation
 
 A v0.1 Payment Intent MUST contain between one and sixteen entries in payment_options[]. Each option MUST have a unique option_id. The 16-option ceiling is a protocol-level bound, not merely a Registry implementation detail. The Payment Intent JSON Schema MUST enforce maxItems=16, the semantic reference validator MUST reject larger arrays, and a conforming Registry MUST reject a registration containing more than sixteen options.

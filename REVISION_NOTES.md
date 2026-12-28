@@ -261,3 +261,8 @@ Updated the architecture document to identify Ethereum Mainnet as the selected R
 ## P1 — CP-REG-1 Python EVM encoding reference
 
 Added `reference/registry_encoding.py` with a pure-Python Ethereum Keccak-256 implementation, fixed-word Solidity `abi.encode` option commitment, and dynamic ordered `bytes32[]` options commitment. Added `CP-REGISTRY-ENCODING-001` with intermediate hashes and exact ABI preimages, plus tests for Keccak-vs-SHA3 correctness, option order, profile/AssetRef/recipient binding, duplicate IDs, and the 16-option bound. CI now validates the vector JSON. This provides an independent reference check of the Solidity encoding; it is not proof of deployed contract behavior.
+
+
+## P1 — Cross-language CP-REG-1 vector
+
+Added `interop/javascript/registry-encoding.mjs` and its known-answer runner. The dependency-free JavaScript implementation independently reproduces Ethereum Keccak-256, restricted JCS profile-reference hashing, the Solidity fixed-word option commitment, and the dynamic ordered-options commitment. CI runs the same CP-REG-1 vector in Python and JavaScript. This is deterministic vector agreement, not broad interoperability or deployed-contract authentication.

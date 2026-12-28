@@ -19,7 +19,8 @@ This register distinguishes completed design/reference artifacts from production
 - Source-independence classifier and policy thresholds, separated from E1/E2/E3 evidence assurance.
 - Receipt Content Hash and issuer-attestation reference helpers and vectors.
 - Local Receipt Manifest integrity and linear revision-chain reference validation.
-- Offline Receipt preflight with strict UTF-8 JSON parsing (including duplicate-key and BOM rejection), Receipt JSON Schema validation, Intent and issuer-signature checks, exact profile resolution, manifest integrity checks, and fail-closed status selection.
+- Bounded ZIP Receipt archive reader with path/symlink/duplicate-entry and decompression-limit defenses.
+- Offline Receipt preflight with strict UTF-8 JSON parsing (including duplicate-key and BOM rejection), Receipt and Intent JSON Schema validation, Intent and issuer-signature checks, exact profile resolution, manifest integrity checks, and fail-closed status selection.
 - Versioned AssetRef fields in Payment Intent, signed by the merchant; exact-version Asset Profile resolver and tests.
 - Candidate Chain Profile and Asset Profile artifacts.
 - Direct decimals() read-record schema and validation for ABI return decoding, same-block/code-hash consistency, and source-policy corroboration. This helper validates caller-supplied observations; it does not acquire or authenticate RPC responses.
@@ -55,7 +56,7 @@ See proposed [ADR-0005](adr/ADR-0005-merchant-identity-bootstrap.md) for the opt
 
 ### Independent Verifier — INCOMPLETE
 
-- Implement a complete offline receipt-package reader and evidence-manifest resolver.
+- Complete external Evidence Manifest retrieval/availability semantics and evidence acquisition; the local ZIP archive reader and manifest byte verifier are implemented.
 - Integrate Intent parsing, Payment ID, Intent Hash, merchant signature, and historical merchant-key authorization.
 - Integrate Merchant Identity Anchor, domain challenge evidence acquisition, Registry event authentication, and authority-history verification. The current identity helper validates signed records but does not independently validate HTTPS/TLS or DNS evidence.
 - Implement Registry Namespace, registration, replacement, claim, invalidation, and uniqueness-history verification against Ethereum Mainnet data.

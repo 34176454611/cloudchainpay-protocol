@@ -49,7 +49,13 @@ class ChainProfileCandidateTests(unittest.TestCase):
         for profile in profiles.values():
             self.assertNotEqual(profile["finality_profile"]["status"], "reviewed")
             self.assertRegex(profile["network_identity"]["genesis_hash"], r"^[0-9a-f]{64}$")
-            self.assertTrue(profile["network_identity"]["genesis_hash_observations"])
+            observations = profile["network_identity"]["genesis_hash_observations"]
+            self.assertTrue(observations)
+            self.assertTrue(all(
+                item["observed_hash"].removeprefix("0x").lower() ==
+                profile["network_identity"]["genesis_hash"].removeprefix("0x").lower()
+                for item in observations
+            ))
             self.assertEqual(profile["network_identity"]["identity_verification"], "partially_verified")
 
     def test_frozen_status_requires_all_profile_freeze_gates(self):

@@ -30,9 +30,9 @@
     "failed_execution_event_handling": "failed transaction cannot satisfy payment; exact receipt/log validation profile pending"
   },
   "finality_profile": {
-    "mechanism": null,
-    "acceptance_rule": null,
-    "reorg_handling": null,
+    "mechanism": "BNB Smart Chain Parlia PoSA with BEP-126 fast/economic finality and probabilistic fallback",
+    "acceptance_rule": "Candidate rule: prefer finalized-block/finality API evidence; exact RPC method, validator evidence, and fallback confirmation policy remain unresolved",
+    "reorg_handling": "If fast finality evidence is unavailable or inconsistent, apply an explicitly specified probabilistic fallback policy or return INDETERMINATE; do not infer a fixed confirmation depth",
     "status": "research_required"
   },
   "evidence_requirements": {

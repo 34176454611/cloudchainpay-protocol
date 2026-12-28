@@ -309,6 +309,22 @@ def verify_registry_log_in_receipt(log, receipt, expected_registry_address, expe
             continue
         if candidate["address"].lower() != target_address:
             continue
+        candidate_block_hash = candidate.get("blockHash")
+        candidate_tx_hash = candidate.get("transactionHash")
+        if (
+            not isinstance(candidate_block_hash, str)
+            or not _HASH32.fullmatch(candidate_block_hash)
+            or candidate_block_hash.lower() != receipt_block_hash.lower()
+        ):
+            continue
+        if (
+            not isinstance(candidate_tx_hash, str)
+            or not _HASH32.fullmatch(candidate_tx_hash)
+            or candidate_tx_hash.lower() != receipt_tx_hash.lower()
+        ):
+            continue
+        if _rpc_quantity(candidate.get("blockNumber"), "receipt log blockNumber") != decoded["block_number"]:
+            continue
         topics = candidate.get("topics")
         data = candidate.get("data")
         if not isinstance(topics, list) or not all(isinstance(item, str) for item in topics):

@@ -34,7 +34,7 @@ class RPCObservationTests(unittest.TestCase):
 
     def test_request_hash_tampering_is_rejected(self):
         observation = self.make_observation()
-        observation["request"]["method"] = "eth_getBalance"
+        observation["request"]["params"] = ["0x1"]
         with self.assertRaisesRegex(ValueError, "request SHA-256 mismatch"):
             validate_rpc_observation(observation)
 

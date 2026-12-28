@@ -1019,7 +1019,6 @@ Deployment Authority, Administrative Authority, Protocol Authority, and Merchant
 
 **Document governance:** Status: Draft. Version: 0.1. Last Updated: 2026-12-28. Dependencies: CCP-SPEC-001 through CCP-SPEC-012 as applicable. Implementation Status: Specification draft; not production-ready.
 
-
 ---
 
 ## 18. Normative Reconciliation Addendum — Permanent Recipient Commitment Reservation

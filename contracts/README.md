@@ -20,8 +20,9 @@ This interface is a discussion artifact for the Registry boundary. It is not an 
 
 Before this interface can become normative, the project must specify and test:
 
-- Exact canonical hashing of Payment ID, Intent Hash, option commitments, recipient reservation keys, and Transfer Locator.
-- Whether recipient reservation is per ChainRef, AssetRef, and canonical recipient, and how option reservations are atomically registered.
+- Exact canonical hashing of option commitments and Transfer Locator. Payment ID and CP-RC-1 recipient commitment byte encodings are specified in the protocol documents.
+- Implement the permanent CP-RC-1 reservation map: key by the chain-scoped canonical recipient commitment (AssetRef excluded), allow repeated commitments only for the same Payment ID, and reject cross-Payment-ID reuse atomically.
+- The Registry cannot independently prove that a supplied recipient commitment matches the signed recipient string; an Independent Verifier MUST recompute CP-RC-1 before VERIFIED.
 - Complete registration and claim state machines, including expiration, late-claim cutoff, cancellation, replacement, invalidation, and supersession.
 - Whether invalidated claims continue to consume Transfer Locator uniqueness; the current protocol design says yes.
 - Merchant authority recovery behavior; no recovery is implied by this interface.

@@ -148,15 +148,19 @@ def _decode_word(raw, abi_type, field):
 def _rpc_quantity(value, field):
     if not isinstance(value, str) or not re.fullmatch(r"0x(?:0|[1-9a-fA-F][0-9a-fA-F]*)", value):
         raise ValueError(field + " must be a canonical 0x-prefixed RPC quantity")
-    return int(value, 16)
+    parsed = int(value, 16)
+    if parsed >= 1 << 256:
+        raise ValueError(field + " exceeds uint256 range")
+    return parsed
 
 
 def decode_registry_log(log, expected_registry_address, expected_chain_id):
     """Decode one normalized EVM Registry log without claiming chain authenticity."""
     if not isinstance(log, dict):
         raise TypeError("Registry log must be an object")
-    if not isinstance(expected_chain_id, int) or isinstance(expected_chain_id, bool) or expected_chain_id < 1:
-        raise ValueError("expected_chain_id must be a positive integer")
+    if (not isinstance(expected_chain_id, int) or isinstance(expected_chain_id, bool)
+            or expected_chain_id < 1 or expected_chain_id >= 1 << 256):
+        raise ValueError("expected_chain_id must be a positive uint256")
     if not isinstance(expected_registry_address, str) or not _ADDRESS.fullmatch(expected_registry_address):
         raise ValueError("expected_registry_address must be a 20-byte EVM address")
     registry_address = expected_registry_address.lower()

@@ -35,6 +35,9 @@ CloudChainPay does not aim to:
 - Issue a native cryptocurrency or protocol token.
 - Operate its own blockchain.
 - Guarantee the commercial legitimacy of merchant orders.
+- Determine tax treatment, customer KYC/AML status, legal identity, or regulatory compliance.
+- Arbitrate commercial disputes or decide refund liability.
+- Hold, escrow, recover, or custody payer or merchant funds.
 - Guarantee the availability of every historical blockchain data source.
 
 ---

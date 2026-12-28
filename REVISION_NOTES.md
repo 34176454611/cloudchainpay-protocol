@@ -316,3 +316,8 @@ CI run [52326394091](https://github.com/34176454611/cloudchainpay-protocol/actio
 ## P1 — Multi-source RPC evidence comparison
 
 Added `reference/rpc_corroboration.py` and adversarial tests. The helper compares canonical commitments over ChainRef, transaction ID, block reference, and the full ordered transfer-candidate set across distinct source IDs and endpoint origins. Divergent snapshots produce CONFLICT; no majority-vote selection is performed. Source-independence classification is kept separate from payload matching. Caller-supplied provenance remains untrusted, so matching snapshots remain E1, never upgrade to E2, and cannot satisfy finality or production promotion gates. The previous CI failure was isolated to one duplicate blank line in this revision log; that formatting defect is corrected.
+
+
+## P1 — Historical Merchant Signing Key authorization
+
+Added `authorize_intent_signature` to the Merchant Identity reference module. It validates the complete signed identity history, selects the identity snapshot applicable to the Intent's declared `issued_at`, and verifies the signature against the historical authorized Ed25519 key while enforcing `valid_from` and supersession/revocation effective times. Adversarial tests cover unknown keys, not-yet-valid keys, and valid pre-rotation signatures. The helper explicitly leaves trusted timestamping, independent domain-control evidence, initial identity-anchor enrollment, and canonical Registry event/finality verification unresolved.

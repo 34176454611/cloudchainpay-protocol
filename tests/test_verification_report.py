@@ -64,6 +64,41 @@ class VerificationReportTests(unittest.TestCase):
         self.assertEqual(result[0]["evidence_item_ids"], ["a", "b"])
         self.assertEqual(result[0]["reason_codes"], ["A_REASON", "Z_REASON"])
 
+    def test_snapshot_preserves_details(self):
+        result = build_predicate_snapshot([{
+            "predicate_id": "transfer_event",
+            "status": "INDETERMINATE",
+            "details": "receipt block hash has not been corroborated",
+        }])
+        self.assertEqual(
+            result[0]["details"],
+            "receipt block hash has not been corroborated",
+        )
+
+    def test_snapshot_rejects_unknown_fields(self):
+        with self.assertRaises(ValueError):
+            build_predicate_snapshot([{
+                "predicate_id": "transfer_event",
+                "status": "PASS",
+                "unrecognized": "must not be silently discarded",
+            }])
+
+    def test_snapshot_rejects_noncanonical_reason_codes(self):
+        with self.assertRaises(ValueError):
+            build_predicate_snapshot([{
+                "predicate_id": "transfer_event",
+                "status": "FAIL",
+                "reason_codes": ["lowercase_reason"],
+            }])
+
+    def test_snapshot_rejects_overlong_details(self):
+        with self.assertRaises(ValueError):
+            build_predicate_snapshot([{
+                "predicate_id": "transfer_event",
+                "status": "FAIL",
+                "details": "x" * 2049,
+            }])
+
     def test_snapshot_rejects_malformed_reference_arrays(self):
         with self.assertRaises(ValueError):
             build_predicate_snapshot([{

@@ -174,5 +174,27 @@ class IntentCryptoTests(unittest.TestCase):
             canonicalize_intent(changed)
 
 
+    def test_canonical_dns_merchant_id_is_accepted(self):
+        changed = copy.deepcopy(VECTOR["intent"])
+        changed["merchant_id"] = "dns:merchant.example"
+        self.assertEqual(canonicalize_intent(changed), canonicalize_intent(VECTOR["intent"]))
+
+    def test_noncanonical_dns_merchant_ids_are_rejected(self):
+        for merchant_id in (
+            "dns:Merchant.example",
+            "dns:-merchant.example",
+            "dns:merchant-.example",
+            "dns:merchant..example",
+            "dns:merchant.example.",
+            "dns:merchant",
+            "dns:merchant.example/path",
+        ):
+            changed = copy.deepcopy(VECTOR["intent"])
+            changed["merchant_id"] = merchant_id
+            with self.subTest(merchant_id=merchant_id):
+                with self.assertRaises(ValueError):
+                    canonicalize_intent(changed)
+
+
 if __name__ == "__main__":
     unittest.main()

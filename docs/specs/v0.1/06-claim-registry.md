@@ -1156,7 +1156,7 @@ OPTIONS_DOMAIN = keccak256(ASCII("CLOUDCHAINPAY-REGISTRY-OPTIONS-V1"))
 optionsCommitment = keccak256(abi.encode(OPTIONS_DOMAIN, bytes32[] optionCommitmentHashes))
 ```
 
-The Registry recomputes each option commitment and the ordered array commitment. It rejects a mismatch, duplicate option identifier hash, empty required commitment, or more than 16 options. The option cap is a contract-level v0.1 bound.
+The Registry recomputes each option commitment and the ordered array commitment. It rejects a mismatch, duplicate option identifier hash, empty required commitment, or more than 16 options. The 16-option cap is a normative v0.1 Payment Intent bound enforced by the Payment Intent schema, semantic reference validator, and Registry contract; it is not merely an implementation-specific gas limit.
 
 The Registry Namespace identifier is:
 
@@ -1193,4 +1193,4 @@ A Foundry test suite now executes the draft Registry implementation and covers m
 
 ## 23. CP-REG-1 Executable Reference Vector
 
-The repository includes `reference/registry_encoding.py` and `tests/vectors/registry-encoding-v0.1.json`. The helper implements Ethereum Keccak-256 (not FIPS SHA3-256), the fixed-word `abi.encode` option commitment, and the dynamic `bytes32[]` options commitment. The known-answer vector covers the exact ABI preimages, intermediate field hashes, option commitment, and ordered options commitment. Tests also cover option-order binding, duplicate option identifiers, the 16-option limit, and invalid non-ASCII ChainRef values. This Python reference is an independent check of the Solidity encoding; it does not authenticate a deployed contract or transaction.
+The repository includes `reference/registry_encoding.py` and `tests/vectors/registry-encoding-v0.1.json`. The Python helper implements Ethereum Keccak-256 (not FIPS SHA3-256), the fixed-word `abi.encode` option commitment, and the dynamic `bytes32[]` options commitment. The independent JavaScript implementation is in `interop/javascript/registry-encoding.mjs`; CI executes both known-answer runners against `tests/vectors/registry-encoding-v0.1.json`. The vector covers exact ABI preimages, intermediate field hashes, option commitment, and ordered options commitment. Tests cover option-order binding, duplicate option identifiers, the 16-option limit, and invalid non-ASCII ChainRef values. These implementations are independent encoding checks; they do not authenticate a deployed contract or transaction.

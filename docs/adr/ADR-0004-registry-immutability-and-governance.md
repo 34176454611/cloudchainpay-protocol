@@ -1,6 +1,6 @@
 # ADR-0004: Initial Registry Immutability and Governance Profile
 
-- **Status:** Proposed — awaiting maintainer approval
+- **Status:** Accepted
 - **Decision date:** 2026-12-28
 - **Scope:** CloudChainPay Protocol v0.1 initial Ethereum Mainnet Registry
 - **Related specifications:** 01, 06, 07, 08, 11
@@ -12,7 +12,7 @@ ADR-0001 accepted the Registry Namespace boundary and distinguished Deployment A
 
 The initial Registry is a coordination and merchant-claim record. A privileged administrator could alter the trust model by pausing claims, changing code, releasing reservations, or rewriting authorization state. Conversely, an immutable Registry cannot be patched or paused if a critical vulnerability is found.
 
-## Proposed Decision
+## Accepted Decision
 
 The recommended v0.1 initial Registry profile is:
 
@@ -72,6 +72,8 @@ Not selected for the proposed baseline because the guardian would possess a glob
 
 Rejected because uniqueness cannot be preserved across independent Registry state without a verifiable migration protocol. A new deployment is a new Namespace.
 
-## Approval Required
+## Approval Record
 
-This ADR remains Proposed. It MUST NOT be treated as an accepted governance decision until the project maintainer explicitly approves or replaces the proposed profile. No production deployment is authorized by this ADR.
+**Decision:** Approved by the project maintainer on 2026-12-28.
+
+The accepted v0.1 governance profile is normative for the initial Registry design. This approval does not authorize production deployment, certify an implementation, or constitute a security audit.

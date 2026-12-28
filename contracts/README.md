@@ -50,3 +50,9 @@ The draft interface now exposes `orderReferenceHash`, `replacesPaymentIdHash`, p
 The implementation is intentionally not production-ready. It does not verify merchant Ed25519 signatures, DNS/domain identity, external-chain transfers, Asset Profile authenticity, or finality. The initial merchant authority slot is first-come-first-served; `identityRecordHash` is opaque and is not checked by the contract. A verifier must validate the off-chain identity binding. Authority-slot squatting is a denial-of-service risk and a deployment blocker until the identity bootstrap process is independently reviewed.
 
 The contract has no owner/admin, pause, upgrade, or recovery surface, consistent with accepted ADR-0004. This also means a deployed defect cannot be patched in place. No contract deployment is authorized or claimed.
+
+## Executable EVM tests
+
+The repository includes a Foundry test suite at `test/CloudChainPayRegistryV0_1.t.sol` covering Merchant Identity Record version anchoring, authority rotation/revocation, permanent recipient and Transfer Locator reservations, exclusive expiry, settlement claim invalidation, active/expired replacement, and replacement rollback atomicity. CI runs `forge test` using the pinned Solidity compiler version in `foundry.toml`.
+
+These are baseline deterministic contract tests, not fuzz/invariant coverage, formal verification, gas audit, or independent security review.

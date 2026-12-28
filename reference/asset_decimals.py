@@ -31,8 +31,15 @@ def validate_decimals_read(read, chain_ref, asset_standard, asset_identifier):
         raise ValueError("decimals read Asset Standard mismatch")
     if read.get("asset_identifier") != asset_identifier:
         raise ValueError("decimals read Asset Identifier mismatch")
-    expected_method = "eth_call" if chain_ref.startswith("eip155:") else "tron_triggerconstantcontract" if chain_ref.startswith("tron:") else None
-    if expected_method is None or read.get("call_method") != expected_method:
+    if chain_ref.startswith("eip155:"):
+        expected_method, expected_standard = "eth_call", "erc20"
+    elif chain_ref.startswith("tron:"):
+        expected_method, expected_standard = "tron_triggerconstantcontract", "trc20"
+    else:
+        raise ValueError("decimals read uses an unsupported ChainRef family")
+    if asset_standard != expected_standard:
+        raise ValueError("Asset Standard does not match the ChainRef family")
+    if read.get("call_method") != expected_method:
         raise ValueError("decimals read method does not match Chain Profile")
     if read.get("call_data") != DECIMALS_SELECTOR:
         raise ValueError("decimals read must call the decimals() selector")
@@ -44,8 +51,14 @@ def validate_decimals_read(read, chain_ref, asset_standard, asset_identifier):
         if not isinstance(value, str) or not HEX_32.fullmatch(value):
             raise ValueError(field + " must be a 32-byte block/code hash")
     block_number = read.get("block_number")
-    if isinstance(block_number, bool) or not isinstance(block_number, int) or block_number < 0:
-        raise ValueError("block_number must be a non-negative safe integer")
+    if (
+        isinstance(block_number, bool)
+        or not isinstance(block_number, int)
+        or not 0 <= block_number <= 9007199254740991
+    ):
+        raise ValueError("block_number must be a non-negative I-JSON safe integer")
+    if not isinstance(read.get("read_id"), str) or not read["read_id"]:
+        raise ValueError("read_id is required")
     if not isinstance(read.get("source_record_id"), str) or not read["source_record_id"]:
         raise ValueError("source_record_id is required")
     observed_at = read.get("observed_at")
@@ -76,6 +89,17 @@ def assess_decimals_corroboration(
     source_records = list(source_records)
     if len(reads) < 2:
         raise ValueError("at least two direct decimals reads are required")
+    if (
+        isinstance(expected_decimals, bool)
+        or not isinstance(expected_decimals, int)
+        or not 0 <= expected_decimals <= 255
+    ):
+        raise ValueError("expected_decimals must be an integer from 0 through 255")
+    read_ids = [read.get("read_id") if isinstance(read, dict) else None for read in reads]
+    if any(not isinstance(value, str) or not value for value in read_ids):
+        raise ValueError("every decimals read must have a non-empty read_id")
+    if len(set(read_ids)) != len(read_ids):
+        raise ValueError("decimals read identifiers must be unique")
     validated = [
         validate_decimals_read(read, chain_ref, asset_standard, asset_identifier)
         for read in reads
@@ -87,7 +111,15 @@ def assess_decimals_corroboration(
     code_hashes = {read["contract_code_hash"].lower().removeprefix("0x") for read in reads}
     if len(block_numbers) != 1 or len(block_hashes) != 1 or len(code_hashes) != 1:
         raise ValueError("decimals corroboration reads must share block number, block hash, and contract code hash")
-    source_map = {record.get("source_record_id"): record for record in source_records}
+    source_record_ids = [
+        record.get("source_record_id") if isinstance(record, dict) else None
+        for record in source_records
+    ]
+    if any(not isinstance(value, str) or not value for value in source_record_ids):
+        raise ValueError("every source record must have a non-empty source_record_id")
+    if len(set(source_record_ids)) != len(source_record_ids):
+        raise ValueError("source_record_id values must be unique")
+    source_map = dict(zip(source_record_ids, source_records))
     source_ids = [read["source_record_id"] for read in reads]
     if len(set(source_ids)) != len(source_ids):
         raise ValueError("each decimals read must reference a distinct source record")

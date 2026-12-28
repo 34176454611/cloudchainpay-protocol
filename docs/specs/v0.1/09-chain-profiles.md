@@ -1150,3 +1150,36 @@ The Payment Intent's `recipient_commitment` MUST be computed using CP-RC-1 as de
 A Registry MAY store and enforce the 32-byte RecipientCommitment without parsing chain-specific recipient syntax. The Independent Verifier remains responsible for validating the canonical recipient and recomputing the commitment. A mismatch MUST prevent VERIFIED. This separation does not imply that the Registry has independently validated an external payment-chain address.
 
 The v0.1 baseline remains account-model only. UTXO output scripts and output indices require a separate future profile and MUST NOT be represented as supported by these address rules.
+
+
+## 18. Normative Reconciliation Addendum — Machine-Readable Candidate Profiles
+
+### 18.1 Profile Artifact Contract
+
+The machine-readable Chain Profile artifact MUST conform structurally to `schemas/chain-profile.schema.json`. A profile MUST be immutable once published under a given `profile_id` and `profile_version`; any change MUST create a new version. Candidate artifacts are maintained under `profiles/candidates/` and MUST use `status: "candidate"` until the profile-freeze criteria in Section 14 have been satisfied and reviewed.
+
+A schema-valid artifact is not evidence that its network parameters are correct, independently verified, or production-supported. The schema checks structure only. Semantic validation MUST additionally verify that the ChainRef, network identity anchors, transaction encoding, address rules, event mapping, and Finality Profile agree with authoritative network specifications and independently obtained chain data.
+
+### 18.2 Candidate Baseline
+
+The repository records three candidate artifacts:
+
+- `eip155.ethereum-mainnet` — Ethereum Mainnet, ChainRef `eip155:1`.
+- `eip155.bnb-smart-chain-mainnet` — BNB Smart Chain Mainnet, ChainRef `eip155:56`.
+- `tron.mainnet` — TRON Mainnet; ChainRef remains unresolved pending verification of its canonical namespace and network anchor.
+
+The EVM candidate artifacts record the EIP-155 chain identifiers and the transaction-receipt log collection as the proposed event source. Their genesis hashes, address checksum policy, finality acceptance rules, and asset allowlists remain unresolved. The TRON candidate intentionally leaves network identity, transaction encoding, address encoding, receipt-log mapping, and finality parameters unresolved. No unresolved value MAY be inferred from a display name or copied from an unverified RPC response.
+
+### 18.3 No Premature Support Claims
+
+All three artifacts remain candidates. They MUST NOT be described by protocol implementations, documentation, or user interfaces as production-supported networks. A candidate MUST NOT be promoted to `frozen` until every open item is resolved, profile-specific known-answer vectors and adversarial tests are published, authoritative references are recorded, and an independent review has been completed.
+
+Asset contracts, token decimals, transfer semantics, finality thresholds, source-independence thresholds, and provider/operator requirements MUST be specified in the appropriate versioned profile artifacts. This Chain Profile candidate schema does not authorize a token merely because it conforms structurally.
+
+### 18.4 Profile Version Pinning
+
+A Payment Intent option, verifier policy, and Receipt MUST identify the exact Chain Profile version used for interpretation. A verifier MUST NOT silently replace a referenced version with a later candidate or frozen version. If the exact referenced profile is unavailable or its integrity cannot be established, verification MUST be INDETERMINATE or rejected according to the verifier's explicit policy; it MUST NOT guess.
+
+### 18.5 Candidate Artifact Validation Boundary
+
+CI validation of the JSON Schema and candidate JSON files establishes syntax and structural conformance only. It does not validate network identity, genesis anchors, live RPC behavior, consensus finality, token legitimacy, or production readiness. These remain profile-freeze gates.

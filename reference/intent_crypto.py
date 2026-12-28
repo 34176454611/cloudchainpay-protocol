@@ -103,6 +103,9 @@ def validate_intent_crypto_fields(intent):
     missing = required.difference(intent)
     if missing:
         raise ValueError("missing required intent fields: " + ", ".join(sorted(missing)))
+    allowed_intent_fields = required | {"replaces_payment_id"}
+    if set(intent) != allowed_intent_fields and set(intent) != required:
+        raise ValueError("Payment Intent contains fields outside the v0.1 schema")
     if intent["protocol_version"] != "0.1":
         raise ValueError("unsupported Payment Intent protocol version")
     merchant_id = intent["merchant_id"]
@@ -142,9 +145,15 @@ def validate_intent_crypto_fields(intent):
     if not isinstance(options, list) or not 1 <= len(options) <= 16:
         raise ValueError("payment_options must contain between 1 and 16 alternative options")
     option_ids = []
+    allowed_option_fields = {
+        "option_id", "chain_ref", "chain_profile_ref", "asset_ref", "recipient",
+        "recipient_commitment", "amount_base_units", "binding_profile", "finality_profile",
+    }
     for option in options:
         if not isinstance(option, dict):
             raise ValueError("each payment option must be an object")
+        if set(option) != allowed_option_fields:
+            raise ValueError("payment option contains fields outside the v0.1 schema")
         option_id = option.get("option_id")
         if not isinstance(option_id, str) or not 1 <= len(option_id) <= 128:
             raise ValueError("option_id must contain 1 through 128 characters")
@@ -157,8 +166,11 @@ def validate_intent_crypto_fields(intent):
         amount = option.get("amount_base_units")
         binding_profile = option.get("binding_profile")
         finality_profile = option.get("finality_profile")
-        if not isinstance(chain_ref, str) or not 1 <= len(chain_ref) <= 256:
-            raise ValueError("chain_ref must contain 1 through 256 characters")
+        if (
+            not isinstance(chain_ref, str)
+            or not re.fullmatch(r"[a-z0-9][a-z0-9:._-]{0,127}", chain_ref)
+        ):
+            raise ValueError("chain_ref must be canonical lowercase ASCII ChainRef syntax")
         if not isinstance(recipient, str) or not 1 <= len(recipient) <= 512:
             raise ValueError("recipient must contain 1 through 512 characters")
         if (

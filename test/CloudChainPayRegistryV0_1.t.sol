@@ -167,6 +167,40 @@ contract CloudChainPayRegistryV0_1Test {
     }
 
 
+    function testOptionCommitmentMismatchIsRejectedAtomically() public {
+        bytes32 paymentId = keccak256("payment-option-hash-mismatch");
+        ICloudChainPayRegistryV0_1.PaymentRegistrationInput memory input =
+            _input(paymentId, keccak256("recipient-option-hash-mismatch"),
+                uint64(block.timestamp + 1000), bytes32(0));
+        input.options[0].optionCommitmentHash = keccak256("incorrect-option-commitment");
+
+        vm.expectRevert();
+        vm.prank(merchantAuthority);
+        registry.registerPayment(input);
+        require(
+            registry.getPaymentRegistration(paymentId).status ==
+                ICloudChainPayRegistryV0_1.PaymentStatus.NONE,
+            "option commitment mismatch partially persisted"
+        );
+    }
+
+    function testOrderedOptionsCommitmentMismatchIsRejectedAtomically() public {
+        bytes32 paymentId = keccak256("payment-options-hash-mismatch");
+        ICloudChainPayRegistryV0_1.PaymentRegistrationInput memory input =
+            _input(paymentId, keccak256("recipient-options-hash-mismatch"),
+                uint64(block.timestamp + 1000), bytes32(0));
+        input.optionsCommitment = keccak256("incorrect-options-commitment");
+
+        vm.expectRevert();
+        vm.prank(merchantAuthority);
+        registry.registerPayment(input);
+        require(
+            registry.getPaymentRegistration(paymentId).status ==
+                ICloudChainPayRegistryV0_1.PaymentStatus.NONE,
+            "ordered options commitment mismatch partially persisted"
+        );
+    }
+
     function testCPREG1KnownVectorMatchesSolidityImplementation() public {
         ICloudChainPayRegistryV0_1.PaymentOptionCommitment[] memory options =
             new ICloudChainPayRegistryV0_1.PaymentOptionCommitment[](1);

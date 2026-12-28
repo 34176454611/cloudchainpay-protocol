@@ -161,6 +161,32 @@ class OfflinePreflightTests(unittest.TestCase):
         self.assertEqual(result["final_status"], "INDETERMINATE")
         self.assertEqual(result["predicates"]["evidence_manifest"], "INDETERMINATE")
 
+    def test_intent_schema_rejects_unknown_signed_fields(self):
+        changed = copy.deepcopy(self.receipt)
+        changed["intent"]["unrecognized_extension"] = "not-defined-in-v0.1"
+        result = self.preflight(receipt=changed)
+        self.assertEqual(result["final_status"], "REJECTED")
+        self.assertEqual(result["predicates"]["intent_structure"], "FAIL")
+
+    def test_intent_schema_rejects_noncanonical_amount(self):
+        changed = copy.deepcopy(self.receipt)
+        changed["intent"]["payment_options"][0]["amount_base_units"] = "01"
+        result = self.preflight(receipt=changed)
+        self.assertEqual(result["final_status"], "REJECTED")
+        self.assertEqual(result["predicates"]["intent_structure"], "FAIL")
+
+    def test_intent_schema_rejects_more_than_sixteen_options(self):
+        changed = copy.deepcopy(self.receipt)
+        option = changed["intent"]["payment_options"][0]
+        changed["intent"]["payment_options"] = []
+        for index in range(17):
+            item = copy.deepcopy(option)
+            item["option_id"] = "option-" + str(index)
+            changed["intent"]["payment_options"].append(item)
+        result = self.preflight(receipt=changed)
+        self.assertEqual(result["final_status"], "REJECTED")
+        self.assertEqual(result["predicates"]["intent_structure"], "FAIL")
+
     def test_tampered_intent_signature_is_rejected(self):
         changed = copy.deepcopy(self.receipt)
         changed["intent"]["payment_options"][0]["amount_base_units"] = "1250001"

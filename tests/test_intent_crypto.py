@@ -1,0 +1,97 @@
+import copy
+import json
+import unittest
+from pathlib import Path
+
+from cryptography.hazmat.primitives.asymmetric.ed25519 import Ed25519PrivateKey
+from cryptography.hazmat.primitives import serialization
+
+from reference.intent_crypto import (
+    canonicalize_intent,
+    compute_intent_hash,
+    create_signature_envelope,
+    intent_hash_hex,
+    parse_json_document,
+    signature_message,
+    verify_signature_envelope,
+)
+
+
+ROOT = Path(__file__).resolve().parents[1]
+VECTOR = json.loads((ROOT / "tests/vectors/payment-intent-crypto-v0.1.json").read_text())
+
+
+class IntentCryptoTests(unittest.TestCase):
+    def test_jcs_known_vector(self):
+        intent = VECTOR["intent"]
+        canonical = canonicalize_intent(intent)
+        self.assertEqual(canonical.decode("utf-8"), VECTOR["canonical_intent_utf8"])
+        self.assertEqual(compute_intent_hash(intent).hex(), VECTOR["intent_hash"])
+
+    def test_signature_message_and_ed25519_known_vector(self):
+        intent = VECTOR["intent"]
+        key_id = VECTOR["signature_key_id"]
+        message = signature_message(VECTOR["intent_hash"], key_id)
+        self.assertEqual(message.hex(), VECTOR["signature_input_hex"])
+        private_seed = bytes.fromhex(VECTOR["test_only_private_seed_hex"])
+        private_key = Ed25519PrivateKey.from_private_bytes(private_seed)
+        public_key = private_key.public_key().public_bytes(
+            serialization.Encoding.Raw, serialization.PublicFormat.Raw
+        )
+        self.assertEqual(public_key.hex(), VECTOR["public_key_hex"])
+        envelope = create_signature_envelope(intent, key_id, private_seed)
+        self.assertEqual(envelope["signature"], VECTOR["signature_base64"])
+        self.assertTrue(verify_signature_envelope(intent, envelope, public_key))
+
+    def test_tampered_intent_is_rejected(self):
+        changed = copy.deepcopy(VECTOR["intent"])
+        changed["payment_options"][0]["amount_base_units"] = "1250001"
+        envelope = {
+            "signature_version": "0.1",
+            "signature_algorithm": "Ed25519",
+            "key_id": VECTOR["signature_key_id"],
+            "intent_hash": VECTOR["intent_hash"],
+            "signature": VECTOR["signature_base64"],
+        }
+        with self.assertRaises(ValueError):
+            verify_signature_envelope(
+                changed, envelope, bytes.fromhex(VECTOR["public_key_hex"])
+            )
+
+    def test_wrong_signature_returns_false(self):
+        envelope = {
+            "signature_version": "0.1",
+            "signature_algorithm": "Ed25519",
+            "key_id": VECTOR["signature_key_id"],
+            "intent_hash": VECTOR["intent_hash"],
+            "signature": "A" * 86 + "==",
+        }
+        self.assertFalse(verify_signature_envelope(
+            VECTOR["intent"], envelope, bytes.fromhex(VECTOR["public_key_hex"])
+        ))
+
+    def test_duplicate_json_keys_are_rejected(self):
+        with self.assertRaises(ValueError):
+            parse_json_document(b'{"intent":{"x":"a","x":"b"}}')
+
+    def test_floating_point_values_are_rejected(self):
+        changed = copy.deepcopy(VECTOR["intent"])
+        changed["unexpected_number"] = 1.25
+        with self.assertRaises(ValueError):
+            canonicalize_intent(changed)
+
+    def test_non_nfc_order_reference_is_rejected(self):
+        changed = copy.deepcopy(VECTOR["intent"])
+        changed["order_reference"] = "cafe\\u0301"
+        with self.assertRaises(ValueError):
+            canonicalize_intent(changed)
+
+    def test_payment_id_mismatch_is_rejected(self):
+        changed = copy.deepcopy(VECTOR["intent"])
+        changed["payment_id"] = "ccp1_" + "0" * 64
+        with self.assertRaises(ValueError):
+            canonicalize_intent(changed)
+
+
+if __name__ == "__main__":
+    unittest.main()

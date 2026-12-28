@@ -94,7 +94,7 @@ class IntentCryptoTests(unittest.TestCase):
 
     def test_asset_profile_reference_is_signed_and_versioned(self):
         asset_ref = VECTOR["intent"]["payment_options"][0]["asset_ref"]
-        self.assertEqual(asset_ref["profile_id"], "asset.usdc.ethereum")
+        self.assertEqual(asset_ref["profile_id"], "asset.test.ethereum")
         self.assertEqual(asset_ref["profile_version"], "0.1.0")
         changed = copy.deepcopy(VECTOR["intent"])
         changed["payment_options"][0]["asset_ref"]["profile_version"] = "0.1.1"

@@ -1256,7 +1256,6 @@ The verifier SHOULD distinguish:
 
 An unavailable RPC endpoint alone MUST NOT be interpreted as proof that a transaction does not exist.
 
-
 ---
 
 ## 16. Verifier Roles and Responsibility Boundaries

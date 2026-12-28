@@ -122,7 +122,7 @@ class RegistryStateTests(unittest.TestCase):
         model = RegistryStateModel()
         register(model, PAYMENT_A, INTENT_A, commitments=[RECIPIENT_A])
         register(model, PAYMENT_B, INTENT_B, commitments=[RECIPIENT_B])
-        link = model.supersede_payment(PAYMENT_A, PAYMENT_B, AUTHORITY, "customer-request", now=150)
+        link = model.replace_payment(PAYMENT_A, PAYMENT_B, PAYMENT_A, INTENT_B, "dns:merchant.example", "order-1", AUTHORITY, [option("option-0", RECIPIENT_B)], 300, "customer-request", now=150)
         self.assertEqual(link["previous_registration_state"], "REGISTERED")
         self.assertEqual(model.registrations[PAYMENT_A]["status"], "SUPERSEDED")
         self.assertEqual(model.recipient_owners[RECIPIENT_A], PAYMENT_A)
@@ -131,9 +131,22 @@ class RegistryStateTests(unittest.TestCase):
         model = RegistryStateModel()
         register(model, PAYMENT_A, INTENT_A, commitments=[RECIPIENT_A], expires_at=200)
         register(model, PAYMENT_B, INTENT_B, commitments=[RECIPIENT_B], expires_at=300)
-        link = model.supersede_payment(PAYMENT_A, PAYMENT_B, AUTHORITY, "retry", now=200)
+        link = model.replace_payment(PAYMENT_A, PAYMENT_B, PAYMENT_A, INTENT_B, "dns:merchant.example", "order-1", AUTHORITY, [option("option-0", RECIPIENT_B)], 300, "retry", now=200)
         self.assertEqual(link["previous_registration_state"], "EXPIRED")
         self.assertEqual(model.registrations[PAYMENT_A]["status"], "EXPIRED")
+
+    def test_replacement_is_atomic_when_new_recipient_conflicts(self):
+        model = RegistryStateModel()
+        register(model, PAYMENT_A, INTENT_A, commitments=[RECIPIENT_A])
+        with self.assertRaises(ValueError):
+            model.replace_payment(
+                PAYMENT_A, PAYMENT_B, PAYMENT_A, INTENT_B, "dns:merchant.example",
+                "order-1", AUTHORITY, [option("option-0", RECIPIENT_A)],
+                300, "replacement-conflict", now=150
+            )
+        self.assertEqual(model.registrations[PAYMENT_A]["status"], "REGISTERED")
+        self.assertNotIn(PAYMENT_B, model.registrations)
+        self.assertEqual(model.recipient_owners[RECIPIENT_A], PAYMENT_A)
 
     def test_replacement_requires_same_merchant_and_order_reference(self):
         model = RegistryStateModel()
@@ -143,7 +156,11 @@ class RegistryStateTests(unittest.TestCase):
             [option("option-0", RECIPIENT_B)], 300, now=100
         )
         with self.assertRaises(ValueError):
-            model.supersede_payment(PAYMENT_A, PAYMENT_B, AUTHORITY, "bad-link", now=150)
+            model.replace_payment(
+                PAYMENT_A, PAYMENT_B, PAYMENT_A, INTENT_B, "dns:other.example",
+                "order-1", AUTHORITY, [option("option-0", RECIPIENT_B)],
+                300, "bad-link", now=150
+            )
 
 
 if __name__ == "__main__":

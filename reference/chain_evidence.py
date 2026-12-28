@@ -65,15 +65,22 @@ def assemble_evm_transfer_candidates(chain_id_observation, receipt_observation,
     block = block_obs["response"]
     if not isinstance(receipt, dict) or not isinstance(block, dict):
         raise ChainEvidenceError("receipt and block results must be objects")
-    if receipt.get("transactionHash", "").lower() != tx_hash.lower():
+    receipt_tx_hash = receipt.get("transactionHash")
+    if not isinstance(receipt_tx_hash, str) or receipt_tx_hash.lower() != tx_hash.lower():
         raise ChainEvidenceError("receipt transaction hash does not match request")
     block_hash = receipt.get("blockHash")
     if not isinstance(block_hash, str) or not re.fullmatch(r"0x[0-9a-fA-F]{64}", block_hash):
         raise ChainEvidenceError("receipt blockHash is missing or malformed")
     block_params = block_obs["request"].get("params")
-    if not isinstance(block_params, list) or len(block_params) != 2 or block_params[0].lower() != block_hash.lower() or block_params[1] is not False:
+    if (
+        not isinstance(block_params, list) or len(block_params) != 2
+        or not isinstance(block_params[0], str)
+        or block_params[0].lower() != block_hash.lower()
+        or block_params[1] is not False
+    ):
         raise ChainEvidenceError("block request does not target receipt's block hash")
-    if block.get("hash", "").lower() != block_hash.lower():
+    returned_block_hash = block.get("hash")
+    if not isinstance(returned_block_hash, str) or returned_block_hash.lower() != block_hash.lower():
         raise ChainEvidenceError("returned block hash does not match receipt")
     receipt_number = _quantity(receipt.get("blockNumber"), "receipt blockNumber")
     block_number = _quantity(block.get("number"), "block number")

@@ -124,6 +124,18 @@ class MerchantIdentityTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             validate_identity_record(changed)
 
+    def test_zero_registry_namespace_and_addresses_are_rejected(self):
+        for field, value in (
+            ("registry_namespace_id", "0" * 64),
+            ("registry_address", "0x" + "0" * 40),
+            ("authority_address", "0x" + "0" * 40),
+        ):
+            changed = copy.deepcopy(self.record1)
+            changed["registry_authority"][field] = value
+            with self.subTest(field=field):
+                with self.assertRaisesRegex(ValueError, "must not be zero"):
+                    validate_identity_record(changed)
+
     def test_identity_record_signature_detects_tampering(self):
         changed = copy.deepcopy(self.record1)
         changed["registry_authority"]["authority_address"] = "0x" + "22" * 20

@@ -1,0 +1,36 @@
+# Draft Registry Contract Interface
+
+**Status:** Draft proposal; not implementation-ready.  
+**Target host:** Ethereum Mainnet (selected target network only; no deployment is asserted).  
+**Interface:** `ICloudChainPayRegistryV0_1.sol`
+
+This interface is a discussion artifact for the Registry boundary. It is not an implementation, audited contract, ABI freeze, or deployment recommendation.
+
+## Intended invariants
+
+- The Registry is hosted on Ethereum Mainnet, independently of payment networks.
+- A Registry Namespace is tied to a specific deployment instance and schema/version context.
+- Payment ID uniqueness and Transfer Locator uniqueness are scoped to that Namespace.
+- Payment Intent options are alternatives. A Payment ID may have at most one successful claim across all options.
+- Claim acceptance records an authorized merchant declaration. The contract does not verify an external-chain transaction, event, recipient, asset, amount, or finality.
+- Registry Authority is distinct from the Ed25519 Merchant Signing Key and Receipt Issuer Key.
+- Registration and claim operations must preserve historical records and enforce both uniqueness keys atomically.
+
+## Deliberately unresolved
+
+Before this interface can become normative, the project must specify and test:
+
+- Exact canonical hashing of Payment ID, Intent Hash, option commitments, recipient reservation keys, and Transfer Locator.
+- Whether recipient reservation is per ChainRef, AssetRef, and canonical recipient, and how option reservations are atomically registered.
+- Complete registration and claim state machines, including expiration, late-claim cutoff, cancellation, replacement, invalidation, and supersession.
+- Whether invalidated claims continue to consume Transfer Locator uniqueness; the current protocol design says yes.
+- Merchant authority recovery behavior; no recovery is implied by this interface.
+- Deployment, administrative, protocol-governance, pause, upgrade, and emergency powers.
+- Event versioning, storage layout, ABI compatibility, gas bounds, and reorganization handling on the Registry Host.
+- Solidity compiler version, build reproducibility, formal verification, and security audit.
+
+## Important limitation
+
+The draft interface uses hash commitments for option and locator values. It does not define their canonical preimages. A caller cannot safely invent these hashes; a future normative Registry Encoding Profile and cross-language test vectors must define them.
+
+The interface MUST NOT be deployed or advertised as a production Registry.

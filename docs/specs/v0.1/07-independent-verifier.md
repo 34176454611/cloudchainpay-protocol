@@ -1281,3 +1281,25 @@ A Verification Policy MUST declare `minimum_source_independence_level` and `mini
 For a single-source observation, the aggregate level is S0. If the policy requires S2 or S3, a single source cannot satisfy the policy. If operator identity or required dependency provenance is UNKNOWN, the verifier MUST NOT count that source as a distinct verified operator. The operator-count threshold and independence-level threshold MUST both pass.
 
 The Verification Report MUST include the aggregate independence level, distinct verified operator count, pairwise assessment references or results, policy thresholds, and any unknown/shared dependencies. If a required threshold is unmet or UNKNOWN, the dependent predicate MUST be INDETERMINATE and the overall result MUST NOT be VERIFIED. The E1/E2/E3 evidence-assurance level remains a separate dimension and MUST be reported independently.
+
+
+---
+
+## 19. Normative Reconciliation Addendum — Registry State and Replacement Verification
+
+An Independent Verifier MUST query the exact Registry Namespace identified by the Receipt or Payment Registration reference. It MUST validate the Payment Registration state, Intent Hash, option commitment, RecipientCommitment owner, and Transfer Locator owner against the Registry's historical state.
+
+A Registry state of `SETTLED` means only that an authorized Settlement Claim was recorded. It MUST NOT be interpreted as VERIFIED. The verifier MUST independently validate the external transfer and its finality under the selected Chain and Finality Profiles. A Registry state of `INVALIDATED` MUST prevent a successful verification conclusion based on that claim.
+
+For a replacement, the verifier MUST establish that:
+
+- The replacement Intent contains `replaces_payment_id` equal to the previous Payment ID.
+- The Replacement Link Record is present in the same Registry Namespace and binds the previous and replacement Payment IDs.
+- Merchant ID matches across both registrations.
+- CP-OR-1 recomputed from each signed Intent's `order_reference` matches the Registry's `order_reference_hash` and matches across both Intents.
+- The replacement Payment ID and Intent Hash are distinct and the replacement is registered.
+- The previous registration state is consistent with the recorded link: REGISTERED may become SUPERSEDED; EXPIRED remains EXPIRED.
+- Neither registration has a Settlement Claim that would make replacement invalid.
+- The replacement's RecipientCommitment is new for the same chain and is not a reservation already owned by the previous Payment ID.
+
+A valid Replacement Link Record establishes only the Registry's replacement declaration. It does not prove that the new payment was made, that the old address received no transfer, or that the replacement is VERIFIED. The verifier MUST independently inspect any transfer evidence associated with both Intents.

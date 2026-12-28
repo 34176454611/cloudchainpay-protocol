@@ -158,7 +158,7 @@ def validate_intent_crypto_fields(intent):
             raise ValueError("AssetRef profile_id is not canonical")
         if not isinstance(asset_ref["profile_version"], str) or not re.fullmatch(r"[0-9]+\.[0-9]+\.[0-9]+", asset_ref["profile_version"]):
             raise ValueError("AssetRef profile_version must be semantic version MAJOR.MINOR.PATCH")
-        if asset_ref["standard"] not in ("erc20", "trc20", "native):
+        if asset_ref["standard"] not in ("erc20", "trc20", "native"):
             raise ValueError("AssetRef standard is unsupported by the v0.1 intent model")
         if not isinstance(asset_ref["identifier"], str) or not asset_ref["identifier"]:
             raise ValueError("AssetRef identifier must be a non-empty canonical profile identifier")

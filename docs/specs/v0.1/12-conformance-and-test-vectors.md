@@ -603,3 +603,23 @@ The machine-readable Evidence Source Record schema is `schemas/evidence-source-r
 The conformance suite MUST execute `CP-RECEIPT-CRYPTO-001` from `tests/vectors/receipt-crypto-v0.1.json`. It MUST reproduce the Receipt Content JCS bytes, SHA-256 content hash, Ed25519 signature message, and issuer signature. The suite MUST also reject duplicate JSON keys, floating-point values, altered manifest content, mismatched content hashes, non-canonical signature encodings, and issuer/key identifier substitution.
 
 The vector's private seed is intentionally public test material and MUST NOT be used outside tests. The Python reference implementation is not a production Receipt Issuer or verifier. At least one independent implementation in another language MUST reproduce the vector before cross-language Receipt interoperability can be claimed.
+
+
+---
+
+## 20. Normative Reconciliation Addendum — Registry State-Machine Conformance Cases
+
+The conformance suite MUST test the v0.1 Registration and Settlement Claim transitions in CCP-SPEC-006 Section 19. At minimum, tests MUST cover:
+
+- Duplicate Payment ID rejection and atomic recipient reservations during registration.
+- Registration rejection with no partial reservation when any option commitment conflicts.
+- Effective expiration at the exclusive `expires_at` cutoff and permissionless persistence of EXPIRED state.
+- Cancellation and invalidation authorization checks.
+- Claim acceptance only for a registered, unexpired Payment ID with matching Intent Hash, registered option, authorized Registry Authority, and unused Transfer Locator.
+- Atomic rejection of duplicate Payment ID claims and duplicate Transfer Locator claims.
+- Claim invalidation retaining Payment ID, RecipientCommitment, and Transfer Locator uniqueness reservations.
+- Atomic replacement registration and link creation, same Merchant ID and CP-OR-1 Order Reference Commitment, new Payment ID, and new recipient commitment.
+- Active old registration becoming SUPERSEDED; expired old registration remaining EXPIRED after replacement linking.
+- No Registry state or event being interpreted as external-chain verification or VERIFIED status.
+
+The deterministic Python Registry model is an in-memory state-transition test target only. It does not implement EVM storage, transaction execution, gas behavior, reentrancy protection, or production concurrency guarantees.

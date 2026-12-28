@@ -32,6 +32,8 @@ The workflow uploads these artifacts:
 
 - `out/CloudChainPayRegistryV0_1.sol/CloudChainPayRegistryV0_1.json`
 - `out/ICloudChainPayRegistryV0_1.sol/ICloudChainPayRegistryV0_1.json`
+- `out/registry-artifacts.sha256`: SHA-256 checksums for the two JSON artifacts.
+- `out/build-tool-versions.txt`: the exact Forge and solc version output used by CI.
 
 The artifact name includes the source commit SHA. Downloading a CI artifact does not imply that the contract was deployed or audited.
 

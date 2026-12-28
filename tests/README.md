@@ -34,3 +34,7 @@ The Intent cryptographic helper depends on `rfc8785` and `cryptography`. It impl
 ## Receipt package integrity
 
 `test_receipt_validation.py` covers local Evidence Manifest byte-length and SHA-256 checks, explicit missing/external states, path safety, duplicate manifest entries, and contiguous Receipt revision links. These are package-integrity checks only; they do not verify the truth of blockchain evidence or issuer authority.
+
+## EVM event decoding
+
+`test_evm_transfer.py` covers offline EVM ERC-20 Transfer log decoding, exact contract/recipient/amount binding, receipt execution status, indexed-address padding, multiple matching events, and preservation of the receipt-log ordinal. It does not authenticate RPC responses, establish canonical inclusion/finality, or certify Asset Profiles.

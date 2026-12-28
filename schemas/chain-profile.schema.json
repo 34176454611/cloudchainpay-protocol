@@ -385,6 +385,10 @@
               },
               "identity_verification": {
                 "const": "verified"
+              },
+              "genesis_hash_observations": {
+                "type": "array",
+                "minItems": 2
               }
             }
           },

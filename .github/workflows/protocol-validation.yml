@@ -33,9 +33,13 @@ jobs:
           python -m json.tool schemas/evidence-source-record.schema.json > /dev/null
           python -m json.tool schemas/transfer-locator.schema.json > /dev/null
           python -m json.tool schemas/chain-profile.schema.json > /dev/null
+          python -m json.tool schemas/asset-profile.schema.json > /dev/null
           python -m json.tool profiles/candidates/eip155.ethereum-mainnet.json > /dev/null
           python -m json.tool profiles/candidates/eip155.bnb-smart-chain-mainnet.json > /dev/null
           python -m json.tool profiles/candidates/tron.mainnet.json > /dev/null
+          python -m json.tool profiles/candidates/asset.usdt.ethereum.json > /dev/null
+          python -m json.tool profiles/candidates/asset.usdt.tron.json > /dev/null
+          python -m json.tool profiles/candidates/asset.usdc.ethereum.json > /dev/null
           python -m json.tool tests/vectors/transfer-locator-v0.1.json > /dev/null
 
       - name: Compile draft Solidity interface

@@ -1,0 +1,60 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:cloudchainpay:schema:v0.1:rpc-observation",
+  "title": "CloudChainPay RPC Observation v0.1",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "source_id",
+    "endpoint_origin",
+    "method",
+    "request",
+    "request_sha256",
+    "response_sha256",
+    "raw_response_utf8",
+    "response",
+    "observed_at",
+    "evidence_assurance"
+  ],
+  "properties": {
+    "source_id": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 256
+    },
+    "endpoint_origin": {
+      "type": "string",
+      "format": "uri",
+      "pattern": "^https?://[^/?#]+$",
+      "maxLength": 512
+    },
+    "method": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 128
+    },
+    "request": {
+      "type": "object"
+    },
+    "request_sha256": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "response_sha256": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "raw_response_utf8": {
+      "type": "string",
+      "maxLength": 8000000
+    },
+    "response": {},
+    "observed_at": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "evidence_assurance": {
+      "const": "E1"
+    }
+  }
+}

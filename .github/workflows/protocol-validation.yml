@@ -53,6 +53,7 @@ jobs:
           python -m json.tool profiles/candidates/asset.usdt.tron.json > /dev/null
           python -m json.tool profiles/candidates/asset.usdc.ethereum.json > /dev/null
           python -m json.tool tests/vectors/transfer-locator-v0.1.json > /dev/null
+          python -m json.tool tests/vectors/registry-encoding-v0.1.json > /dev/null
 
       - name: Compile draft Registry interface and implementation
         run: npx --yes solc@0.8.24 --base-path . --bin contracts/ICloudChainPayRegistryV0_1.sol contracts/CloudChainPayRegistryV0_1.sol -o /tmp/cloudchainpay-solc-output

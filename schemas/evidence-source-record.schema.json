@@ -5,6 +5,7 @@
   "type": "object",
   "additionalProperties": false,
   "required": [
+    "source_record_id",
     "source_record_version",
     "source_id",
     "source_type",
@@ -144,6 +145,11 @@
     },
     "dependency_review_complete": {
       "type": "boolean"
+    },
+    "source_record_id": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 256
     }
   },
   "allOf": [

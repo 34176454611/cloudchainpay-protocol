@@ -230,8 +230,17 @@
             },
             "then": {
               "not": {
-                "required": [
-                  "status_effective_at"
+                "anyOf": [
+                  {
+                    "required": [
+                      "status_effective_at"
+                    ]
+                  },
+                  {
+                    "required": [
+                      "reason_code"
+                    ]
+                  }
                 ]
               }
             }

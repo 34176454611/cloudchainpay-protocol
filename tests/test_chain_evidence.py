@@ -92,6 +92,52 @@ class ChainEvidenceAssemblyTests(unittest.TestCase):
         self.assertFalse(result["finality_satisfied"])
         self.assertEqual(result["finality_assessment"], "UNRESOLVED")
 
+    def test_evm_finalized_tag_is_recorded_but_never_asserted_as_finality(self):
+        chain, receipt, block = self.evm_observations()
+        finalized = observation("eth_getBlockByNumber", {
+            "jsonrpc": "2.0", "id": 4, "method": "eth_getBlockByNumber",
+            "params": ["finalized", False]
+        }, {"hash": "0x" + "cc" * 32, "number": "0x65", "transactions": []})
+        canonical = observation("eth_getBlockByNumber", {
+            "jsonrpc": "2.0", "id": 5, "method": "eth_getBlockByNumber",
+            "params": ["0x64", False]
+        }, {"hash": self.block_hash, "number": "0x64", "transactions": []})
+        result = assemble_evm_transfer_candidates(
+            chain, receipt, block, 1, "eip155:1", self.contract,
+            self.recipient, self.amount, finalized, canonical,
+        )
+        self.assertEqual(result["finality_assessment"], "ETHEREUM_FINALIZED_TAG_SIGNAL_ONLY")
+        self.assertFalse(result["finality_satisfied"])
+
+    def test_evm_receipt_above_finalized_height_is_not_finalized(self):
+        chain, receipt, block = self.evm_observations()
+        finalized = observation("eth_getBlockByNumber", {
+            "jsonrpc": "2.0", "id": 4, "method": "eth_getBlockByNumber",
+            "params": ["finalized", False]
+        }, {"hash": "0x" + "cc" * 32, "number": "0x63", "transactions": []})
+        canonical = observation("eth_getBlockByNumber", {
+            "jsonrpc": "2.0", "id": 5, "method": "eth_getBlockByNumber",
+            "params": ["0x64", False]
+        }, {"hash": self.block_hash, "number": "0x64", "transactions": []})
+        result = assemble_evm_transfer_candidates(
+            chain, receipt, block, 1, "eip155:1", self.contract,
+            self.recipient, self.amount, finalized, canonical,
+        )
+        self.assertEqual(result["finality_assessment"], "NOT_YET_FINALIZED")
+        self.assertFalse(result["finality_satisfied"])
+
+    def test_evm_finality_observations_must_be_supplied_as_pair(self):
+        chain, receipt, block = self.evm_observations()
+        finalized = observation("eth_getBlockByNumber", {
+            "jsonrpc": "2.0", "id": 4, "method": "eth_getBlockByNumber",
+            "params": ["finalized", False]
+        }, {"hash": "0x" + "cc" * 32, "number": "0x65", "transactions": []})
+        with self.assertRaises(ChainEvidenceError):
+            assemble_evm_transfer_candidates(
+                chain, receipt, block, 1, "eip155:1", self.contract,
+                self.recipient, self.amount, finalized,
+            )
+
     def test_evm_rejects_block_hash_mismatch(self):
         chain, receipt, block = self.evm_observations()
         block["response"]["hash"] = "0x" + "cc" * 32

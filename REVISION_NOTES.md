@@ -194,3 +194,7 @@ Payment Intent options now include a signed exact-version `chain_profile_ref` in
 ## P1 — Cryptographic content pinning for Chain and Asset Profiles
 
 The signed `chain_profile_ref` and `asset_ref` now include a 32-byte lowercase-hex `profile_hash`. The hash is domain-separated by profile type and computed as SHA-256 over RFC 8785 JCS of the complete profile artifact. Intent semantic validation, JSON Schema, known-answer vector, and exact-version resolvers require and verify these hashes. This prevents an artifact with the same ID/version but changed contents from being silently substituted. The test vector uses synthetic profile hashes only; production hashes must be computed from the exact frozen artifacts.
+
+## P1 — Offline Receipt package preflight
+
+Added `reference/offline_preflight.py` to compose local Intent parsing and cryptographic checks, merchant signature verification, exact signed Chain/Asset Profile content-hash resolution, Receipt issuer attestation, Evidence Manifest byte integrity, and supplied Receipt revision history. It deliberately leaves identity, live chain, Registry, uniqueness, finality, evidence assurance, and source-independence predicates INDETERMINATE and MUST NOT return VERIFIED. Synthetic integration tests cover local success, tampering, missing evidence, and the non-success boundary.

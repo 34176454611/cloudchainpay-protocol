@@ -274,3 +274,19 @@ Added `reference/receipt_archive.py` with a documented optional archive conventi
 ## P1 — Merchant ID canonical DNS syntax
 
 Aligned the Payment Intent JSON Schema and semantic reference validator on canonical lowercase ASCII DNS hostname syntax for `dns:` Merchant IDs, including label boundaries and maximum hostname length. Added positive and negative semantic tests. This prevents malformed or ambiguous DNS identifiers from entering signed Intent vectors.
+
+## P1 — Registry Namespace derivation vector
+
+Extended the CP-REG-1 reference package with an exact Registry Namespace ABI preimage and known-answer vector. Python and JavaScript implementations now reproduce the deployment/chain-scoped Namespace ID, and the Foundry suite asserts the contract's constructor derivation formula. The JavaScript runner maps the vector's snake_case JSON fields explicitly to the implementation's camelCase API.
+
+## P1 — Receipt archive binding hardening
+
+The ZIP Receipt reader now rejects an archive that treats its own root `receipt.json` as an Evidence Manifest item and rejects unmanifested extra files. Added regression tests for both cases in addition to path traversal, duplicate names, symlinks, decompression bounds, and end-to-end preflight.
+
+## P1 — Governance and project operations
+
+Added proposed ADR-0005 for Merchant ID bootstrap options, with DNSSEC trust-anchor rollover and EVM verification cost research. Added proposed ADR-0006 comparing repository licensing models; neither ADR is accepted and no license has been selected. Added `SECURITY.md` as a draft vulnerability disclosure policy, while repository private-reporting settings and response ownership remain maintainer actions.
+
+## P1 — Reproducible CI toolchain and artifacts
+
+Pinned the primary Python, Node.js, Foundry, Solidity compiler, and direct cryptographic/schema dependency versions. CI now builds Registry artifacts and uploads the ABI/bytecode JSON artifacts under a commit-addressed name. The direct dependencies are pinned, but transitive dependencies and GitHub Actions major-version tags are not hash-locked; this is not a fully hermetic build.

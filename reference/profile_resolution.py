@@ -60,3 +60,52 @@ def resolve_asset_profile(profiles, asset_ref, chain_ref, require_frozen=True):
     if decimals != asset_ref["decimals"]:
         raise ProfileResolutionError("Asset Profile decimals do not match signed AssetRef")
     return profile
+
+
+
+def resolve_chain_profile(profiles, chain_profile_ref, chain_ref, require_frozen=True):
+    """Resolve an exact Chain Profile version and enforce production freeze gates."""
+    if not isinstance(chain_profile_ref, dict) or set(chain_profile_ref) != {"profile_id", "profile_version"}:
+        raise ProfileResolutionError("Chain Profile reference has missing or unknown fields")
+    profile_id = chain_profile_ref["profile_id"]
+    version = chain_profile_ref["profile_version"]
+    if not isinstance(profile_id, str) or not re.fullmatch(r"[a-z0-9][a-z0-9._-]{2,63}", profile_id):
+        raise ProfileResolutionError("invalid Chain Profile identifier")
+    if not isinstance(version, str) or not PROFILE_VERSION.fullmatch(version):
+        raise ProfileResolutionError("invalid Chain Profile version")
+    matches = [
+        profile for profile in profiles
+        if isinstance(profile, dict)
+        and profile.get("profile_id") == profile_id
+        and profile.get("profile_version") == version
+    ]
+    if len(matches) != 1:
+        raise ProfileResolutionError("exact Chain Profile version is missing or duplicated")
+    profile = matches[0]
+    if profile.get("chain_ref") != chain_ref:
+        raise ProfileResolutionError("Chain Profile ChainRef does not match signed payment option")
+    if require_frozen:
+        if profile.get("status") != "frozen":
+            raise ProfileResolutionError("non-frozen Chain Profile is not eligible for production verification")
+        identity = profile.get("network_identity")
+        if not isinstance(identity, dict) or identity.get("identity_verification") != "verified":
+            raise ProfileResolutionError("Chain Profile network identity is not independently verified")
+        genesis_hash = identity.get("genesis_hash")
+        if not isinstance(genesis_hash, str) or not re.fullmatch(r"(?:0x)?[0-9a-fA-F]{64}", genesis_hash):
+            raise ProfileResolutionError("Chain Profile genesis hash is missing or malformed")
+        finality = profile.get("finality_profile")
+        if not isinstance(finality, dict) or finality.get("status") != "reviewed":
+            raise ProfileResolutionError("Chain Profile Finality Profile has not been reviewed")
+        evidence = profile.get("evidence_requirements")
+        if not isinstance(evidence, dict):
+            raise ProfileResolutionError("Chain Profile evidence requirements are missing")
+        if evidence.get("minimum_evidence_level") not in ("E1", "E2", "E3"):
+            raise ProfileResolutionError("Chain Profile evidence assurance threshold is unresolved")
+        if evidence.get("minimum_source_independence_level") not in ("S0", "S1", "S2", "S3"):
+            raise ProfileResolutionError("Chain Profile source-independence threshold is unresolved")
+        operator_count = evidence.get("minimum_distinct_verified_operator_count")
+        if isinstance(operator_count, bool) or not isinstance(operator_count, int) or operator_count < 1:
+            raise ProfileResolutionError("Chain Profile verified-operator threshold is unresolved")
+        if profile.get("open_items") != []:
+            raise ProfileResolutionError("frozen Chain Profile must have no open items")
+    return profile

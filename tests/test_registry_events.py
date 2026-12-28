@@ -1,3 +1,4 @@
+import copy
 import unittest
 
 from reference.registry_encoding import keccak256

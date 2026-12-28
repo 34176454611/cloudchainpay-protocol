@@ -37,11 +37,13 @@ class SchemaTests(unittest.TestCase):
                     "chain_ref": "candidate:ethereum-mainnet",
                     "chain_profile_ref": {
                         "profile_id": "eip155.ethereum-mainnet",
-                        "profile_version": "0.1.0"
+                        "profile_version": "0.1.0",
+                        "profile_hash": "a" * 64
                     },
                     "asset_ref": {
                         "profile_id": "asset.usdc.ethereum",
                         "profile_version": "0.1.0",
+                        "profile_hash": "b" * 64,
                         "standard": "erc20",
                         "identifier": "0x" + "1" * 40,
                         "decimals": 6

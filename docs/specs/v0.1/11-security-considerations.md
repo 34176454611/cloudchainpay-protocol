@@ -381,7 +381,6 @@ v0.1 does not provide transaction confidentiality, address unlinkability, anonym
 
 A hash of a predictable order reference MUST NOT be described as anonymization. Future privacy extensions require a separate threat model, protocol profile, and interoperable proof mechanism.
 
-
 ---
 
 ## 16. Proposed Registry Governance Threat Model — Pending ADR-0004 Approval

@@ -1335,7 +1335,6 @@ The machine-readable draft vector is `CP-RECEIPT-CRYPTO-001` in `tests/vectors/r
 
 The Python reference helper and vector establish a reproducible draft test target. They do not establish cross-language interoperability, issuer key governance, evidence truth, long-term data availability, or production security.
 
-
 ---
 
 ## 21. Normative Reconciliation Addendum — Receipt Registry State Snapshot

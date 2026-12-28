@@ -67,8 +67,10 @@ def preflight_receipt_package(
         if receipt.get("intent_hash") != computed_intent_hash:
             raise ValueError("Receipt intent_hash does not match embedded Payment Intent")
         if receipt.get("payment_id") != intent.get("payment_id"):
+            fail("payment_id", "PAYMENT_ID_MISMATCH", "Receipt Payment ID does not match embedded Intent")
             raise ValueError("Receipt Payment ID does not match embedded Intent")
         if receipt.get("merchant_id") != intent.get("merchant_id"):
+            fail("merchant_identity", "MERCHANT_IDENTITY_MISMATCH", "Receipt Merchant ID does not match embedded Intent")
             raise ValueError("Receipt Merchant ID does not match embedded Intent")
         predicates["intent_hash"] = "PASS"
 
@@ -135,27 +137,24 @@ def preflight_receipt_package(
                 raise
 
     except Exception as exc:
-        if not any(item["predicate_id"] in ("intent_structure", "receipt_integrity", "evidence_manifest") and item["status"] == "FAIL" for item in []):
-            if predicates["intent_structure"] != "PASS":
-                fail("intent_structure", "INTENT_INVALID", str(exc))
-            elif predicates["intent_hash"] != "PASS":
-                fail("intent_hash", "INTENT_HASH_MISMATCH", str(exc))
-            elif predicates["merchant_signature"] != "PASS":
-                fail("merchant_signature", "MERCHANT_SIGNATURE_INVALID", str(exc))
-            elif predicates["chain_profile"] not in ("PASS", "UNSUPPORTED", "FAIL"):
-                fail("chain_profile", "CHAIN_PROFILE_INVALID", str(exc))
-            elif predicates["asset_profile"] not in ("PASS", "UNSUPPORTED", "FAIL"):
-                fail("asset_profile", "ASSET_PROFILE_INVALID", str(exc))
-            elif predicates["receipt_integrity"] != "PASS":
-                fail("receipt_integrity", "RECEIPT_INTEGRITY_FAILURE", str(exc))
-            elif predicates["evidence_manifest"] != "PASS":
-                if predicates["evidence_manifest"] == "INDETERMINATE":
-                    reasons.append({"predicate_id": "evidence_manifest", "reason_code": "EVIDENCE_UNAVAILABLE", "detail": str(exc)})
-                else:
-                    fail("evidence_manifest", "EVIDENCE_INTEGRITY_FAILURE", str(exc))
-            elif predicates["receipt_revision_chain"] != "PASS":
-                if predicates["receipt_revision_chain"] != "INDETERMINATE":
-                    fail("receipt_revision_chain", "RECEIPT_REVISION_INVALID", str(exc))
+        if "FAIL" in predicates.values() or "UNSUPPORTED" in predicates.values():
+            pass
+        elif predicates["intent_structure"] != "PASS":
+            fail("intent_structure", "INTENT_INVALID", str(exc))
+        elif predicates["intent_hash"] != "PASS":
+            fail("intent_hash", "INTENT_HASH_MISMATCH", str(exc))
+        elif predicates["merchant_signature"] != "PASS":
+            fail("merchant_signature", "MERCHANT_SIGNATURE_INVALID", str(exc))
+        elif predicates["chain_profile"] != "PASS":
+            fail("chain_profile", "CHAIN_PROFILE_INVALID", str(exc))
+        elif predicates["asset_profile"] != "PASS":
+            fail("asset_profile", "ASSET_PROFILE_INVALID", str(exc))
+        elif predicates["receipt_integrity"] != "PASS":
+            fail("receipt_integrity", "RECEIPT_INTEGRITY_FAILURE", str(exc))
+        elif predicates["evidence_manifest"] not in ("PASS", "INDETERMINATE"):
+            fail("evidence_manifest", "EVIDENCE_INTEGRITY_FAILURE", str(exc))
+        elif predicates["receipt_revision_chain"] not in ("PASS", "INDETERMINATE"):
+            fail("receipt_revision_chain", "RECEIPT_REVISION_INVALID", str(exc))
 
     for name in EXTERNAL_PREDICATES:
         if predicates[name] == "INDETERMINATE":

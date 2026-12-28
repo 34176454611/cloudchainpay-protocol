@@ -157,6 +157,30 @@ class RegistryStateTests(unittest.TestCase):
         self.assertNotIn(PAYMENT_B, model.registrations)
         self.assertEqual(model.recipient_owners[RECIPIENT_A], PAYMENT_A)
 
+    def test_replacement_requires_replaces_payment_id_reference(self):
+        model = RegistryStateModel()
+        register(model, PAYMENT_A, INTENT_A, commitments=[RECIPIENT_A])
+        with self.assertRaises(ValueError):
+            model.replace_payment(
+                PAYMENT_A, PAYMENT_B, "wrong-previous-id", INTENT_B,
+                "dns:merchant.example", "order-1", AUTHORITY,
+                [option("option-0", RECIPIENT_B)], 300, "bad-link", now=150
+            )
+        self.assertEqual(model.registrations[PAYMENT_A]["status"], "REGISTERED")
+        self.assertNotIn(PAYMENT_B, model.registrations)
+
+    def test_replacement_requires_same_order_reference_commitment(self):
+        model = RegistryStateModel()
+        register(model, PAYMENT_A, INTENT_A, commitments=[RECIPIENT_A])
+        with self.assertRaises(ValueError):
+            model.replace_payment(
+                PAYMENT_A, PAYMENT_B, PAYMENT_A, INTENT_B,
+                "dns:merchant.example", "order-2", AUTHORITY,
+                [option("option-0", RECIPIENT_B)], 300, "bad-order-ref", now=150
+            )
+        self.assertEqual(model.registrations[PAYMENT_A]["status"], "REGISTERED")
+        self.assertNotIn(PAYMENT_B, model.registrations)
+
     def test_replacement_requires_same_merchant_and_order_reference(self):
         model = RegistryStateModel()
         register(model, PAYMENT_A, INTENT_A, commitments=[RECIPIENT_A])

@@ -966,3 +966,55 @@ That determination belongs to the Independent Verifier, which must validate the 
 The separation between Registry declarations and independently verified blockchain evidence is fundamental to CloudChainPay's security model.
 
 ---
+
+
+---
+
+## 17. Normative Reconciliation Addendum — v0.1 Third Revision
+
+**Status:** Draft normative clarification. This section controls over inconsistent earlier proposals in this document for the v0.1 third-revision branch.
+
+### 17.1 Initial Registry Host
+
+The initial Registry Host network is Ethereum Mainnet. This decision identifies the target host network only. It does not identify or imply a deployed contract address, deployer, Registry Authority account, administrator, upgrade authority, pause authority, or recovery mechanism. Those deployment parameters remain unresolved and MUST be published in a versioned deployment manifest before a deployment can be treated as an official protocol instance.
+
+The Registry Host Chain is independent of the Payment Chain. A Payment Intent option MAY reference a supported payment network different from Ethereum Mainnet. The Registry records the payment commitment and merchant claim; the Independent Verifier independently queries the payment network and MUST NOT infer external transfer validity from the Registry transaction.
+
+### 17.2 Initial Payment Network Scope
+
+TRON Mainnet, Ethereum Mainnet, and BNB Smart Chain Mainnet are candidate initial payment networks. A candidate MUST NOT be treated as supported until its Chain Profile, exact ChainRef anchor, supported asset identifiers, address rules, transfer-event interpretation, and versioned Finality Profile have been reviewed and frozen. This addendum does not freeze token contract addresses, decimals, confirmation thresholds, or RPC requirements.
+
+The v0.1 formal baseline is account-model payment profiles. UTXO payment support is reserved for a future profile and MUST NOT be claimed as supported by the v0.1 baseline.
+
+### 17.3 Registry Namespace and Uniqueness Scope
+
+The initial Registry Namespace is determined by the specific Registry deployment instance and its protocol/schema version on Ethereum Mainnet. Payment ID uniqueness, recipient reservation, and Transfer Locator uniqueness are guaranteed only within that Namespace. No cross-Registry or global uniqueness guarantee is made.
+
+A verifier MUST bind every Registry record to the exact Registry deployment identity and Namespace. A replacement Registry deployment MUST have a distinct Registry reference and Namespace. It MUST NOT silently inherit the prior deployment's uniqueness guarantee.
+
+If the Ethereum Mainnet Registry is unavailable, clients MUST NOT automatically switch to another Registry and represent the new Registry as preserving the same uniqueness scope.
+
+### 17.4 Alternative Payment Options and Atomic Claim
+
+All `payment_options[]` in one Payment Intent are alternative ways to satisfy one Payment ID, not separate obligations and not cumulative installments. The Registry MUST permit at most one successful settlement claim for that Payment ID across all options.
+
+A claim MUST bind the Payment ID, Intent Hash, selected option identifier, and canonical Transfer Locator. The Registry MUST atomically enforce both Payment ID uniqueness and Transfer Locator uniqueness within the Namespace. A Transfer Locator MUST include its ChainRef and the chain-specific event/output locator required by the applicable Chain Profile.
+
+For account-model profiles, a transfer locator MUST identify a specific transfer event, not merely a transaction. For example, an EVM profile uses transaction hash plus log index; a TRON token-transfer profile uses transaction identifier plus the profile-defined event/log index. UTXO output locators are reserved for a future profile.
+
+If two different payment options are both paid, the second transfer MUST NOT be silently merged into the first settlement, treated as an additional installment, or automatically refunded by the protocol. It is a duplicate-payment or conflict case requiring merchant/customer handling outside the Registry's settlement semantics.
+
+### 17.5 Atomicity and Concurrency
+
+The Registry implementation MUST make the successful-claim transition atomic with respect to both uniqueness keys. Concurrent submissions that attempt to claim the same Payment ID or the same Transfer Locator MUST result in at most one successful state transition. A failed competing transaction MUST NOT leave a partial reservation or partially updated claim state.
+
+The Registry MUST reject a claim if the Payment ID is not in a claimable state, the Intent Hash or option reference does not match the registered commitment, the authority is not authorized, or either uniqueness key is already consumed. Reverted or rejected transactions MUST NOT be represented as successful claims.
+
+### 17.6 Claim Is a Declaration, Not Chain Verification
+
+Acceptance of a Settlement Claim proves only that an authorized Registry operation recorded a claim under the Registry's rules. It does not prove that the external transaction exists, succeeded, is final, matches the selected option, or is controlled by the merchant. Independent verification of the external transfer remains mandatory.
+
+### 17.7 Governance Disclosure
+
+Deployment Authority, Administrative Authority, Protocol Authority, and Merchant Registry Authority MUST be treated as distinct roles. A role MUST NOT be inferred from another role's existence. The deployment manifest MUST enumerate every privileged capability, its controlling account or mechanism, upgrade/pause/recovery powers, and any timelock or veto constraints. An immutable contract can constrain upgrade powers but does not by itself establish decentralization or eliminate deployment, key, governance, or protocol-authority trust assumptions.
+

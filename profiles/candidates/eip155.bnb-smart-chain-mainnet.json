@@ -1,0 +1,57 @@
+{
+  "profile_id": "eip155.bnb-smart-chain-mainnet",
+  "profile_version": "0.1.0",
+  "status": "candidate",
+  "network_name": "BNB Smart Chain Mainnet",
+  "chain_ref": "eip155:56",
+  "network_identity": {
+    "namespace": "eip155",
+    "chain_id": 56,
+    "genesis_hash": null,
+    "identity_verification": "partially_verified"
+  },
+  "transaction_format": {
+    "display_encoding": "0x-prefixed hexadecimal",
+    "raw_length_bytes": 32,
+    "prefix": "0x",
+    "execution_status_source": "transaction receipt status; exact evidence rules unresolved"
+  },
+  "address_format": {
+    "display_encoding": "0x-prefixed hexadecimal",
+    "canonical_form": "20-byte address; checksum/display policy to be frozen",
+    "checksum_rule": "unresolved; verifier comparison must use decoded 20-byte value",
+    "raw_length_bytes": 20,
+    "network_prefix": null
+  },
+  "event_model": {
+    "model": "EVM transaction receipt logs",
+    "canonical_collection": "transaction receipt logs array",
+    "event_index_semantics": "zero-based ordinal in the transaction receipt logs array; not block-global logIndex",
+    "failed_execution_event_handling": "failed transaction cannot satisfy payment; exact receipt/log validation profile pending"
+  },
+  "finality_profile": {
+    "mechanism": null,
+    "acceptance_rule": null,
+    "reorg_handling": null,
+    "status": "research_required"
+  },
+  "evidence_requirements": {
+    "minimum_evidence_level": null,
+    "minimum_source_independence_level": null,
+    "minimum_distinct_verified_operator_count": null,
+    "required_artifacts": [
+      "transaction",
+      "receipt",
+      "containing block reference",
+      "selected log and raw topics/data"
+    ]
+  },
+  "open_items": [
+    "Verify and freeze genesis block hash from authoritative independent sources.",
+    "Define exact EVM transaction/receipt/block consistency checks and proof limitations.",
+    "Select and justify finality rule, including reorganization handling and reassessment.",
+    "Freeze recipient canonical string and checksum policy for CP-RC-1.",
+    "Define supported native/token Asset Profiles, contract addresses, decimals, and transfer semantics.",
+    "Define source-independence thresholds and required evidence artifacts."
+  ]
+}

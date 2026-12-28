@@ -1112,3 +1112,16 @@ The protocol-level Transfer Locator MUST include `chain_ref`, `locator_type`, an
 ### 16.6 Support Claims
 
 A profile marked candidate, draft, or experimental MUST NOT be presented as a supported production network. Verifiers MUST reject unsupported or unknown profile versions explicitly rather than guessing network parameters.
+
+
+---
+
+## 17. Normative Reconciliation Addendum — Canonical Recipient Representation
+
+Each Chain Profile MUST define the exact canonical string representation and validation procedure for recipient addresses used in Address Binding. This MUST specify accepted alphabet/encoding, case rules, checksum validation where applicable, network/version prefix handling, whitespace rejection, and conversion from display form to canonical form. A verifier MUST reject a recipient that is not canonical under the referenced Chain Profile; it MUST NOT silently normalize a signed Intent.
+
+The Payment Intent's `recipient_commitment` MUST be computed using CP-RC-1 as defined by CCP-SPEC-005 Section 17. The commitment binds the exact ChainRef and canonical recipient string. AssetRef is excluded so the Registry reservation prevents reuse of the same chain/address for a different Payment ID across assets. Each candidate Chain Profile MUST publish canonical-recipient and RecipientCommitment test vectors before it can be frozen.
+
+A Registry MAY store and enforce the 32-byte RecipientCommitment without parsing chain-specific recipient syntax. The Independent Verifier remains responsible for validating the canonical recipient and recomputing the commitment. A mismatch MUST prevent VERIFIED. This separation does not imply that the Registry has independently validated an external payment-chain address.
+
+The v0.1 baseline remains account-model only. UTXO output scripts and output indices require a separate future profile and MUST NOT be represented as supported by these address rules.

@@ -51,16 +51,7 @@ A Chain Profile does not:
 
 ## 1.4 Initial Network Scope
 
-The proposed CloudChainPay v0.1 baseline uses:
-
-- Blockchain: TRON Mainnet.
-- Native chain reference: TRON Mainnet.
-- Token standard: TRC-20.
-- Initial payment asset: USDT on TRON.
-- Transaction evidence: TRON transaction and event data.
-- Finality evaluation: A formally specified TRON finality profile.
-
-These parameters are proposed design choices and MUST NOT be interpreted as evidence of completed implementation or production support.
+The initial Registry Host target is Ethereum Mainnet. Payment networks are independent of the Registry Host. Initial payment-network candidates are TRON Mainnet, Ethereum Mainnet, and BNB Smart Chain Mainnet. These candidates are not production-supported until their exact Chain, Asset, Binding, and Finality Profiles have been verified and frozen. No token contract, decimal precision, or finality threshold is frozen by this section.
 
 # 2. Core Design Principles
 

@@ -83,6 +83,7 @@ class SchemaTests(unittest.TestCase):
     def test_valid_evidence_source_record(self):
         sample = {
             "source_record_version": "0.1",
+            "source_record_id": "source-record-a",
             "source_id": "rpc-endpoint-a",
             "operator_id": "operator-a",
             "operator_identity_verified": True,
@@ -100,6 +101,7 @@ class SchemaTests(unittest.TestCase):
     def test_evidence_source_schema_rejects_unsubstantiated_operator_or_s3(self):
         sample = {
             "source_record_version": "0.1",
+            "source_record_id": "source-record-invalid",
             "source_id": "rpc-endpoint-a",
             "operator_identity_verified": True,
             "source_type": "RPC_PROVIDER",

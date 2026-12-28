@@ -164,8 +164,8 @@ def decode_registry_log(log, expected_registry_address, expected_chain_id):
     if not isinstance(log_address, str) or not _ADDRESS.fullmatch(log_address) or log_address.lower() != registry_address:
         raise ValueError("Registry log address does not match the expected contract")
 
-    if log.get("removed") is True:
-        raise ValueError("removed/reorged Registry log is not acceptable evidence")
+    if "removed" in log and log["removed"] is not False:
+        raise ValueError("removed/reorged or malformed Registry log is not acceptable evidence")
     block_hash = log.get("blockHash")
     transaction_hash = log.get("transactionHash")
     if not isinstance(block_hash, str) or not _HASH32.fullmatch(block_hash):
@@ -215,4 +215,37 @@ def decode_registry_log(log, expected_registry_address, expected_chain_id):
     }
     result.update(indexed)
     result.update(decoded_data)
+    if event_name == "PaymentIntentReplacementLinked":
+        if result["link_block_number"] != block_number:
+            raise ValueError("replacement link block number does not match the containing log block")
+    if event_name == "MerchantAuthorityRotated":
+        result["authority_address"] = result["new_authority"]
+    elif event_name == "MerchantAuthorityRevoked":
+        result["authority_address"] = result["previous_authority"]
+    return result
+
+
+def bind_registry_identity_event(decoded_event, registry_namespace_id):
+    """Attach the independently read Namespace ID and normalize identity-event state."""
+    if not isinstance(decoded_event, dict):
+        raise TypeError("decoded Registry event must be an object")
+    if (
+        not isinstance(registry_namespace_id, str)
+        or not re.fullmatch(r"[0-9a-f]{64}", registry_namespace_id)
+        or registry_namespace_id == "0" * 64
+    ):
+        raise ValueError("registry_namespace_id must be non-zero 32-byte lowercase hex")
+    event_type = decoded_event.get("event_type")
+    if event_type not in {
+        "MerchantAuthorityRegistered",
+        "MerchantAuthorityRotated",
+        "MerchantIdentityRecordUpdated",
+        "MerchantAuthorityRevoked",
+    }:
+        raise ValueError("event is not a Merchant Identity Registry event")
+    result = dict(decoded_event)
+    result["registry_namespace_id"] = registry_namespace_id
+    result["authority_status"] = (
+        "REVOKED" if event_type == "MerchantAuthorityRevoked" else "ACTIVE"
+    )
     return result

@@ -2,7 +2,7 @@ import copy
 import unittest
 
 from reference.registry_encoding import keccak256
-from reference.registry_events import bind_registry_identity_event, decode_registry_log, verify_registry_log_in_receipt
+from reference.registry_events import bind_registry_identity_event, decode_registry_log, verify_registry_log_in_receipt, verify_registry_log_in_receipt
 
 
 REGISTRY = "0x" + "12" * 20
@@ -319,6 +319,55 @@ class RegistryEventDecoderTests(unittest.TestCase):
         )
         with self.assertRaises(ValueError):
             self.decode(log)
+
+
+    def test_registry_log_must_match_successful_transaction_receipt(self):
+        log = make_log("PaymentExpired(bytes32)", indexed=("0x" + "11" * 32,))
+        receipt = {
+            "status": "0x1",
+            "transactionHash": TX_HASH,
+            "blockHash": BLOCK_HASH,
+            "blockNumber": "0x10",
+            "logs": [log],
+        }
+        decoded = verify_registry_log_in_receipt(log, receipt, REGISTRY, 1)
+        self.assertEqual(decoded["event_type"], "PaymentExpired")
+
+    def test_registry_log_rejects_failed_transaction_receipt(self):
+        log = make_log("PaymentExpired(bytes32)", indexed=("0x" + "11" * 32,))
+        receipt = {
+            "status": "0x0",
+            "transactionHash": TX_HASH,
+            "blockHash": BLOCK_HASH,
+            "blockNumber": "0x10",
+            "logs": [log],
+        }
+        with self.assertRaises(ValueError):
+            verify_registry_log_in_receipt(log, receipt, REGISTRY, 1)
+
+    def test_registry_log_must_appear_exactly_once_in_receipt(self):
+        log = make_log("PaymentExpired(bytes32)", indexed=("0x" + "11" * 32,))
+        receipt = {
+            "status": "0x1",
+            "transactionHash": TX_HASH,
+            "blockHash": BLOCK_HASH,
+            "blockNumber": "0x10",
+            "logs": [],
+        }
+        with self.assertRaises(ValueError):
+            verify_registry_log_in_receipt(log, receipt, REGISTRY, 1)
+
+    def test_registry_log_and_receipt_transaction_hash_must_match(self):
+        log = make_log("PaymentExpired(bytes32)", indexed=("0x" + "11" * 32,))
+        receipt = {
+            "status": "0x1",
+            "transactionHash": "0x" + "ee" * 32,
+            "blockHash": BLOCK_HASH,
+            "blockNumber": "0x10",
+            "logs": [log],
+        }
+        with self.assertRaises(ValueError):
+            verify_registry_log_in_receipt(log, receipt, REGISTRY, 1)
 
 
 if __name__ == "__main__":

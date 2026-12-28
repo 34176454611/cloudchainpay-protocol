@@ -51,8 +51,11 @@ def resolve_asset_profile(profiles, asset_ref, chain_ref, require_frozen=True):
             raise ProfileResolutionError("non-frozen Asset Profile is not eligible for production verification")
         if profile.get("open_items") != []:
             raise ProfileResolutionError("frozen Asset Profile must have no open items")
-        if not isinstance(profile.get("transfer_event"), dict):
-            raise ProfileResolutionError("frozen Asset Profile must define a transfer event")
+        if profile.get("asset_standard") not in ("erc20", "trc20"):
+            raise ProfileResolutionError("v0.1 frozen Asset Profiles are limited to reviewed ERC-20/TRC-20 tokens")
+        transfer_event = profile.get("transfer_event")
+        if not isinstance(transfer_event, dict) or not isinstance(transfer_event.get("signature"), str):
+            raise ProfileResolutionError("frozen Asset Profile must define an exact transfer event signature")
         semantics = profile.get("transfer_semantics")
         if not isinstance(semantics, dict) or semantics.get("fee_on_transfer") == "unresolved" or semantics.get("rebasing") == "unresolved":
             raise ProfileResolutionError("frozen Asset Profile has unresolved transfer semantics")

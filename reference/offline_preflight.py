@@ -25,6 +25,7 @@ from reference.verification_report import REQUIRED_PREDICATES, derive_final_stat
 
 EXTERNAL_PREDICATES = (
     "merchant_identity",
+    "receipt_issuer_authorization",
     "registry_registration",
     "transfer_execution",
     "transfer_event",
@@ -171,7 +172,7 @@ def preflight_receipt_package(
         "reason_details": reasons,
         "limitations": [
             "Offline package preflight only; not a complete Independent Verifier.",
-            "Merchant identity and historical key authorization are not evaluated.",
+            "Merchant identity and Receipt Issuer key authorization/history are not evaluated.",
             "No live RPC, transaction authenticity, Registry state, uniqueness history, or finality is evaluated.",
             "No source-provider topology or source independence is established.",
             "This operation MUST NOT return VERIFIED.",

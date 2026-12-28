@@ -3,6 +3,8 @@ import unittest
 
 from reference.profile_resolution import (
     ProfileResolutionError,
+    compute_asset_profile_hash,
+    compute_chain_profile_hash,
     resolve_asset_profile,
     resolve_chain_profile,
 )
@@ -15,7 +17,6 @@ class AssetProfileResolutionTests(unittest.TestCase):
             "profile_version": "0.1.0",
             "status": "frozen",
             "chain_ref": "eip155:1",
-            "asset_standard": "erc20",
             "asset_identifier": "0x" + "11" * 20,
             "asset_standard": "erc20",
             "decimals": 6,
@@ -26,6 +27,7 @@ class AssetProfileResolutionTests(unittest.TestCase):
         self.asset_ref = {
             "profile_id": "asset.usdc.ethereum",
             "profile_version": "0.1.0",
+            "profile_hash": compute_asset_profile_hash(self.profile),
             "standard": "erc20",
             "identifier": "0x" + "11" * 20,
             "decimals": 6,
@@ -40,8 +42,10 @@ class AssetProfileResolutionTests(unittest.TestCase):
     def test_candidate_profile_is_not_production_eligible(self):
         candidate = copy.deepcopy(self.profile)
         candidate["status"] = "candidate"
+        ref = copy.deepcopy(self.asset_ref)
+        ref["profile_hash"] = compute_asset_profile_hash(candidate)
         with self.assertRaises(ProfileResolutionError):
-            resolve_asset_profile([candidate], self.asset_ref, "eip155:1")
+            resolve_asset_profile([candidate], ref, "eip155:1")
 
     def test_chain_standard_identifier_and_decimals_are_bound(self):
         for field, value in [
@@ -70,8 +74,10 @@ class AssetProfileResolutionTests(unittest.TestCase):
     def test_unverified_decimals_are_rejected(self):
         profile = copy.deepcopy(self.profile)
         profile["decimals"] = None
+        ref = copy.deepcopy(self.asset_ref)
+        ref["profile_hash"] = compute_asset_profile_hash(profile)
         with self.assertRaises(ProfileResolutionError):
-            resolve_asset_profile([profile], self.asset_ref, "eip155:1")
+            resolve_asset_profile([profile], ref, "eip155:1")
 
     def test_boolean_decimals_are_rejected(self):
         changed = copy.deepcopy(self.asset_ref)
@@ -114,7 +120,11 @@ class AssetProfileResolutionTests(unittest.TestCase):
             },
             "open_items": [],
         }
-        ref = {"profile_id": "chain.test.ethereum", "profile_version": "0.1.0"}
+        ref = {
+            "profile_id": "chain.test.ethereum",
+            "profile_version": "0.1.0",
+            "profile_hash": compute_chain_profile_hash(profile),
+        }
         self.assertIs(resolve_chain_profile([profile], ref, "eip155:1"), profile)
 
     def test_candidate_chain_profile_is_not_production_eligible(self):
@@ -124,7 +134,11 @@ class AssetProfileResolutionTests(unittest.TestCase):
             "status": "candidate",
             "chain_ref": "eip155:1",
         }
-        ref = {"profile_id": "chain.test.ethereum", "profile_version": "0.1.0"}
+        ref = {
+            "profile_id": "chain.test.ethereum",
+            "profile_version": "0.1.0",
+            "profile_hash": compute_chain_profile_hash(profile),
+        }
         with self.assertRaises(ProfileResolutionError):
             resolve_chain_profile([profile], ref, "eip155:1")
 
@@ -143,7 +157,11 @@ class AssetProfileResolutionTests(unittest.TestCase):
             },
             "open_items": [],
         }
-        ref = {"profile_id": "chain.test.ethereum", "profile_version": "0.1.1"}
+        ref = {
+            "profile_id": "chain.test.ethereum",
+            "profile_version": "0.1.1",
+            "profile_hash": compute_chain_profile_hash(profile),
+        }
         with self.assertRaises(ProfileResolutionError):
             resolve_chain_profile([profile], ref, "eip155:1")
         ref["profile_version"] = "0.1.0"

@@ -1360,7 +1360,6 @@ These adapters intentionally do not combine observations from multiple endpoints
 
 The adapters are evidence-normalization components, not production finality verifiers. Candidate Chain Profiles remain ineligible under production policy until network identity, event semantics, finality acceptance, and source-independence requirements have been reviewed and frozen. A downstream verifier MUST NOT upgrade these outputs to VERIFIED solely because a transfer candidate was decoded.
 
-
 ## 24. Multi-source RPC evidence comparison (non-promoting)
 
 The helper `reference/rpc_corroboration.py` compares caller-assembled evidence snapshots from at least two distinct source identifiers and endpoint origins. Each snapshot commits to the exact ChainRef, transaction ID, block reference, and ordered decoded candidate set. Canonical JSON plus a domain-separated SHA-256 commitment makes comparison deterministic; any payload difference yields CONFLICT. The helper never chooses a majority result or discards a conflicting provider.

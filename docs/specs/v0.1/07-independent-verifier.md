@@ -1359,3 +1359,12 @@ For TRON, the adapter requires a `/wallet/gettransactionbyid` observation and a 
 These adapters intentionally do not combine observations from multiple endpoints into an independence claim. Their output is E1 with source independence UNKNOWN. An EVM receipt/block relationship returned by one RPC provider is not a cryptographic inclusion proof. A TRON solidified-endpoint response is a provider assertion, not an independently authenticated consensus proof. The adapter therefore always sets `finality_satisfied=false`; EVM finality remains UNRESOLVED and TRON is labeled SOLIDIFIED_ENDPOINT_SIGNAL_ONLY.
 
 The adapters are evidence-normalization components, not production finality verifiers. Candidate Chain Profiles remain ineligible under production policy until network identity, event semantics, finality acceptance, and source-independence requirements have been reviewed and frozen. A downstream verifier MUST NOT upgrade these outputs to VERIFIED solely because a transfer candidate was decoded.
+
+
+## 24. Multi-source RPC evidence comparison (non-promoting)
+
+The helper `reference/rpc_corroboration.py` compares caller-assembled evidence snapshots from at least two distinct source identifiers and endpoint origins. Each snapshot commits to the exact ChainRef, transaction ID, block reference, and ordered decoded candidate set. Canonical JSON plus a domain-separated SHA-256 commitment makes comparison deterministic; any payload difference yields CONFLICT. The helper never chooses a majority result or discards a conflicting provider.
+
+Source independence is assessed separately using the existing S0/S1/S2/S3 rules and the supplied Evidence Source Records. Different URLs alone do not establish different operators. Missing or unverified operator identity remains UNKNOWN; a common verified operator remains S1; distinct verified direct-node operators without documented infrastructure separation are at most S2. S3 still requires independently documented infrastructure and completed dependency review.
+
+This is deliberately a comparison primitive, not an evidence-assurance promotion mechanism. Even when payloads match and caller-supplied records classify as S2 or S3, output assurance remains E1, `evidence_assurance_upgrade=false`, `promotion_eligible=false`, and `finality_satisfied=false`. The source records are provenance assertions, not authenticated operator attestations. Production E2 requires a separately reviewed provenance-authentication mechanism and a frozen policy; a matching response hash alone is insufficient.

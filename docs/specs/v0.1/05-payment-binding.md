@@ -520,3 +520,54 @@ The v0.1 design does not claim that the Registry contract independently verifies
 No production-ready Payment Binding implementation is claimed.
 
 ---
+
+
+**Document governance:** Status: Draft. Version: 0.1. Last Updated: 2026-12-28. Implementation Status: Specification draft; not production-ready.
+
+
+---
+
+## 16. Normative Reconciliation Addendum — Binding Profiles and Address Lifecycle
+
+**Status:** Draft normative clarification. This section controls over inconsistent earlier proposals.
+
+### 16.1 Payment Option Binding
+
+For v0.1, each Payment Intent `payment_options[]` entry MUST reference exactly one versioned Binding Profile. The profile MUST define the chain-specific recipient representation, asset scope, exact amount semantics, transfer-event locator semantics, uniqueness key, and the conditions under which a transfer is eligible for binding.
+
+The protocol-level binding model is separate from wallet implementation. A Binding Profile MUST NOT require a specific wallet vendor or imply that CloudChainPay derives or controls merchant private keys.
+
+### 16.2 Recipient Assignment and Uniqueness
+
+For Address Binding, the Registry MUST reserve the tuple `(ChainRef, AssetRef, canonical_recipient)` within its Namespace according to the profile's stated scope. A recipient reservation MUST remain historically visible and MUST NOT be released merely because an Intent expires, is cancelled, invalidated, or superseded.
+
+Where one Payment Intent contains alternative options on different chains, each option has its own chain-scoped recipient reservation. A recipient assigned to one option MUST NOT be silently reassigned to another Payment ID within the same Registry Namespace.
+
+### 16.3 Binding Profile Lifecycle
+
+A Binding Profile MUST define:
+- Profile identifier and immutable version.
+- Supported ChainRef and AssetRef formats.
+- Recipient canonicalization and validation.
+- Whether a recipient is unique per chain, asset, merchant, or Registry Namespace.
+- Assignment and activation conditions.
+- Expiration behavior and any late-claim boundary.
+- Cancellation, supersession, and terminal-state behavior.
+- Transfer locator format and event-selection rules.
+- Required evidence and finality policy references.
+
+A profile update MUST NOT retroactively change the meaning of an existing Payment Intent. Existing Intents remain bound to the profile version they reference.
+
+### 16.4 Wallet Derivation Is an Implementation Guide
+
+HD derivation path, account index allocation, key custody, address generation, address monitoring, and wallet recovery are wallet implementation concerns, not universal protocol-level requirements. An implementation guide MAY define deterministic derivation conventions, but MUST NOT imply that the protocol has access to seed phrases or private keys.
+
+A merchant implementation SHOULD maintain a durable mapping between Payment ID / option_id and the allocated recipient address, derivation metadata, and lifecycle state. Sensitive derivation paths or account metadata SHOULD be protected where their disclosure would weaken privacy or operational security.
+
+### 16.5 Consolidation and Fees
+
+Funds may later be consolidated from payment addresses to merchant treasury addresses by merchant-controlled wallet operations. Consolidation is not part of Payment Binding and MUST NOT alter the original transfer evidence or Payment ID. Network fees, sweeps, and treasury movements MUST NOT be counted as customer settlement unless they independently satisfy the original Payment Intent, which ordinary consolidation transfers do not.
+
+### 16.6 UTXO Extension Boundary
+
+The v0.1 baseline defines account-model transfer profiles. UTXO output binding is reserved for a future profile. A future UTXO profile will need to define transaction output index, output script/address normalization, spent-output semantics, and reorganization handling. This document does not claim v0.1 UTXO support.

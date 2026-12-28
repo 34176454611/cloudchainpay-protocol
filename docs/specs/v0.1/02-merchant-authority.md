@@ -218,7 +218,6 @@ The v0.1 protocol MUST NOT imply that a compromised or lost Registry Authority c
 
 The Ethereum Mainnet Registry contract address, deployment account, Registry Authority administration, upgradeability, pause authority, timelock, and emergency recovery configuration remain unresolved. This specification does not assert that a contract has been deployed or that any particular governance model is active.
 
-
 ## 15. Key Lifecycle State Separation
 
 The following key/authority lifecycles MUST be modeled independently. A single generic "merchant key status" MUST NOT be used for all roles.

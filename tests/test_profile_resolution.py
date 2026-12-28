@@ -114,8 +114,8 @@ class AssetProfileResolutionTests(unittest.TestCase):
                 "identity_verification": "verified",
                 "genesis_hash": "0x" + "ab" * 32,
                 "genesis_hash_observations": [
-                    {"source_url": "https://node-a.example/block/0", "observed_hash": "0x" + "ab" * 32},
-                    {"source_url": "https://node-b.example/block/0", "observed_hash": "0x" + "ab" * 32},
+                    {"source": "node-a", "source_url": "https://node-a.example/block/0", "observed_hash": "0x" + "ab" * 32},
+                    {"source": "node-b", "source_url": "https://node-b.example/block/0", "observed_hash": "0x" + "ab" * 32},
                 ],
             },
             "finality_profile": {

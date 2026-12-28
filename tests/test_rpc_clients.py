@@ -117,6 +117,11 @@ class RPCClientTests(unittest.TestCase):
         with self.assertRaises(RPCProtocolError):
             client.chain_id()
 
+    def test_evm_rpc_rejects_methods_outside_supported_namespaces(self):
+        client = EVMJSONRPCClient("https://rpc.example", "source-a", transport=FakeTransport())
+        with self.assertRaises(ValueError):
+            client.call("debug_traceTransaction", [])
+
     def test_evm_json_rpc_error_is_rejected_without_leaking_message(self):
         transport = FakeTransport({
             "jsonrpc": "2.0",

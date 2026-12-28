@@ -22,6 +22,7 @@ The suite covers deterministic protocol encodings and reference behavior. The cu
 - ZIP Receipt archive extraction with traversal, duplicate path, symlink, compression-ratio, entry-count, and file-size defenses.
 - Evidence-source pairwise/aggregate independence classification, separate from E1/E2/E3 evidence assurance.
 - In-memory Registry state-machine and uniqueness behavior.
+- Strict decoding of all v0.1 Registry EVM event layouts, including topic/data width checks, address padding, event enum decoding, expected contract address, and removed-log rejection.
 - Verification Report schema, mandatory predicate completeness, and deterministic final-status precedence.
 
 The Python suite validates deterministic local behavior. It does not authenticate live RPC responses, establish live chain inclusion or finality, prove DNS/domain control, authenticate deployed Registry state, establish real provider infrastructure independence, or replace a production verifier or security review.

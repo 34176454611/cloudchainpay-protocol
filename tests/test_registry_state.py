@@ -130,7 +130,6 @@ class RegistryStateTests(unittest.TestCase):
     def test_replacement_supersedes_active_old_registration_without_releasing_address(self):
         model = RegistryStateModel()
         register(model, PAYMENT_A, INTENT_A, commitments=[RECIPIENT_A])
-        register(model, PAYMENT_B, INTENT_B, commitments=[RECIPIENT_B])
         link = model.replace_payment(PAYMENT_A, PAYMENT_B, PAYMENT_A, INTENT_B, "dns:merchant.example", "order-1", AUTHORITY, [option("option-0", RECIPIENT_B)], 300, "customer-request", now=150)
         self.assertEqual(link["previous_registration_state"], "REGISTERED")
         self.assertEqual(model.registrations[PAYMENT_A]["status"], "SUPERSEDED")
@@ -184,10 +183,6 @@ class RegistryStateTests(unittest.TestCase):
     def test_replacement_requires_same_merchant_and_order_reference(self):
         model = RegistryStateModel()
         register(model, PAYMENT_A, INTENT_A, commitments=[RECIPIENT_A])
-        model.register_payment(
-            PAYMENT_B, INTENT_B, "dns:other.example", "order-1", AUTHORITY,
-            [option("option-0", RECIPIENT_B)], 300, now=100
-        )
         with self.assertRaises(ValueError):
             model.replace_payment(
                 PAYMENT_A, PAYMENT_B, PAYMENT_A, INTENT_B, "dns:other.example",

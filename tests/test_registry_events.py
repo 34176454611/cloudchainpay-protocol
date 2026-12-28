@@ -100,6 +100,54 @@ class RegistryEventDecoderTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             decode_registry_log(log, REGISTRY, 2**256)
 
+    def test_all_remaining_registry_event_layouts_decode(self):
+        cases = [
+            (
+                "MerchantIdentityRecordUpdated(bytes32,bytes32,bytes32,uint64,uint32)",
+                ("0x" + "01" * 32,),
+                ("0x" + "02" * 32, "0x" + "03" * 32, 4, 2),
+            ),
+            (
+                "PaymentRecipientReserved(bytes32,bytes32)",
+                ("0x" + "01" * 32, "0x" + "02" * 32),
+                (),
+            ),
+            (
+                "PaymentCancelled(bytes32,bytes32)",
+                ("0x" + "01" * 32,),
+                ("0x" + "02" * 32,),
+            ),
+            (
+                "PaymentSuperseded(bytes32,bytes32)",
+                ("0x" + "01" * 32, "0x" + "02" * 32),
+                (),
+            ),
+            (
+                "PaymentInvalidated(bytes32,bytes32)",
+                ("0x" + "01" * 32,),
+                ("0x" + "02" * 32,),
+            ),
+            (
+                "SettlementClaimInvalidated(bytes32,bytes32,bytes32)",
+                ("0x" + "01" * 32, "0x" + "02" * 32),
+                ("0x" + "03" * 32,),
+            ),
+        ]
+        for signature, indexed, data in cases:
+            with self.subTest(event=signature):
+                decoded = self.decode(make_log(signature, indexed=indexed, data=data))
+                self.assertEqual(decoded["event_type"], signature.split("(")[0])
+
+    def test_zero_block_and_transaction_hashes_are_rejected(self):
+        log = make_log("PaymentExpired(bytes32)", indexed=("0x" + "11" * 32,))
+        log["blockHash"] = "0x" + "00" * 32
+        with self.assertRaises(ValueError):
+            self.decode(log)
+        log = make_log("PaymentExpired(bytes32)", indexed=("0x" + "11" * 32,))
+        log["transactionHash"] = "0x" + "00" * 32
+        with self.assertRaises(ValueError):
+            self.decode(log)
+
     def test_wrong_registry_address_is_rejected(self):
         log = make_log("PaymentExpired(bytes32)", indexed=("0x" + "11" * 32,))
         with self.assertRaises(ValueError):

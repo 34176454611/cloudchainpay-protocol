@@ -18,6 +18,7 @@ from cryptography.hazmat.primitives.asymmetric.ed25519 import (
 )
 
 from reference.payment_id import derive_payment_id
+from reference.recipient_commitment import derive_recipient_commitment
 
 
 HASH_DOMAIN = b"CCP-INTENT-HASH-V1\x00"
@@ -136,6 +137,15 @@ def validate_intent_crypto_fields(intent):
         if not isinstance(option, dict) or not isinstance(option.get("option_id"), str):
             raise ValueError("each payment option must contain a string option_id")
         option_ids.append(option["option_id"])
+        chain_ref = option.get("chain_ref")
+        recipient = option.get("recipient")
+        commitment = option.get("recipient_commitment")
+        if not isinstance(chain_ref, str) or not isinstance(recipient, str):
+            raise ValueError("each payment option must contain chain_ref and recipient strings")
+        if not isinstance(commitment, str) or not re.fullmatch(r"[0-9a-f]{64}", commitment):
+            raise ValueError("recipient_commitment must be 64 lowercase hexadecimal characters")
+        if commitment != derive_recipient_commitment(chain_ref, recipient):
+            raise ValueError("recipient_commitment does not match ChainRef and canonical recipient")
     if len(option_ids) != len(set(option_ids)):
         raise ValueError("payment option identifiers must be unique")
     for field in ("issued_at", "expires_at"):

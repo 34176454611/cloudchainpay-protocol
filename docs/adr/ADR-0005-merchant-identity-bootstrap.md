@@ -74,6 +74,58 @@ Research Option A (on-chain DNSSEC proof verification) first because it is the c
 
 If on-chain DNSSEC verification is not viable, the maintainer must choose whether to change the Merchant ID namespace (Option C) or explicitly accept and govern a threshold-attestation trust model (Option B). Option D requires a material governance amendment. Option E must remain a deployment blocker.
 
+
+## Technical research update — 2026-12-28
+
+Option A is technically plausible, but its operational and governance consequences are more substantial than the initial alternatives table suggests.
+
+### On-chain DNSSEC feasibility
+
+ENS provides a production precedent for proving DNS TXT records on Ethereum with an on-chain DNSSEC oracle. Its documentation states that submitting an on-chain DNSSEC proof can require up to a few million gas and that not all top-level domains support DNSSEC. ENS also documents an off-chain proof-fetching path (CCIP Read) where the proof is still verified on-chain; the gateway is a data-availability dependency, not the cryptographic trust anchor.
+
+References:
+
+- ENS DNS registrar and DNSSEC overview: https://docs.ens.domains/registry/dns/
+- ENSIP-17 gasless DNS resolution: https://docs.ens.domains/ensip/17/
+- ENS DNSSEC oracle source: https://github.com/ensdomains/ens-contracts/tree/staging/contracts/dnssec-oracle
+
+### Root trust-anchor rollover is a critical immutable-contract problem
+
+The IANA root KSK rollover to KSK-2024 took effect on 11 October 2026. A verifier that continues to trust only the previous root KSK cannot validate the new root DNSKEY RRset. ENS's earlier DNSSEC oracle had fixed trust anchors and could no longer validate proofs after the old key stopped signing; ENS therefore proposed replacing the oracle/registrar and introducing DAO-updatable anchors.
+
+References:
+
+- IANA DNSSEC trust anchors and rollover schedule: https://www.iana.org/dnssec/files
+- ENS proposal for the 2026 root KSK rollover: https://docs.ens.domains/dao/proposals/7.13/
+- ENS proposal discussion and deployment details: https://discuss.ens.domains/t/executable-upgrade-dnssec-oracle-and-registrar-fro-the-2026-root-ksk-rollover/22497
+
+This is directly relevant to ADR-0004. A fixed trust anchor in an immutable CloudChainPay Registry would eventually become stale. Replacing the Registry would create a new Namespace and would not inherit the old Merchant ID/payment uniqueness state. Allowing an administrator or DAO to update anchors would conflict with the accepted no-global-admin/no-upgrade model.
+
+### RFC 5011 as a possible non-admin rollover mechanism
+
+RFC 5011 defines automated DNSSEC trust-anchor updates, including a 30-day add hold-down (or the original TTL expiry, if longer), repeated validated observations, and revocation handling. A deterministic, permissionless on-chain implementation could in principle encode this state machine into immutable bytecode instead of relying on a mutable administrator.
+
+Reference: https://www.rfc-editor.org/rfc/rfc5011.html
+
+This is a research candidate, not a completed design. The contract would need to authenticate the full DNSSEC chain, preserve validated DNSKEY RRset observations and their ordering, enforce hold-down rules, support the required DNSSEC algorithms/digests, and define failure behavior for trust-anchor compromise, algorithm deprecation, and exceptional root-key recovery. Chain timestamps alone do not prove that a resolver observed two independent DNSKEY RRsets; the proof format and replay rules must be specified and tested.
+
+### Cryptographic gas improvements do not remove the whole problem
+
+Ethereum's P-256 precompile materially reduces the cost of P-256 signature verification, and ENS has integrated it into DNSSEC work. This does not establish that all DNSSEC algorithms used by the root and delegated zones are cheap or supported. RSA verification, RRset parsing, chain-of-trust processing, proof size, and total transaction gas still require measurements against the exact supported algorithm set.
+
+References:
+
+- ENS discussion of EIP-7951 and DNSSEC verification: https://discuss.ens.domains/t/updating-dnssec-verification-with-eip-7951/21754
+- ENS 2026 DNSSEC proposal's supported algorithm and trust-anchor details: https://discuss.ens.domains/t/pq-guidance-for-v2-native-dnssec-implementation/22570
+
+### Identity-profile mismatch
+
+The current v0.1 Merchant Identity Record requires both HTTPS and DNS TXT challenge evidence. An on-chain DNSSEC proof authenticates DNS records; it does not by itself validate an HTTPS/TLS response. The maintainer must decide whether HTTPS remains a separate off-chain verifier predicate, whether the bootstrap proof is DNSSEC-only, or whether a different challenge protocol is adopted. The two methods MUST NOT be described as jointly verified by a DNSSEC proof alone.
+
+### Preliminary conclusion
+
+Option A remains the most compatible research direction for a permissionless DNS Merchant ID, but it is not ready for acceptance. A concrete prototype must demonstrate: current root trust-anchor initialization; RFC 5011-compatible rollover without an administrator; exact TXT challenge binding to Merchant ID, Registry Namespace, and Registry Authority; supported DNSSEC algorithm coverage; measured worst-case gas; front-running/replay resistance; and independent verifier reproduction. If any of these cannot be achieved under ADR-0004, the maintainer must choose a different identity namespace or explicitly revise the governance model. The current first-come-first-served implementation remains a deployment blocker.
+
 ## Decision record
 
 No option is accepted by this ADR. The current first-come-first-served contract MUST NOT be deployed as a production Registry while this issue remains unresolved. The implementation and tests intentionally preserve the observed squatting behavior so it remains visible rather than being mistaken for a solved problem.

@@ -520,7 +520,6 @@ The Registry records merchant-authorized registration and claim declarations. It
 
 The initial payment-network candidates are TRON Mainnet, Ethereum Mainnet, and BNB Smart Chain Mainnet. Candidate status is not production support. v0.1 defines account-model profiles only; UTXO support is reserved for a future profile. Exact network anchors, asset contract addresses, decimals, and finality parameters remain open until independently verified and frozen.
 
-
 ---
 
 ## 16. Proposed Governance Profile — Pending ADR-0004 Approval

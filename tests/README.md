@@ -18,7 +18,8 @@ The suite covers deterministic protocol encodings and reference behavior. The cu
 - Direct `decimals()` evidence decoding and source-corroboration policy checks using caller-supplied records.
 - Offline EVM ERC-20 and TRON TRC-20 Transfer event decoding against supplied receipt snapshots.
 - Receipt Content Hash, detached Ed25519 issuer attestation, manifest byte integrity, path safety, and revision-chain consistency.
-- Offline Receipt preflight, including Receipt JSON Schema validation, Intent and issuer signatures, exact profile resolution, manifest verification, tamper rejection, and the requirement that offline preflight never returns `VERIFIED`.
+- Offline Receipt preflight, including strict raw JSON parsing, Receipt/Intent JSON Schema validation, Intent and issuer signatures, exact profile resolution, manifest verification, tamper rejection, and the requirement that offline preflight never returns `VERIFIED`.
+- ZIP Receipt archive extraction with traversal, duplicate path, symlink, compression-ratio, entry-count, and file-size defenses.
 - Evidence-source pairwise/aggregate independence classification, separate from E1/E2/E3 evidence assurance.
 - In-memory Registry state-machine and uniqueness behavior.
 - Verification Report schema, mandatory predicate completeness, and deterministic final-status precedence.

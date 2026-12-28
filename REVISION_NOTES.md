@@ -232,3 +232,16 @@ Extended the Registry interface and immutable draft implementation to store the 
 Added `foundry.toml` and `test/CloudChainPayRegistryV0_1.t.sol`. CI now installs Foundry and executes EVM tests for identity record version anchoring, authority rotation/revocation, recipient and locator reservation permanence, settlement claim invalidation, exclusive expiry, active/expired replacement, and atomic rollback when replacement registration fails. The suite also includes three fuzz properties and a Namespace separation check; CI runs 512 fuzz cases per fuzz test. This remains limited coverage, not exhaustive invariant testing, formal verification, gas review, or independent audit.
 
 The first expanded Foundry run passed: GitHub Actions [52307231095](https://github.com/34176454611/cloudchainpay-protocol/actions/runs/52307231095) completed with 158 Python tests, all JavaScript known-answer vectors, JSON syntax, Solidity 0.8.24 compilation, 13 EVM tests, 512 fuzz runs each for Payment ID, Recipient Commitment, and Transfer Locator uniqueness (1,536 fuzz cases total), and Markdown lint. No live network verification, audit, or deployment is implied.
+
+
+## P1 — Receipt schema enforcement in offline preflight
+
+The offline Receipt preflight now validates the complete top-level Receipt envelope against `schemas/payment-receipt.schema.json` with Draft 2020-12 and format checking before cryptographic processing. Structural violations are reported as Receipt integrity failures; tests cover unknown top-level fields and invalid timestamps. This remains offline package validation and does not authenticate live identity, Registry, chain inclusion, finality, or source independence.
+
+## P1 — Registry adversarial regression coverage
+
+Expanded Foundry tests to reject unauthorized mutation and claims, duplicate option identifiers, and payment-option arrays above the protocol's 16-option bound. Added an explicit test demonstrating the current first-registrar Merchant ID squatting behavior so the deployment blocker cannot be mistaken for a solved control. The 17-test Foundry suite and three 512-run fuzz properties passed in GitHub Actions run [52313628141](https://github.com/34176454611/cloudchainpay-protocol/actions/runs/52313628141). This is not an independent audit or formal verification.
+
+## P1 — Repository documentation reconciliation
+
+Reconciled the root README, Registry implementation guide, and test guide with the current repository contents and validation boundaries. In particular, the docs now distinguish the Solidity interface from the first-pass implementation and identify the non-recoverable Merchant ID bootstrap squatting risk as a deployment blocker.

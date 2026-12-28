@@ -529,4 +529,3 @@ The current immutable Registry draft is first-come-first-served for initial Merc
 ### 16.6 Reference Implementation Boundary
 
 `reference/merchant_identity.py` implements CP-MID-1, Identity Record JCS hashing, Identity Anchor signature verification, contiguous record-history validation, key lifecycle checks, authority-epoch checks, and comparison against a caller-supplied normalized Registry event. It does not fetch DNS/HTTPS evidence, authenticate TLS/DNS responses, authenticate Registry logs or finality, validate public-suffix status, or establish legal identity. Those remain Independent Verifier responsibilities.
-

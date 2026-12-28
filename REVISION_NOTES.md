@@ -198,3 +198,7 @@ The signed `chain_profile_ref` and `asset_ref` now include a 32-byte lowercase-h
 ## P1 — Offline Receipt package preflight
 
 Added `reference/offline_preflight.py` to compose local Intent parsing and cryptographic checks, merchant signature verification, exact signed Chain/Asset Profile content-hash resolution, Receipt issuer attestation, Evidence Manifest byte integrity, and supplied Receipt revision history. It deliberately leaves identity, live chain, Registry, uniqueness, finality, evidence assurance, and source-independence predicates INDETERMINATE and MUST NOT return VERIFIED. Synthetic integration tests cover local success, tampering, missing evidence, and the non-success boundary.
+
+## P1 — Independent JavaScript CP-TL-1 implementation
+
+Added `interop/javascript/transfer-locator.mjs` and a Node.js known-answer runner for the EVM account-event CP-TL-1 vector. CI now reproduces the exact tagged preimage and SHA-256 locator hash in Python and JavaScript. UTXO remains future-only and is not claimed as v0.1 support.

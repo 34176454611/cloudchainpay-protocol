@@ -422,7 +422,7 @@ class MerchantIdentityTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "absent from the identity snapshot"):
             authorize_intent_signature(intent, envelope, [record])
 
-    def test_intent_signature_rejects_key_not_yet_valid(self):
+    def test_intent_signature_requires_identity_snapshot_at_or_before_issued_at(self):
         from reference.intent_crypto import create_signature_envelope
         from reference.merchant_identity import authorize_intent_signature
         from reference.payment_id import derive_payment_id
@@ -436,12 +436,12 @@ class MerchantIdentityTests(unittest.TestCase):
             "2026-12-28T00:08:00Z",
         )
         intent = copy.deepcopy(VECTOR["intent"])
-        intent["issued_at"] = "2026-12-28T00:09:00Z"
+        intent["issued_at"] = "2026-12-28T00:06:00Z"
         intent["payment_id"] = derive_payment_id(
             intent["merchant_id"], intent["order_reference"], bytes.fromhex(intent["order_nonce"])
         )
         envelope = create_signature_envelope(intent, "merchant-key-1", private_seed)
-        with self.assertRaisesRegex(ValueError, "not yet valid"):
+        with self.assertRaisesRegex(ValueError, "no anchor-signed Merchant Identity snapshot"):
             authorize_intent_signature(intent, envelope, [record])
 
     def test_superseded_key_remains_authorized_before_effective_time(self):

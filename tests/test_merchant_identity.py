@@ -133,7 +133,12 @@ class MerchantIdentityTests(unittest.TestCase):
             changed = copy.deepcopy(self.record1)
             changed["registry_authority"][field] = value
             with self.subTest(field=field):
-                with self.assertRaisesRegex(ValueError, "must not be zero"):
+                expected_message = (
+                    "must not be zero"
+                    if field == "registry_namespace_id"
+                    else "must not be the zero address"
+                )
+                with self.assertRaisesRegex(ValueError, expected_message):
                     validate_identity_record(changed)
 
     def test_identity_record_signature_detects_tampering(self):

@@ -1308,3 +1308,21 @@ A valid Replacement Link Record establishes only the Registry's replacement decl
 A verifier MUST NOT return a unique successful match merely because one candidate currently satisfies the configured evidence and finality thresholds when another matching candidate remains unresolved and could still become eligible. In that case, the result MUST remain INDETERMINATE until the unresolved candidate is excluded or resolved under the applicable Chain and Finality Profiles. If multiple candidates are already eligible, the result MUST be AMBIGUOUS or CONFLICT as applicable.
 
 The in-memory helper in `reference/verifier.py` now applies this conservative rule: an unresolved matching candidate prevents a MATCHED result even if another matching candidate is eligible. MATCHED is a local matching-model result only; it is not the protocol-level VERIFIED conclusion and does not imply signature, identity, Registry, Receipt, or live chain verification.
+
+## 21. Normative Reconciliation Addendum — Verification Report Schema and Status Precedence
+
+The machine-readable Verification Report structure is defined by `schemas/verification-report.schema.json`. A report MUST identify its Payment ID, protocol version, verification policy, exact Registry Namespace, final status, predicate results, reason codes, observation time, verifier implementation, and known limitations. Where applicable it SHOULD also identify the exact Chain, Asset, and Finality Profile versions, Transfer Locator, evidence assurance level, source-independence assessment, and verified operator count.
+
+The mandatory predicate set for the v0.1 bounded conclusion is: Intent structure, Payment ID, Intent Hash, merchant signature, merchant identity, Registry registration, transfer execution, transfer event, Asset Profile, Payment Binding, Settlement Claim, uniqueness, finality, evidence assurance, source independence, and Receipt integrity. Missing mandatory predicate results MUST prevent VERIFIED.
+
+The deterministic status precedence is:
+
+1. Any established mandatory predicate failure: REJECTED.
+2. Otherwise, any material contradictory evidence: CONFLICT.
+3. Otherwise, multiple unresolved eligible candidates: AMBIGUOUS.
+4. Otherwise, a required unsupported feature or profile: UNSUPPORTED.
+5. Otherwise, a valid candidate awaiting required finality: PENDING.
+6. Otherwise, missing, unavailable, or insufficient evidence: INDETERMINATE.
+7. VERIFIED only when every mandatory predicate is PASS.
+
+This ordering does not permit an unsupported or incomplete check to be treated as PASS. The reference helper `reference/verification_report.py` implements the status precedence and deterministic predicate snapshot normalization; it does not perform the predicates themselves.

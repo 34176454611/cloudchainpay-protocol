@@ -1160,3 +1160,74 @@ A portable receipt cannot guarantee permanent truth or permanent data availabili
 CloudChainPay therefore treats the Payment Receipt as a portable evidence package, not as an authoritative declaration that replaces independent verification.
 
 ---
+
+
+**Document governance:** Status: Draft. Version: 0.1. Last Updated: 2026-12-28. Implementation Status: Specification draft; not production-ready.
+
+
+---
+
+## 17. Normative Reconciliation Addendum — Receipt Trust and Provenance
+
+**Status:** Draft normative clarification. This section controls over inconsistent illustrative examples elsewhere in this document.
+
+### 17.1 Three Distinct Trust Layers
+
+A Receipt MUST distinguish three independent layers:
+
+1. **Underlying Evidence:** Original or independently retrievable Payment Intent bytes, merchant signature, chain transaction/event data, Registry records/proofs, identity history, and finality evidence.
+2. **Receipt Integrity Commitment:** A deterministic Receipt Content Hash over the canonical receipt content, excluding the content-hash field itself and excluding the detached issuer-signature envelope. The exact canonicalization and field-exclusion rules MUST be fixed by the receipt serialization profile and test vectors.
+3. **Receipt Issuer Attestation:** A signature by a separately identified Receipt Issuer Key over a domain-separated commitment to the Receipt Content Hash and receipt format version.
+
+A valid issuer signature proves only that the corresponding issuer key signed the committed receipt content. It does not prove the factual correctness, completeness, or finality of underlying evidence.
+
+The Receipt Issuer Key MUST be distinct in role from the Merchant Signing Key and Registry Authority Key. Key material MAY be operationally managed by one organization, but the protocol MUST NOT treat the roles as interchangeable.
+
+### 17.2 Required Integrity Fields
+
+A signed receipt revision MUST identify:
+- Receipt format version and protocol version.
+- Receipt ID and monotonically increasing revision number.
+- Receipt Content Hash algorithm and digest.
+- Receipt Issuer identity and key identifier.
+- Issuer signature algorithm and signature value.
+- The issuer key authorization/status evidence applicable at issuance, or an explicit unavailable marker.
+- The Evidence Manifest and its algorithm identifiers.
+
+The issuer signature MUST be detached from the content being hashed to avoid recursive commitment. Exact byte-level construction remains subject to the normative receipt cryptographic profile and test vectors; illustrative constructions MUST NOT be treated as frozen interoperability rules.
+
+### 17.3 Evidence Manifest and Provenance
+
+Every packaged evidence item relied upon by a verification report MUST be represented in the Evidence Manifest by a stable item identifier, media/type description, exact byte length, hash algorithm, content hash, and package-relative path or explicit external-reference designation.
+
+For externally acquired evidence, the receipt SHOULD include the corresponding Evidence Source Record. If the source record is absent, the receipt MUST say so; it MUST NOT imply that source provenance was established.
+
+The receipt MUST distinguish:
+- Chain-originated data or proofs.
+- Registry-originated records and proofs.
+- Source-provider responses or snapshots.
+- Merchant-supplied declarations.
+- Receipt-issuer-generated metadata.
+- Verifier-generated conclusions and attestations.
+
+A provider response is not transformed into chain-originated cryptographic proof merely by being included in a receipt.
+
+### 17.4 Historical Status and Re-Verification
+
+A receipt MUST preserve the key and identity status evidence applicable at the time of issuance where available. It MUST separately represent later revocation, supersession, compromise reports, evidence unavailability, and subsequent re-verification results.
+
+A later key revocation MUST NOT silently rewrite the historical fact that a signature was observed. A verifier MUST determine whether the key was authorized at the relevant signing/issuance time under the applicable historical identity rules, and MUST report uncertainty where that cannot be established.
+
+A receipt's previous VERIFIED report MUST remain historically visible but MUST NOT be represented as a guarantee of current validity. Re-verification MUST create a separately identifiable report or revision with its own observation time, evidence snapshot, policy version, profile versions, source-independence assessment, and result.
+
+### 17.5 Bounded Verification Conclusion
+
+VERIFIED is a bounded conclusion under a specified protocol version, verification policy, Chain Profile, Asset Profile, Finality Profile, evidence assurance level, and evidence-source independence assessment at a stated observation context. It is not a permanent or universal truth claim.
+
+The receipt MUST identify the exact context of each verification report. A report that lacks sufficient evidence or provenance MUST explicitly record that limitation and MUST NOT claim an assurance level it did not establish.
+
+### 17.6 Issuance and Revision
+
+A Receipt Issuer MUST NOT sign a receipt that labels a payment VERIFIED solely because a merchant submitted a claim or because an RPC provider returned a success-shaped response. A receipt may contain a pending or unverified state, provided that state is explicit.
+
+A new revision MUST preserve a verifiable link to its predecessor and MUST NOT silently modify previously issued bytes. Issuer-key rotation, revocation, or loss of authorization MUST be represented in the relevant historical key-status evidence and MUST NOT be conflated with merchant signing-key status.

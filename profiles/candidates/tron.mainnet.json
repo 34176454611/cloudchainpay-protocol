@@ -7,8 +7,18 @@
   "network_identity": {
     "namespace": "tron",
     "chain_id": 728126428,
-    "genesis_hash": null,
-    "identity_verification": "partially_verified"
+    "genesis_hash": "00000000000000001ebf88508a03865c71d452e25f4d51194196a1d22b6653dc",
+    "identity_verification": "partially_verified",
+    "genesis_hash_observations": [
+      {
+        "source": "TRON CAIP-2 namespace proposal",
+        "source_url": "https://namespaces.chainagnostic.org/tron/caip2",
+        "evidence_class": "namespace_registry",
+        "observed_hash": "00000000000000001ebf88508a03865c71d452e25f4d51194196a1d22b6653dc",
+        "retrieved_at": "2026-12-28",
+        "notes": "The draft TRON namespace proposal publishes this mainnet genesis block ID. The final four bytes are 0x2b6653dc, matching the documented eth_chainId value; the namespace proposal remains draft and live node corroboration is outstanding."
+      }
+    ]
   },
   "transaction_format": {
     "display_encoding": "64 hexadecimal characters, optional 0x prefix in API input",
@@ -47,7 +57,7 @@
     ]
   },
   "open_items": [
-    "Independently verify the TRON Mainnet genesis block ID and confirm that its final four bytes derive decimal chain ID 728126428.",
+    "Corroborate the recorded genesis hash against independently operated live nodes and preserve raw block-0 responses; client/namespace constants alone are not sufficient to freeze network identity.",
     "Verify exact TransactionInfo log ordering and stable event-index mapping across independent full-node implementations and publish known-answer vectors.",
     "Specify solidified-receipt acquisition, endpoint trust assumptions, and post-solidification reassessment policy.",
     "Freeze TRC-20 Asset Profiles, exact contract addresses, decimals, and Transfer decoding.",

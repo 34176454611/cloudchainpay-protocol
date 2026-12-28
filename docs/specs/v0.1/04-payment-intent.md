@@ -840,3 +840,9 @@ The AssetRef is an alternative-option property. Each option may reference a diff
 Because AssetRef is part of the Intent object, every AssetRef field is covered by RFC 8785 JCS, Intent Hash, and the merchant Ed25519 signature. Changing the profile identifier, version, standard, identifier, or decimals changes the Intent Hash and invalidates the existing signature.
 
 The updated schema, reference validation, and deterministic cryptographic vector provide structural and byte-level checks. They do not perform live profile resolution, on-chain decimals reads, contract review, or production asset support certification.
+
+## 20. Independent JavaScript Cryptographic Reproduction
+
+The repository includes an independent Node.js implementation in `interop/javascript/intent-crypto.mjs` and a vector runner in `interop/javascript/verify-intent-vector.mjs`. It reproduces the published JCS bytes, Intent Hash, Ed25519 signing message, and signature verification using Node's cryptographic library. The runner is executed in CI alongside the Python known-answer tests.
+
+This JavaScript artifact is an independent cryptographic vector implementation, not a complete production Payment Intent parser. In particular, a production JSON parser MUST still reject duplicate object keys and enforce the full v0.1 semantic validation rules before canonicalization.

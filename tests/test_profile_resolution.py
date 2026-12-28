@@ -17,9 +17,10 @@ class AssetProfileResolutionTests(unittest.TestCase):
             "chain_ref": "eip155:1",
             "asset_standard": "erc20",
             "asset_identifier": "0x" + "11" * 20,
+            "asset_standard": "erc20",
             "decimals": 6,
             "open_items": [],
-            "transfer_event": {"event_name": "Transfer"},
+            "transfer_event": {"event_name": "Transfer", "signature": "0x" + "aa" * 32},
             "transfer_semantics": {"fee_on_transfer": "reject", "rebasing": "reject"},
         }
         self.asset_ref = {

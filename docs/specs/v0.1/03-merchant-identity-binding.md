@@ -529,3 +529,14 @@ The current immutable Registry draft stores the latest Identity Record Hash/vers
 ### 16.6 Reference Implementation Boundary
 
 `reference/merchant_identity.py` implements CP-MID-1, Identity Record JCS hashing, Identity Anchor signature verification, contiguous record-history validation, key lifecycle checks, authority-epoch checks, and comparison against a caller-supplied normalized Registry event. It does not fetch DNS/HTTPS evidence, authenticate TLS/DNS responses, authenticate Registry logs or finality, validate public-suffix status, or establish legal identity. Those remain Independent Verifier responsibilities.
+
+
+## 17. Normative Reconciliation Addendum — Non-Backdating Identity History
+
+**Status:** Draft normative clarification for the third-revision branch.
+
+Identity Record versions MUST form a monotonically ordered history. A later record's signed issued_at MUST NOT precede the prior record's issued_at. A newly introduced Merchant Signing Key MUST NOT declare valid_from earlier than the preceding Identity Record's issued_at. A transition of an existing ACTIVE signing key to SUPERSEDED or REVOKED MUST NOT declare status_effective_at earlier than the preceding Identity Record's issued_at.
+
+These constraints prevent a later signed record from silently backdating key introduction or revocation across the immediately preceding record boundary. They do not turn issued_at, valid_from, or status_effective_at into trusted timestamps. Those values remain signed assertions. A verifier MUST use authenticated, canonical Registry event/block history or another explicitly accepted time-evidence mechanism to establish the actual order in which identity versions and key transitions became effective. If that order cannot be established, historical key authorization MUST remain INDETERMINATE.
+
+The reference implementation reference/merchant_identity.py enforces non-decreasing record issuance assertions and the non-backdating constraints for new keys and key-status transitions. Negative tests cover backdated new-key validity, backdated key revocation, and backwards record issuance time.

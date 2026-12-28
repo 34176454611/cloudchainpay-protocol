@@ -571,7 +571,6 @@ Funds may later be consolidated from payment addresses to merchant treasury addr
 
 The v0.1 baseline defines account-model transfer profiles. UTXO output binding is reserved for a future profile. A future UTXO profile will need to define transaction output index, output script/address normalization, spent-output semantics, and reorganization handling. This document does not claim v0.1 UTXO support.
 
-
 ---
 
 ## 17. Normative Reconciliation Addendum — CP-RC-1 Recipient Commitment and Non-Reusable Address Allocation

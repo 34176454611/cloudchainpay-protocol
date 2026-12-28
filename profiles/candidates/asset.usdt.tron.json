@@ -1,0 +1,55 @@
+{
+  "profile_id": "asset.usdt.tron",
+  "profile_version": "0.1.0",
+  "status": "candidate",
+  "asset_name": "Tether USD₮",
+  "asset_symbol": "USDT",
+  "chain_ref": "tron:728126428",
+  "asset_standard": "trc20",
+  "asset_identifier": "TR7NHqjeKQxGTCi8q8ZY4pL8otSzgjLj6t",
+  "decimals": null,
+  "amount_encoding": {
+    "representation": "unsigned integer in the token's smallest unit",
+    "unit": "raw token units",
+    "conversion_rule": "Human-readable decimal amount MUST be converted using the frozen decimals value; floating-point arithmetic is forbidden."
+  },
+  "transfer_model": {
+    "model": "TRC-20 Transfer event",
+    "asset_contract_binding": "The emitting contract address MUST equal the exact canonical 21-byte contract identifier after TRON Base58Check decoding.",
+    "recipient_binding": "Decode the event recipient according to the frozen TRC-20 event ABI and compare its canonical address bytes with the Payment Binding recipient.",
+    "amount_binding": "Decode the unsigned integer event value and compare exactly with the Payment Intent raw amount."
+  },
+  "transfer_event": {
+    "event_name": "Transfer",
+    "signature": "Transfer(address,address,uint256)",
+    "decoding_rule": "Candidate TRC-20 event decoding; topic representation, address padding and conversion, data length, receipt-log ordering, and event-index mapping require profile-specific vectors."
+  },
+  "transfer_semantics": {
+    "accepted_movement": "A successful canonical Transfer event emitted by the exact token contract, with exact recipient and amount, subject to solidified receipt and evidence policies.",
+    "fee_on_transfer": "reject",
+    "rebasing": "reject",
+    "mint_burn_and_blacklist": "Zero-address mint/burn events do not satisfy a merchant payment. Blacklist, pause, proxy, and implementation changes require explicit profile risk review."
+  },
+  "risk_controls": [
+    "The canonical contract identifier is the Base58Check address published by Tether; verifiers compare decoded canonical address bytes.",
+    "Ticker equality with any other chain's USDT does not establish asset equivalence.",
+    "TRON ordinary execution receipt data is not a substitute for the required solidified receipt evidence."
+  ],
+  "issuer_reference": {
+    "issuer": "Tether",
+    "source_url": "https://tether.to/en/supported-protocols/",
+    "checked_at": "2026-12-28"
+  },
+  "verification_requirements": [
+    "Verify chain_ref and decoded contract address against the frozen TRON Chain Profile.",
+    "Read and independently corroborate decimals from the deployed contract before freezing this profile.",
+    "Validate solidified execution receipt, exact emitting contract, event signature and layout, recipient, raw amount, and event locator.",
+    "Apply the selected TRON finality and evidence-source policies."
+  ],
+  "open_items": [
+    "Read and independently corroborate on-chain decimals; do not infer decimals from ticker or third-party token lists.",
+    "Freeze TRC-20 event topic representation, exact parameter layout, and known-answer decoding vectors.",
+    "Inspect contract implementation and privileged controls, including blacklist, pause, and upgrade behavior.",
+    "Verify that issuer-published contract identity remains current and define historical profile applicability."
+  ]
+}

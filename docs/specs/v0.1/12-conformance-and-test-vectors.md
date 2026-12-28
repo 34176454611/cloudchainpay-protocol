@@ -537,3 +537,32 @@ The protocol MUST NOT be declared implementation-ready until:
 ### 15.4 Test Result Reporting
 
 Every test report MUST identify source revision, runtime, test-suite version, profile versions, executed test count, passed/failed/skipped counts, and known limitations. A unit test of an in-memory matching function MUST NOT be represented as testing cryptographic signatures, live RPC behavior, chain finality, smart-contract correctness, or production security.
+
+
+---
+
+## 16. Normative Reconciliation Addendum — Version Compatibility
+
+### 16.1 Version-Pinned Interpretation
+
+Every Payment Intent, Registry record, Receipt, Evidence Manifest, and Verification Report MUST identify the protocol and object-format versions required to interpret it. A verifier MUST NOT silently apply the current version's semantics to an object created under an older version.
+
+### 16.2 Historical Receipt Verification
+
+A verifier SHOULD support historical receipt versions for which the relevant specification and cryptographic profiles are available. If the verifier cannot establish the historical semantics, required algorithms, or key authorization context, it MUST return an explicit UNSUPPORTED or INDETERMINATE result rather than guessing.
+
+### 16.3 Compatibility Declaration
+
+An implementation claiming support for multiple protocol versions MUST publish a compatibility declaration identifying:
+- Supported protocol and object versions.
+- Supported Chain, Asset, Binding, and Finality Profile versions.
+- Supported signature and hash algorithms.
+- Historical identity and key-status evidence requirements.
+- Known migration limitations.
+- Whether it can verify, parse-only, or archive each version.
+
+Parsing an old receipt is not equivalent to verifying it.
+
+### 16.4 No Silent Semantic Migration
+
+A migration MUST preserve the original bytes, original hashes, original signatures, and original verification reports. Any re-encoding, new signature, or re-verification MUST be represented as a new versioned artifact linked to the original. A migrated artifact MUST NOT be represented as the original historical object.

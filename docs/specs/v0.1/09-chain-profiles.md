@@ -1167,7 +1167,7 @@ The repository records three candidate artifacts:
 - `eip155.bnb-smart-chain-mainnet` — BNB Smart Chain Mainnet, ChainRef `eip155:56`.
 - `tron.mainnet` — TRON Mainnet; ChainRef remains unresolved pending verification of its canonical namespace and network anchor.
 
-The EVM candidate artifacts record the EIP-155 chain identifiers and the transaction-receipt log collection as the proposed event source. Their genesis hashes, address checksum policy, finality acceptance rules, and asset allowlists remain unresolved. The TRON candidate intentionally leaves network identity, transaction encoding, address encoding, receipt-log mapping, and finality parameters unresolved. No unresolved value MAY be inferred from a display name or copied from an unverified RPC response.
+The EVM candidate artifacts record EIP-155 chain identifiers, source-backed genesis-hash observations from official client implementations, and the transaction-receipt log collection as the proposed event source. Their address checksum policy, finality acceptance rules, and asset allowlists remain unresolved. The TRON candidate records the draft CAIP-2 ChainRef and the published genesis block ID, together with the documented transaction/address encodings. Its namespace status, live genesis corroboration, receipt-log mapping, and finality parameters remain unresolved. Source constants and namespace metadata are observations, not live independent-node verification. No unresolved value MAY be inferred from a display name or copied from an unverified RPC response.
 
 ### 18.3 No Premature Support Claims
 
@@ -1251,3 +1251,20 @@ The profile document does not contain its own hash field. The hash covers every 
 The repository includes `reference/tron_transfer.py`, an offline decoder for a caller-supplied TRON TransactionInfo object. It validates transaction ID encoding, top-level failure state, explicit `receipt.result == SUCCESS`, exact emitting contract address (including Base58Check decoding and 0x41 network prefix), Transfer event signature, indexed ABI address padding, recipient, raw integer amount, and preserves the original TransactionInfo `log` array ordinal as the event index. It returns all matching events and does not choose among duplicates.
 
 This helper does not establish that the supplied TransactionInfo came from a solidified endpoint, authenticate its source, prove block inclusion, establish solidification/finality, or prove that different providers expose identical log ordering. The exact TransactionInfo log mapping and finality profile remain unresolved; this decoder is not evidence that TRON is frozen or production-supported.
+
+## 24. Genesis Hash Observations — Candidate Only
+
+The three candidate artifacts now record a genesis hash and its source provenance:
+
+- Ethereum Mainnet: `0xd4e56740f876aef8c010b86a40d5f56745a118d0906a34e69aec8c0db1cb8fa3`, published as `MainnetGenesisHash` by the official go-ethereum client.
+- BNB Smart Chain Mainnet: `0x0d21840abff46b96c84b2ac9e10e4f5cdaeb5693cb665db62a2f3b02d2d57b5b`, published as `BSCGenesisHash` by the official BNB Chain client.
+- TRON Mainnet: `0x00000000000000001ebf88508a03865c71d452e25f4d51194196a1d22b6653dc`, published by the draft Chain Agnostic TRON namespace proposal. Its final four bytes are `2b6653dc`, consistent with the TRON Developer Hub's documented `eth_chainId` result for Mainnet.
+
+Sources:
+- go-ethereum MainnetGenesisHash: https://github.com/ethereum/go-ethereum/blob/master/params/config.go
+- BNB Chain BSCGenesisHash: https://github.com/bnb-chain/bsc/blob/master/params/config.go
+- TRON CAIP-2 namespace proposal: https://namespaces.chainagnostic.org/tron/caip2
+- TRON eth_chainId: https://developers.tron.network/reference/eth_chainid
+
+These source-backed values improve candidate identity metadata but do not complete the freeze gate. Each value MUST be corroborated against independently operated live nodes by retrieving block zero, preserving raw responses and source provenance, and confirming the ChainRef/chain ID relationship. The TRON namespace proposal is still marked Draft. All three Chain Profiles remain candidates with `identity_verification = partially_verified`.
+

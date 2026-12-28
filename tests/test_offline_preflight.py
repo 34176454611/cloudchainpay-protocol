@@ -227,5 +227,17 @@ class OfflinePreflightTests(unittest.TestCase):
         self.assertEqual(result["predicates"]["receipt_integrity"], "FAIL")
 
 
+    def test_receipt_schema_rejects_unknown_manifest_fields(self):
+        changed = copy.deepcopy(self.receipt)
+        changed["evidence_manifest"]["entries"][0]["unrecognized"] = "ambiguous extension"
+        result = self.preflight(receipt=changed)
+        self.assertEqual(result["final_status"], "REJECTED")
+        self.assertEqual(result["predicates"]["receipt_integrity"], "FAIL")
+        self.assertTrue(any(
+            item["reason_code"] == "RECEIPT_SCHEMA_INVALID"
+            for item in result["reason_details"]
+        ))
+
+
 if __name__ == "__main__":
     unittest.main()

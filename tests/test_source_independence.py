@@ -42,9 +42,11 @@ class SourceIndependenceTests(unittest.TestCase):
 
     def test_documented_distinct_infrastructure_is_s3(self):
         a = source("endpoint-a", "operator-a", infrastructure_owner_id="infra-a",
-                   independent_infrastructure=True, independence_evidence_ref="evidence:a",\n                   dependency_review_complete=True)
+                   independent_infrastructure=True, independence_evidence_ref="evidence:a",
+                   dependency_review_complete=True)
         b = source("endpoint-b", "operator-b", infrastructure_owner_id="infra-b",
-                   independent_infrastructure=True, independence_evidence_ref="evidence:b",\n                   dependency_review_complete=True)
+                   independent_infrastructure=True, independence_evidence_ref="evidence:b",
+                   dependency_review_complete=True)
         self.assertEqual(classify_source_pair(a, b)[0], "S3")
 
     def test_s3_requires_completed_dependency_review(self):

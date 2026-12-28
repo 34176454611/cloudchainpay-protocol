@@ -1191,7 +1191,6 @@ The repository includes `interop/javascript/order-reference.mjs` and a known-ans
 
 A Foundry test suite now executes the draft Registry implementation and covers merchant identity-history anchoring, authority rotation and terminal revocation, permanent recipient/locator reservations, claim invalidation, exclusive expiration, replacement state transitions, and rollback atomicity on a failed replacement. CI compiles the interface and implementation and runs the EVM tests. The suite also fuzzes recipient, Transfer Locator, and Payment ID uniqueness and Registry Namespace separation (512 runs per fuzz test in CI). It does not replace exhaustive invariant testing, static analysis, formal verification, gas review, or an independent audit.
 
-
 ## 23. CP-REG-1 Executable Reference Vector
 
 The repository includes `reference/registry_encoding.py` and `tests/vectors/registry-encoding-v0.1.json`. The helper implements Ethereum Keccak-256 (not FIPS SHA3-256), the fixed-word `abi.encode` option commitment, and the dynamic `bytes32[]` options commitment. The known-answer vector covers the exact ABI preimages, intermediate field hashes, option commitment, and ordered options commitment. Tests also cover option-order binding, duplicate option identifiers, the 16-option limit, and invalid non-ASCII ChainRef values. This Python reference is an independent check of the Solidity encoding; it does not authenticate a deployed contract or transaction.

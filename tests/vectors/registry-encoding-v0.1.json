@@ -1,0 +1,39 @@
+{
+  "vector_id": "CP-REGISTRY-ENCODING-001",
+  "description": "Synthetic one-option CP-REG-1 vector; Keccak-256 and Solidity abi.encode word layout.",
+  "keccak256_empty": "c5d2460186f7233c927e7db2dcc703c0e500b653ca82273b7bfad8045d85a470",
+  "option": {
+    "option_id": "eth-usdc",
+    "chain_ref": "eip155:1",
+    "chain_profile_ref": {
+      "profile_id": "chain.test.ethereum",
+      "profile_version": "0.1.0",
+      "profile_hash": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+    },
+    "asset_ref": {
+      "standard": "erc20",
+      "identifier": "0x1111111111111111111111111111111111111111",
+      "decimals": 6,
+      "profile_id": "asset.test.ethereum",
+      "profile_version": "0.1.0",
+      "profile_hash": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"
+    },
+    "recipient_commitment": "5ddb215f00b957d48d5f15582af06580d5ba1cdfbab758295e8285ec5468730c",
+    "binding_profile": "address-binding/0.1",
+    "finality_profile": "ethereum-mainnet-finality/0.1"
+  },
+  "expected": {
+    "option_domain": "c6f8e5965154a1f26a0bb47688b14679d8b488766e9ca6f478a18b717e8b5228",
+    "option_id_hash": "c7c63b8bafc33aa5221fea52672881776f7b9d1aa8eebc29f8c758178230dd1a",
+    "chain_ref_hash": "38b2caf37cccf00b6fbc0feb1e534daf567950e4d48066d0e3669028fe5f83e6",
+    "chain_profile_hash": "5b3370a8dc5d71bb00cd0094c24baa0d7a597544367e29f06e7ff9f18f05c2e2",
+    "asset_ref_hash": "544e41150e051f63e6f68fd7829a2a986628be180e6ecbba2eab46ced71f755f",
+    "binding_profile_hash": "5b80037c5c146802f9daa67583fe7784c3b020f525ccf2c72664d66d56dd7316",
+    "finality_profile_hash": "095c733009cd1ea73dc95e3f57f83dc14df7e7d360602e511aaf8132a23a328c",
+    "option_abi_preimage": "c6f8e5965154a1f26a0bb47688b14679d8b488766e9ca6f478a18b717e8b5228c7c63b8bafc33aa5221fea52672881776f7b9d1aa8eebc29f8c758178230dd1a38b2caf37cccf00b6fbc0feb1e534daf567950e4d48066d0e3669028fe5f83e65b3370a8dc5d71bb00cd0094c24baa0d7a597544367e29f06e7ff9f18f05c2e2544e41150e051f63e6f68fd7829a2a986628be180e6ecbba2eab46ced71f755f5ddb215f00b957d48d5f15582af06580d5ba1cdfbab758295e8285ec5468730c5b80037c5c146802f9daa67583fe7784c3b020f525ccf2c72664d66d56dd7316095c733009cd1ea73dc95e3f57f83dc14df7e7d360602e511aaf8132a23a328c",
+    "option_commitment_hash": "3f6015583efaeb9116124547daeb9c2f0ed1cfc64fb4aa5d517b04d3c9b0a7c0",
+    "options_abi_preimage": "5cb0b2b30873ab1a4f0da5641d4fad333562805c0cd167cf5a2b34b4eb68855e000000000000000000000000000000000000000000000000000000000000004000000000000000000000000000000000000000000000000000000000000000013f6015583efaeb9116124547daeb9c2f0ed1cfc64fb4aa5d517b04d3c9b0a7c0",
+    "options_commitment": "9aedd321f223560072e2bce80b1ddbd3a45fd8b11697da4c30fd0f89b4dccc31"
+  },
+  "warning": "Synthetic fixture only. Hash values do not identify a frozen production profile."
+}

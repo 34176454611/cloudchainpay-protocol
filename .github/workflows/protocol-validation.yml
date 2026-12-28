@@ -86,6 +86,12 @@ jobs:
       - name: Build reproducible Registry artifacts
         run: forge build --config-path foundry.toml --force
 
+      - name: Record Registry artifact checksums and tool versions
+        run: |
+          sha256sum out/CloudChainPayRegistryV0_1.sol/CloudChainPayRegistryV0_1.json out/ICloudChainPayRegistryV0_1.sol/ICloudChainPayRegistryV0_1.json > out/registry-artifacts.sha256
+          forge --version > out/build-tool-versions.txt
+          npx --yes solc@0.8.24 --version >> out/build-tool-versions.txt
+
       - name: Run Registry EVM tests
         run: forge test --config-path foundry.toml --fuzz-runs 512 -vv
 
@@ -96,6 +102,8 @@ jobs:
           path: |
             out/CloudChainPayRegistryV0_1.sol/CloudChainPayRegistryV0_1.json
             out/ICloudChainPayRegistryV0_1.sol/ICloudChainPayRegistryV0_1.json
+            out/registry-artifacts.sha256
+            out/build-tool-versions.txt
           if-no-files-found: error
 
       - name: Markdown lint

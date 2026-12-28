@@ -75,7 +75,8 @@ The Python reference model does not perform cryptographic signature verification
 
 ## Validation boundary
 
-GitHub Actions run [52254256161](https://github.com/34176454611/cloudchainpay-protocol/actions/runs/52254256161) completed successfully on branch commit `985f28575732a0ee014aadef05e3a148a198df05`:
+The earlier baseline GitHub Actions run [52254256161](https://github.com/34176454611/cloudchainpay-protocol/actions/runs/52254256161) completed successfully on branch commit `985f28575732a0ee014aadef05e3a148a198df05`:
+
 - 17 Python unit/schema/CP-ENC-1 tests passed.
 - Both JSON Schema files passed Draft 2020-12 meta-schema checks and representative structural validation.
 - Both JSON files passed JSON syntax validation.
@@ -83,7 +84,6 @@ GitHub Actions run [52254256161](https://github.com/34176454611/cloudchainpay-pr
 - Markdown lint passed for the configured 19 Markdown files.
 
 These results validate only the included CP-ENC-1 reference implementation/vector, in-memory matching model, schema structures and sample payloads, draft interface syntax, and document formatting. They do not validate Ed25519 signatures, RFC 8785 JCS, the final Intent Hash/signature preimage, live RPC data, chain finality, deployed contract behavior, concurrency safety, or production security. No deployment or independent audit is claimed.
-
 
 ## Payment Intent cryptographic profile update
 

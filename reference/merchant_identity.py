@@ -165,7 +165,7 @@ def validate_identity_record(record):
         if valid_from > issued:
             raise ValueError("merchant signing key cannot become valid after identity record issuance")
         effective = key.get("status_effective_at")
-        if key["status"] == "ACTIVE" and effective is not None:
+        if key["status"] == "ACTIVE" and "status_effective_at" in key:
             raise ValueError("ACTIVE signing key must not have status_effective_at")
         if key["status"] != "ACTIVE":
             effective_time = _parse_timestamp(effective, "merchant_signing_key.status_effective_at")

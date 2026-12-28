@@ -1,0 +1,215 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:cloudchainpay:schema:v0.1:verification-report",
+  "title": "CloudChainPay Verification Report v0.1 (draft)",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "report_version",
+    "verification_id",
+    "payment_id",
+    "protocol_version",
+    "verification_policy_id",
+    "registry_namespace_id",
+    "final_status",
+    "predicates",
+    "reason_codes",
+    "observed_at",
+    "verifier_implementation_id",
+    "limitations"
+  ],
+  "properties": {
+    "report_version": {
+      "const": "0.1"
+    },
+    "verification_id": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 256
+    },
+    "payment_id": {
+      "type": "string",
+      "pattern": "^ccp1_[0-9a-f]{64}$"
+    },
+    "merchant_id": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "maxLength": 512
+    },
+    "intent_hash": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "protocol_version": {
+      "const": "0.1"
+    },
+    "verification_policy_id": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 256
+    },
+    "registry_namespace_id": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "chain_ref": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "maxLength": 256
+    },
+    "asset_profile_id": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "maxLength": 96
+    },
+    "asset_profile_version": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "pattern": "^[0-9]+\\.[0-9]+\\.[0-9]+$"
+    },
+    "finality_profile_id": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "maxLength": 256
+    },
+    "finality_profile_version": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "pattern": "^[0-9]+\\.[0-9]+\\.[0-9]+$"
+    },
+    "transfer_locator": {
+      "type": [
+        "object",
+        "null"
+      ]
+    },
+    "final_status": {
+      "enum": [
+        "VERIFIED",
+        "PENDING",
+        "INDETERMINATE",
+        "AMBIGUOUS",
+        "CONFLICT",
+        "REJECTED",
+        "UNSUPPORTED"
+      ]
+    },
+    "evidence_assurance_level": {
+      "enum": [
+        "E1",
+        "E2",
+        "E3"
+      ]
+    },
+    "source_independence_level": {
+      "enum": [
+        "S0",
+        "S1",
+        "S2",
+        "S3",
+        "UNKNOWN"
+      ]
+    },
+    "distinct_verified_operator_count": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "predicates": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "predicate_id",
+          "status"
+        ],
+        "properties": {
+          "predicate_id": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 128
+          },
+          "status": {
+            "enum": [
+              "PASS",
+              "FAIL",
+              "PENDING",
+              "INDETERMINATE",
+              "AMBIGUOUS",
+              "CONFLICT",
+              "UNSUPPORTED"
+            ]
+          },
+          "evidence_item_ids": {
+            "type": "array",
+            "uniqueItems": true,
+            "items": {
+              "type": "string",
+              "minLength": 1
+            }
+          },
+          "reason_codes": {
+            "type": "array",
+            "uniqueItems": true,
+            "items": {
+              "type": "string",
+              "pattern": "^[A-Z][A-Z0-9_]{2,63}$"
+            }
+          },
+          "details": {
+            "type": "string",
+            "maxLength": 2048
+          }
+        }
+      }
+    },
+    "reason_codes": {
+      "type": "array",
+      "uniqueItems": true,
+      "items": {
+        "type": "string",
+        "pattern": "^[A-Z][A-Z0-9_]{2,63}$"
+      }
+    },
+    "observed_at": {
+      "type": "string",
+      "format": "date-time",
+      "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}Z$"
+    },
+    "verifier_implementation_id": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 256
+    },
+    "limitations": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "maxLength": 2048
+      }
+    },
+    "previous_report_id": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "maxLength": 256
+    }
+  }
+}

@@ -62,6 +62,8 @@ def _validate_options(options):
         chain_ref = option.get("chain_ref")
         amount = option.get("amount_base_units")
         recipient = option.get("recipient")
+        binding_profile = option.get("binding_profile")
+        finality_profile = option.get("finality_profile")
         if not isinstance(option_id, str) or not option_id or option_id in seen:
             raise ValueError("payment option IDs must be non-empty and unique")
         seen.add(option_id)
@@ -69,13 +71,17 @@ def _validate_options(options):
             raise ValueError("payment option chain_ref must be canonical")
         if not isinstance(recipient, str) or not 1 <= len(recipient) <= 512:
             raise ValueError("payment option recipient is required")
+        for field, value in (("binding_profile", binding_profile), ("finality_profile", finality_profile)):
+            if not isinstance(value, str) or not 1 <= len(value) <= 256:
+                raise ValueError(field + " must contain 1 through 256 characters")
         if (not isinstance(amount, str) or not amount.isascii()
                 or not amount.isdigit() or amount.startswith("0")):
             raise ValueError("amount_base_units must be a positive canonical integer string")
         amount_value = int(amount)
         if amount_value >= 2**256:
             raise ValueError("amount_base_units exceeds the v0.1 account-event uint256 bound")
-        binding = (chain_ref, _asset_identity(option.get("asset_ref")), recipient, amount_value)
+        binding = (chain_ref, _asset_identity(option.get("asset_ref")), recipient, amount_value,
+                   binding_profile, finality_profile)
         if binding in semantic_bindings:
             raise ValueError("duplicate semantic payment option binding")
         semantic_bindings.add(binding)

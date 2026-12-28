@@ -114,6 +114,34 @@ class ChainEvidenceAssemblyTests(unittest.TestCase):
                 self.recipient, self.amount,
             )
 
+    def test_evm_rejects_non_string_receipt_transaction_hash(self):
+        chain, receipt, block = self.evm_observations()
+        receipt["response"]["transactionHash"] = None
+        receipt["raw_response_utf8"] = json.dumps({
+            "jsonrpc": "2.0", "id": 2, "result": receipt["response"]
+        }, separators=(",", ":"))
+        receipt["response_sha256"] = hashlib.sha256(receipt["raw_response_utf8"].encode()).hexdigest()
+        with self.assertRaises(ChainEvidenceError):
+            assemble_evm_transfer_candidates(
+                chain, receipt, block, 1, "eip155:1", self.contract,
+                self.recipient, self.amount,
+            )
+
+    def test_evm_rejects_non_string_block_request_hash(self):
+        chain, receipt, block = self.evm_observations()
+        block["request"]["params"][0] = None
+        block["raw_response_utf8"] = json.dumps({
+            "jsonrpc": "2.0", "id": 3, "result": block["response"]
+        }, separators=(",", ":"))
+        block["request_sha256"] = hashlib.sha256(
+            json.dumps(block["request"], separators=(",", ":")).encode()
+        ).hexdigest()
+        with self.assertRaises(ChainEvidenceError):
+            assemble_evm_transfer_candidates(
+                chain, receipt, block, 1, "eip155:1", self.contract,
+                self.recipient, self.amount,
+            )
+
     def test_evm_rejects_chain_id_mismatch(self):
         chain, receipt, block = self.evm_observations()
         with self.assertRaises(ChainEvidenceError):

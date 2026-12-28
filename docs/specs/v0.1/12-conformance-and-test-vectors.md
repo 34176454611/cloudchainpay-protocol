@@ -622,3 +622,7 @@ The conformance suite MUST test the v0.1 Registration and Settlement Claim trans
 - No Registry state or event being interpreted as external-chain verification or VERIFIED status.
 
 The conformance suite MUST execute CP-OR-1 vector `CP-ORDER-REFERENCE-COMMITMENT-001` from `tests/vectors/order-reference-commitment-v0.1.json` and verify that replacement links compare the same derived Order Reference commitment. The deterministic Python Registry model is an in-memory state-transition test target only. It does not implement EVM storage, transaction execution, gas behavior, reentrancy protection, or production concurrency guarantees.
+
+## 20. Receipt Integrity Reference Tests
+
+The v0.1 reference test suite includes deterministic checks for Evidence Manifest SHA-256 integrity, exact byte lengths, missing and tampered files, external-reference disclosure, path traversal rejection, duplicate paths, and linear Receipt revision links. These tests establish only the behavior of the local reference helper. They do not establish evidence truth, issuer authority, live Registry state, chain finality, or cross-language interoperability.

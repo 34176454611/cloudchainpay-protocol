@@ -22,7 +22,8 @@ The suite covers deterministic protocol encodings and reference behavior. The cu
 - ZIP Receipt archive extraction with traversal, duplicate path, symlink, compression-ratio, entry-count, and file-size defenses.
 - Evidence-source pairwise/aggregate independence classification, separate from E1/E2/E3 evidence assurance.
 - In-memory Registry state-machine and uniqueness behavior.
-- Strict decoding of all v0.1 Registry EVM event layouts, including topic/data width checks, address padding, event enum decoding, expected contract address, and removed-log rejection.
+- Strict decoding of all v0.1 Registry EVM event layouts, including topic/data width checks, address padding, event enum decoding, expected contract address, removed-log rejection, and successful transaction-receipt membership checks.
+- Bounded EVM JSON-RPC and TRON HTTP evidence-acquisition clients, including HTTPS/redirect/size limits, strict JSON parsing, source-attributed E1 snapshots, and ordinary-versus-solidified TRON endpoints.
 - Verification Report schema, mandatory predicate completeness, and deterministic final-status precedence.
 
 The Python suite validates deterministic local behavior. It does not authenticate live RPC responses, establish live chain inclusion or finality, prove DNS/domain control, authenticate deployed Registry state, establish real provider infrastructure independence, or replace a production verifier or security review.
@@ -30,6 +31,10 @@ The Python suite validates deterministic local behavior. It does not authenticat
 ## JavaScript interoperability
 
 The dependency-free Node.js implementations and known-answer runners in `interop/javascript/` independently reproduce the published Payment ID, Intent, Merchant ID, Order Reference, Recipient Commitment, Transfer Locator, Registry CP-REG-1, and Receipt cryptographic vectors. GitHub Actions runs each runner. These checks establish cross-language agreement for the published vectors only; they do not establish broad implementation interoperability or production conformance.
+
+## Go interoperability
+
+The Go 1.24.13 known-answer harness in interop/go/ independently reproduces CP-ENC-1, CP-MID-1, CP-RC-1, CP-OR-1, Payment Intent JCS/Hash/Ed25519, and Receipt Content JCS/Hash/Ed25519 vectors. It uses the pinned github.com/deszhou/jcs module for RFC 8785 and Go's standard library for SHA-256 and Ed25519. CI runs go mod tidy, go mod verify, and go test -mod=readonly. The Go harness is a third-language vector implementation, not a production verifier.
 
 ## Solidity Registry tests
 

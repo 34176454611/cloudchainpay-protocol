@@ -12,6 +12,7 @@ SOURCE_RECORD_SCHEMA = json.loads((ROOT / "schemas/evidence-source-record.schema
 VERIFICATION_REPORT_SCHEMA = json.loads((ROOT / "schemas/verification-report.schema.json").read_text())
 MERCHANT_IDENTITY_SCHEMA = json.loads((ROOT / "schemas/merchant-identity-record.schema.json").read_text())
 ASSET_DECIMALS_READ_SCHEMA = json.loads((ROOT / "schemas/asset-decimals-read.schema.json").read_text())
+RPC_OBSERVATION_SCHEMA = json.loads((ROOT / "schemas/rpc-observation.schema.json").read_text())
 
 
 class SchemaTests(unittest.TestCase):
@@ -22,9 +23,12 @@ class SchemaTests(unittest.TestCase):
         Draft202012Validator.check_schema(VERIFICATION_REPORT_SCHEMA)
         Draft202012Validator.check_schema(MERCHANT_IDENTITY_SCHEMA)
         Draft202012Validator.check_schema(ASSET_DECIMALS_READ_SCHEMA)
+        Draft202012Validator.check_schema(RPC_OBSERVATION_SCHEMA)
         self.assertEqual(INTENT_SCHEMA["$schema"],
                          "https://json-schema.org/draft/2020-12/schema")
         self.assertEqual(RECEIPT_SCHEMA["$schema"],
+                         "https://json-schema.org/draft/2020-12/schema")
+        self.assertEqual(RPC_OBSERVATION_SCHEMA["$schema"],
                          "https://json-schema.org/draft/2020-12/schema")
 
     def test_valid_payment_intent_envelope(self):

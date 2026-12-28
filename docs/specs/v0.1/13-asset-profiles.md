@@ -318,3 +318,14 @@ The reference helper `reference/profile_resolution.py` implements these exact-ve
 ## 14. Asset Profile Promotion Is Enforced by Schema and Resolver
 
 The Asset Profile schema now allows an empty `open_items` array only for a frozen profile and requires candidate/draft profiles to retain open items. Frozen status requires non-null verified decimals, a defined transfer event, and resolved fee-on-transfer and rebasing treatment. The exact-version resolver also requires frozen status and equality of chain, standard, identifier, and decimals with the signed AssetRef. Existing candidates remain ineligible because their decimals and contract-review gates are unresolved.
+
+The exact Asset Profile content hash is:
+
+```text
+AssetProfileHash = SHA256(
+    ASCII("CCP-ASSET-PROFILE-CONTENT-HASH-V1") || 0x00
+ || JCS(complete_asset_profile_document)
+)
+```
+
+The profile document does not contain its own hash field. The hash covers every profile field, including exact asset identity, decimals, transfer decoding, semantics, risk controls, issuer reference, and verification requirements.

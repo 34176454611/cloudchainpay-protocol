@@ -86,6 +86,12 @@ class IntentCryptoTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             canonicalize_intent(changed)
 
+    def test_recipient_commitment_mismatch_is_rejected(self):
+        changed = copy.deepcopy(VECTOR["intent"])
+        changed["payment_options"][0]["recipient_commitment"] = "0" * 64
+        with self.assertRaises(ValueError):
+            canonicalize_intent(changed)
+
     def test_payment_id_mismatch_is_rejected(self):
         changed = copy.deepcopy(VECTOR["intent"])
         changed["payment_id"] = "ccp1_" + "0" * 64

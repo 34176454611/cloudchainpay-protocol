@@ -7,8 +7,18 @@
   "network_identity": {
     "namespace": "eip155",
     "chain_id": 56,
-    "genesis_hash": null,
-    "identity_verification": "partially_verified"
+    "genesis_hash": "0d21840abff46b96c84b2ac9e10e4f5cdaeb5693cb665db62a2f3b02d2d57b5b",
+    "identity_verification": "partially_verified",
+    "genesis_hash_observations": [
+      {
+        "source": "BNB Chain BSCGenesisHash",
+        "source_url": "https://github.com/bnb-chain/bsc/blob/master/params/config.go",
+        "evidence_class": "client_implementation_constant",
+        "observed_hash": "0d21840abff46b96c84b2ac9e10e4f5cdaeb5693cb665db62a2f3b02d2d57b5b",
+        "retrieved_at": "2026-12-28",
+        "notes": "The official BNB Chain client source pins this BSC mainnet genesis hash. This source constant is not a live independent-node observation."
+      }
+    ]
   },
   "transaction_format": {
     "display_encoding": "0x-prefixed hexadecimal",
@@ -47,7 +57,7 @@
     ]
   },
   "open_items": [
-    "Verify and freeze genesis block hash from authoritative independent sources.",
+    "Corroborate the recorded genesis hash against independently operated live nodes and preserve raw block-0 responses; client/namespace constants alone are not sufficient to freeze network identity.",
     "Define exact EVM transaction/receipt/block consistency checks and proof limitations.",
     "Select and justify finality rule, including reorganization handling and reassessment.",
     "Freeze recipient canonical string and checksum policy for CP-RC-1.",

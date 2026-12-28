@@ -209,6 +209,143 @@
     "issued_at": {
       "type": "string",
       "format": "date-time"
+    },
+    "source_independence_assessments": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "assessment_version",
+          "evidence_item_id",
+          "verification_policy_id",
+          "source_record_ids",
+          "aggregate_level",
+          "pairwise_assessments",
+          "distinct_verified_operator_count",
+          "minimum_source_independence_level",
+          "minimum_distinct_verified_operator_count",
+          "thresholds_satisfied",
+          "assessed_at"
+        ],
+        "properties": {
+          "assessment_version": {
+            "const": "0.1"
+          },
+          "evidence_item_id": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 256
+          },
+          "verification_policy_id": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 256
+          },
+          "source_record_ids": {
+            "type": "array",
+            "minItems": 1,
+            "uniqueItems": true,
+            "items": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 256
+            }
+          },
+          "aggregate_level": {
+            "enum": [
+              "S0",
+              "S1",
+              "S2",
+              "S3",
+              "UNKNOWN"
+            ]
+          },
+          "pairwise_assessments": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "source_record_id_a",
+                "source_record_id_b",
+                "level",
+                "basis"
+              ],
+              "properties": {
+                "source_record_id_a": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 256
+                },
+                "source_record_id_b": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 256
+                },
+                "level": {
+                  "enum": [
+                    "S0",
+                    "S1",
+                    "S2",
+                    "S3",
+                    "UNKNOWN"
+                  ]
+                },
+                "basis": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 1024
+                }
+              }
+            }
+          },
+          "distinct_verified_operator_count": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "minimum_source_independence_level": {
+            "enum": [
+              "S0",
+              "S1",
+              "S2",
+              "S3"
+            ]
+          },
+          "minimum_distinct_verified_operator_count": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "thresholds_satisfied": {
+            "type": "boolean"
+          },
+          "assessed_at": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "verifier_implementation_id": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 256
+          },
+          "known_shared_dependencies": {
+            "type": "array",
+            "uniqueItems": true,
+            "items": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 256
+            }
+          },
+          "known_limitations": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "maxLength": 1024
+            }
+          }
+        }
+      }
     }
   }
 }

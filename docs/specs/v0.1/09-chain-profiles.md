@@ -1205,7 +1205,6 @@ TRON addresses are represented as a 21-byte value with leading `0x41`; APIs expo
 
 TRON documentation distinguishes ordinary execution receipts from solidified receipts and states that a receipt from the ordinary endpoint may precede solidification. A candidate verifier therefore MUST NOT treat mere receipt availability as finality. The exact solidification evidence, source independence, and reassessment policy remain open and MUST be resolved before profile freeze. See [GetTransactionInfoById](https://developers.tron.network/reference/gettransactioninfobyid) and [TRON architecture overview](https://developers.tron.network/docs/architecture-overview).
 
-
 ## 20. Finality Mechanism Research Snapshot
 
 The following mechanisms are documented by their respective networks. They are not interchangeable and do not justify a shared confirmation-count rule. Candidate profiles MUST preserve network-specific finality semantics. The acceptance rules below remain proposals pending verifier threat modeling, evidence-source policy, and test vectors.

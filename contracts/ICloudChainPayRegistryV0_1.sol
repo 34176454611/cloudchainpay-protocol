@@ -27,7 +27,9 @@ interface ICloudChainPayRegistryV0_1 {
         bytes32 paymentIdHash;
         bytes32 intentHash;
         bytes32 merchantIdHash;
+        /// @dev CP-OR-1 SHA-256 commitment derived from the signed NFC order_reference.
         bytes32 orderReferenceHash;
+        /// @dev Zero for initial registration; previous Payment ID hash for replacePayment.
         bytes32 replacesPaymentIdHash;
         bytes32 optionsCommitment;
         uint64 expiresAt;
@@ -45,6 +47,17 @@ interface ICloudChainPayRegistryV0_1 {
         uint32 authorityEpoch;
         PaymentStatus status;
         uint32 optionCount;
+    }
+
+    struct ReplacementLinkView {
+        bytes32 previousPaymentIdHash;
+        bytes32 replacementPaymentIdHash;
+        bytes32 merchantIdHash;
+        bytes32 orderReferenceHash;
+        bytes32 replacementReasonCodeHash;
+        PaymentStatus previousRegistrationState;
+        uint64 linkBlockNumber;
+        uint64 linkBlockTimestamp;
     }
 
     struct SettlementClaimView {
@@ -105,7 +118,8 @@ interface ICloudChainPayRegistryV0_1 {
         bytes32 indexed merchantIdHash,
         bytes32 orderReferenceHash,
         bytes32 replacementReasonCodeHash,
-        PaymentStatus previousRegistrationState
+        PaymentStatus previousRegistrationState,
+        uint64 linkBlockNumber
     );
 
     event SettlementClaimed(
@@ -134,7 +148,7 @@ interface ICloudChainPayRegistryV0_1 {
 
     function registerPayment(PaymentRegistrationInput calldata input) external;
 
-    /// @notice Permissionless state transition after the exclusive expiresAt cutoff.
+    /// @notice registerPayment requires replacesPaymentIdHash == bytes32(0).\n    /// @notice Permissionless state transition after the exclusive expiresAt cutoff.
     function expirePayment(bytes32 paymentIdHash) external;
     function cancelPayment(bytes32 paymentIdHash, bytes32 reasonCodeHash) external;
     function invalidatePaymentRegistration(bytes32 paymentIdHash, bytes32 reasonCodeHash) external;
@@ -162,6 +176,10 @@ interface ICloudChainPayRegistryV0_1 {
     function getSettlementClaim(
         bytes32 paymentIdHash
     ) external view returns (SettlementClaimView memory);
+
+    function getReplacementLink(
+        bytes32 previousPaymentIdHash
+    ) external view returns (ReplacementLinkView memory);
 
     function getRecipientReservationOwner(
         bytes32 recipientCommitment

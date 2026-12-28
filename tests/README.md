@@ -50,3 +50,7 @@ The Intent cryptographic helper depends on `rfc8785` and `cryptography`. It impl
 ## Cross-language cryptographic vector
 
 The Node.js runner at `interop/javascript/verify-intent-vector.mjs` independently reproduces the Payment Intent JCS, Intent Hash, Ed25519 signature input, and signature verification from the shared known-answer vector. CI runs this after the Python test suite.
+
+## Cross-language Payment ID vector
+
+The Node.js runner `interop/javascript/verify-payment-id-vector.mjs` independently checks the CP-ENC-1 preimage and Payment ID. CI runs it with the Intent cryptographic vector runner.

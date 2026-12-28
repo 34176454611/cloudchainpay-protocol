@@ -38,3 +38,7 @@ The Intent cryptographic helper depends on `rfc8785` and `cryptography`. It impl
 ## EVM event decoding
 
 `test_evm_transfer.py` covers offline EVM ERC-20 Transfer log decoding, exact contract/recipient/amount binding, receipt execution status, indexed-address padding, multiple matching events, and preservation of the receipt-log ordinal. It does not authenticate RPC responses, establish canonical inclusion/finality, or certify Asset Profiles.
+
+## Profile resolution
+
+`test_profile_resolution.py` covers exact profile ID/version lookup, duplicate/missing version rejection, frozen-status gating, and exact ChainRef/standard/identifier/decimals equality. The helper operates on caller-supplied artifacts and does not authenticate their origin or immutability.

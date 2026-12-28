@@ -650,3 +650,7 @@ The CP-RC-1 known-answer vector is checked by Python and JavaScript implementati
 ## 26. Cross-Language Order Reference Commitment Vector
 
 The CP-OR-1 known-answer vector is checked by Python and JavaScript implementations. CI compares the exact tagged preimage and SHA-256 commitment and checks rejection of non-NFC order references.
+
+## 27. Cross-Language Receipt Cryptography
+
+The Receipt Content Hash and detached Ed25519 issuer-attestation vector is now checked by both Python and JavaScript implementations. CI compares canonical Receipt content, domain-separated SHA-256 digest, issuer-signature input bytes, and signature verification result.

@@ -16,7 +16,6 @@ CI runs the same commands. The Intent/Receipt JCS helper supports the restricted
 
 A passing vector proves reproduction of the published test cases, not broad protocol conformance or production security.
 
-
 ## CP-REG-1 Registry encoding
 
 `registry-encoding.mjs` independently implements Ethereum Keccak-256, restricted JCS for the signed profile-reference objects, and Solidity ABI encoding for the Registry option and ordered-options commitments. `verify-registry-encoding-vector.mjs` checks the shared Python/JavaScript known-answer vector. It is test/reference code, not a production Registry client.

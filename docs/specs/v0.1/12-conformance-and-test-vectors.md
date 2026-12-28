@@ -638,3 +638,7 @@ The published Payment Intent known-answer vector is now checked by both the Pyth
 ## 23. Cross-Language Payment ID Vector
 
 The CP-ENC-1 known-answer vector is now checked by both the Python and JavaScript reference implementations. CI compares the exact encoded preimage and derived Payment ID. This is a deterministic interoperability check for the published vector only.
+
+## 24. Cross-Language Transfer Locator Vector
+
+The CP-TL-1 EVM account-event known-answer vector is checked by both Python and JavaScript implementations. CI compares the exact tagged preimage and SHA-256 digest. This is a deterministic interoperability check for the published vector only.

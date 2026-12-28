@@ -70,6 +70,16 @@ class IntentCryptoTests(unittest.TestCase):
             VECTOR["intent"], envelope, bytes.fromhex(VECTOR["public_key_hex"])
         ))
 
+    def test_utf8_bom_is_rejected(self):
+        with self.assertRaises(ValueError):
+            parse_json_document(b"\\xef\\xbb\\xbf{}")
+
+    def test_unpaired_surrogate_is_rejected_before_canonicalization(self):
+        changed = copy.deepcopy(VECTOR["intent"])
+        changed["order_reference"] = "\\ud800"
+        with self.assertRaises(ValueError):
+            canonicalize_intent(changed)
+
     def test_duplicate_json_keys_are_rejected(self):
         with self.assertRaises(ValueError):
             parse_json_document(b'{"intent":{"x":"a","x":"b"}}')

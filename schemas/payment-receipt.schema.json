@@ -1,0 +1,213 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:cloudchainpay:schema:v0.1:payment-receipt",
+  "title": "CloudChainPay Payment Receipt v0.1 (draft)",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "receipt_version",
+    "protocol_version",
+    "receipt_id",
+    "receipt_revision",
+    "payment_id",
+    "merchant_id",
+    "intent_hash",
+    "content_hash",
+    "evidence_manifest",
+    "issued_at"
+  ],
+  "properties": {
+    "receipt_version": {
+      "const": "0.1"
+    },
+    "protocol_version": {
+      "const": "0.1"
+    },
+    "receipt_id": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 256
+    },
+    "receipt_revision": {
+      "type": "integer",
+      "minimum": 1
+    },
+    "previous_revision_hash": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "payment_id": {
+      "type": "string",
+      "pattern": "^ccp1_[0-9a-f]{64}$"
+    },
+    "merchant_id": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 512
+    },
+    "intent": {
+      "type": "object"
+    },
+    "intent_hash": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "merchant_signature": {
+      "type": "object"
+    },
+    "merchant_key_reference": {
+      "type": "object"
+    },
+    "settlement": {
+      "type": [
+        "object",
+        "null"
+      ]
+    },
+    "binding": {
+      "type": [
+        "object",
+        "null"
+      ]
+    },
+    "claim": {
+      "type": [
+        "object",
+        "null"
+      ]
+    },
+    "finality": {
+      "type": [
+        "object",
+        "null"
+      ]
+    },
+    "content_hash": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "algorithm",
+        "value"
+      ],
+      "properties": {
+        "algorithm": {
+          "const": "SHA-256"
+        },
+        "value": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        }
+      }
+    },
+    "issuer_signature": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "issuer_id",
+        "key_id",
+        "algorithm",
+        "signature"
+      ],
+      "properties": {
+        "issuer_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "key_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "algorithm": {
+          "type": "string",
+          "minLength": 1
+        },
+        "signature": {
+          "type": "string",
+          "minLength": 1
+        }
+      }
+    },
+    "issuer_key_status_evidence": {
+      "type": [
+        "object",
+        "null"
+      ]
+    },
+    "evidence_manifest": {
+      "type": "object",
+      "required": [
+        "manifest_version",
+        "hash_algorithm",
+        "entries"
+      ],
+      "properties": {
+        "manifest_version": {
+          "type": "string"
+        },
+        "hash_algorithm": {
+          "type": "string"
+        },
+        "entries": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": [
+              "item_id",
+              "path",
+              "byte_length",
+              "hash_algorithm",
+              "content_hash"
+            ],
+            "properties": {
+              "item_id": {
+                "type": "string",
+                "minLength": 1
+              },
+              "path": {
+                "type": "string",
+                "minLength": 1
+              },
+              "byte_length": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "hash_algorithm": {
+                "type": "string",
+                "minLength": 1
+              },
+              "content_hash": {
+                "type": "string",
+                "minLength": 1
+              },
+              "media_type": {
+                "type": "string"
+              },
+              "external_reference": {
+                "type": "boolean"
+              }
+            }
+          }
+        }
+      }
+    },
+    "source_records": {
+      "type": "array",
+      "items": {
+        "type": "object"
+      }
+    },
+    "verification": {
+      "type": "array",
+      "items": {
+        "type": "object"
+      }
+    },
+    "issued_at": {
+      "type": "string",
+      "format": "date-time"
+    }
+  }
+}

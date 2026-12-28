@@ -26,6 +26,9 @@ SIGN_DOMAIN = b"CCP-INTENT-SIGN-V1\x00"
 KEY_ID_RE = re.compile(r"^[A-Za-z0-9._:-]{1,128}$")
 NONCE_RE = re.compile(r"^[0-9a-f]{32}$")
 PAYMENT_ID_RE = re.compile(r"^ccp1_[0-9a-f]{64}$")
+MERCHANT_ID_RE = re.compile(
+    r"^dns:(?=.{1,253}$)(?:[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?\\.)+[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?$"
+)
 UTC_SECOND_RE = re.compile(r"^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}Z$")
 
 
@@ -103,8 +106,8 @@ def validate_intent_crypto_fields(intent):
     if intent["protocol_version"] != "0.1":
         raise ValueError("unsupported Payment Intent protocol version")
     merchant_id = intent["merchant_id"]
-    if not isinstance(merchant_id, str) or not merchant_id.startswith("dns:"):
-        raise ValueError("v0.1 Merchant ID must use the dns: identifier form")
+    if not isinstance(merchant_id, str) or not MERCHANT_ID_RE.fullmatch(merchant_id):
+        raise ValueError("v0.1 Merchant ID must be a canonical lowercase ASCII DNS hostname")
     try:
         merchant_id.encode("ascii")
     except UnicodeEncodeError as exc:
@@ -136,20 +139,40 @@ def validate_intent_crypto_fields(intent):
         if replacement_source == intent["payment_id"]:
             raise ValueError("replacement Payment ID must differ from replaces_payment_id")
     options = intent["payment_options"]
-    if not isinstance(options, list) or not options:
-        raise ValueError("payment_options must be a non-empty array")
+    if not isinstance(options, list) or not 1 <= len(options) <= 16:
+        raise ValueError("payment_options must contain between 1 and 16 alternative options")
     option_ids = []
     for option in options:
-        if not isinstance(option, dict) or not isinstance(option.get("option_id"), str):
-            raise ValueError("each payment option must contain a string option_id")
-        option_ids.append(option["option_id"])
+        if not isinstance(option, dict):
+            raise ValueError("each payment option must be an object")
+        option_id = option.get("option_id")
+        if not isinstance(option_id, str) or not 1 <= len(option_id) <= 128:
+            raise ValueError("option_id must contain 1 through 128 characters")
+        option_ids.append(option_id)
         chain_ref = option.get("chain_ref")
         chain_profile_ref = option.get("chain_profile_ref")
         recipient = option.get("recipient")
         commitment = option.get("recipient_commitment")
         asset_ref = option.get("asset_ref")
-        if not isinstance(chain_ref, str) or not isinstance(recipient, str):
-            raise ValueError("each payment option must contain chain_ref and recipient strings")
+        amount = option.get("amount_base_units")
+        binding_profile = option.get("binding_profile")
+        finality_profile = option.get("finality_profile")
+        if not isinstance(chain_ref, str) or not 1 <= len(chain_ref) <= 256:
+            raise ValueError("chain_ref must contain 1 through 256 characters")
+        if not isinstance(recipient, str) or not 1 <= len(recipient) <= 512:
+            raise ValueError("recipient must contain 1 through 512 characters")
+        if (
+            not isinstance(amount, str)
+            or len(amount) > 128
+            or not re.fullmatch(r"[1-9][0-9]*", amount)
+        ):
+            raise ValueError("amount_base_units must be a positive canonical integer string")
+        for field, value in (
+            ("binding_profile", binding_profile),
+            ("finality_profile", finality_profile),
+        ):
+            if not isinstance(value, str) or not 1 <= len(value) <= 256:
+                raise ValueError(field + " must contain 1 through 256 characters")
         if not isinstance(chain_profile_ref, dict) or set(chain_profile_ref) != {"profile_id", "profile_version", "profile_hash"}:
             raise ValueError("each payment option must contain an exact Chain Profile reference")
         if not isinstance(chain_profile_ref["profile_id"], str) or not re.fullmatch(r"[a-z0-9][a-z0-9._-]{2,63}", chain_profile_ref["profile_id"]):
@@ -171,8 +194,8 @@ def validate_intent_crypto_fields(intent):
             raise ValueError("AssetRef profile_hash must be 64 lowercase hexadecimal characters")
         if asset_ref["standard"] not in ("erc20", "trc20", "native"):
             raise ValueError("AssetRef standard is unsupported by the v0.1 intent model")
-        if not isinstance(asset_ref["identifier"], str) or not asset_ref["identifier"]:
-            raise ValueError("AssetRef identifier must be a non-empty canonical profile identifier")
+        if not isinstance(asset_ref["identifier"], str) or not 1 <= len(asset_ref["identifier"]) <= 512:
+            raise ValueError("AssetRef identifier must contain 1 through 512 canonical profile characters")
         if isinstance(asset_ref["decimals"], bool) or not isinstance(asset_ref["decimals"], int) or not 0 <= asset_ref["decimals"] <= 255:
             raise ValueError("AssetRef decimals must be an integer from 0 through 255")
         if not isinstance(commitment, str) or not re.fullmatch(r"[0-9a-f]{64}", commitment):

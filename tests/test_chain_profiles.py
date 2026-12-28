@@ -50,7 +50,11 @@ class ChainProfileCandidateTests(unittest.TestCase):
             self.assertNotEqual(profile["finality_profile"]["status"], "reviewed")
             self.assertRegex(profile["network_identity"]["genesis_hash"], r"^[0-9a-f]{64}$")
             observations = profile["network_identity"]["genesis_hash_observations"]
-            self.assertTrue(observations)
+            self.assertGreaterEqual(len(observations), 2)
+            self.assertEqual(
+                len({item["source_url"] for item in observations}),
+                len(observations),
+            )
             self.assertTrue(all(
                 item["observed_hash"].removeprefix("0x").lower() ==
                 profile["network_identity"]["genesis_hash"].removeprefix("0x").lower()

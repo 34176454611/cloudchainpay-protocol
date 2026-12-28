@@ -89,6 +89,83 @@ contract CloudChainPayRegistryV0_1Test {
         registry.registerPayment(input);
     }
 
+
+    function testUnauthorizedAddressCannotMutateOrClaimMerchantPayment() public {
+        bytes32 paymentId = keccak256("payment-unauthorized");
+        _register(paymentId, keccak256("recipient-unauthorized"), uint64(block.timestamp + 1000));
+
+        vm.expectRevert();
+        vm.prank(address(0xDEAD));
+        registry.cancelPayment(paymentId, keccak256("attacker-cancel"));
+
+        vm.expectRevert();
+        vm.prank(address(0xDEAD));
+        registry.claimSettlement(
+            paymentId,
+            keccak256(abi.encodePacked("intent", paymentId)),
+            keccak256(abi.encodePacked("option-1")),
+            keccak256("attacker-locator")
+        );
+
+        ICloudChainPayRegistryV0_1.PaymentRegistrationView memory viewData =
+            registry.getPaymentRegistration(paymentId);
+        require(viewData.status == ICloudChainPayRegistryV0_1.PaymentStatus.REGISTERED,
+            "unauthorized call mutated payment");
+        require(registry.getSettlementClaim(paymentId).status ==
+            ICloudChainPayRegistryV0_1.ClaimStatus.NONE, "unauthorized call created claim");
+    }
+
+    function testDuplicateOptionIdsAreRejected() public {
+        bytes32 paymentId = keccak256("payment-duplicate-option");
+        ICloudChainPayRegistryV0_1.PaymentRegistrationInput memory input =
+            _input(paymentId, keccak256("recipient-duplicate-option"),
+                uint64(block.timestamp + 1000), bytes32(0));
+        ICloudChainPayRegistryV0_1.PaymentOptionCommitment memory option = input.options[0];
+        input.options = new ICloudChainPayRegistryV0_1.PaymentOptionCommitment[](2);
+        input.options[0] = option;
+        input.options[1] = option;
+
+        vm.expectRevert();
+        vm.prank(merchantAuthority);
+        registry.registerPayment(input);
+        require(registry.getPaymentRegistration(paymentId).status ==
+            ICloudChainPayRegistryV0_1.PaymentStatus.NONE,
+            "duplicate option registration partially persisted");
+    }
+
+    function testOptionCountAboveProtocolLimitIsRejected() public {
+        bytes32 paymentId = keccak256("payment-too-many-options");
+        ICloudChainPayRegistryV0_1.PaymentRegistrationInput memory input =
+            _input(paymentId, keccak256("recipient-too-many-options"),
+                uint64(block.timestamp + 1000), bytes32(0));
+        input.options = new ICloudChainPayRegistryV0_1.PaymentOptionCommitment[](17);
+
+        vm.expectRevert();
+        vm.prank(merchantAuthority);
+        registry.registerPayment(input);
+        require(registry.getPaymentRegistration(paymentId).status ==
+            ICloudChainPayRegistryV0_1.PaymentStatus.NONE,
+            "oversized option registration partially persisted");
+    }
+
+    function testMerchantIdBootstrapIsFirstComeFirstServed() public {
+        bytes32 victimMerchantId = keccak256("victim-merchant-id");
+        bytes32 attackerRecord = keccak256("attacker-asserted-identity");
+        address attacker = address(0xBAD);
+
+        vm.prank(attacker);
+        registry.registerMerchant(victimMerchantId, attackerRecord);
+
+        vm.expectRevert();
+        vm.prank(address(0xCAFE));
+        registry.registerMerchant(victimMerchantId, keccak256("legitimate-identity"));
+
+        (address authority, uint32 epoch, bool active) =
+            registry.getMerchantAuthority(victimMerchantId);
+        require(authority == attacker && epoch == 1 && active,
+            "bootstrap behavior changed; update the documented blocker");
+    }
+
     function testNamespaceIsDeploymentAndChainScoped() public view {
         require(registry.registryNamespaceId() != bytes32(0), "namespace is zero");
         require(registry.registrySchemaVersion() == 1, "wrong schema version");

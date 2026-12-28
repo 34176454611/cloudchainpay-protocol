@@ -31,8 +31,8 @@
   },
   "finality_profile": {
     "mechanism": "TRON solidified receipt / Super Representative confirmation semantics",
-    "acceptance_rule": null,
-    "reorg_handling": "receipt from non-solidified endpoint is provisional; verifier must use solidified receipt evidence and define post-solidification reassessment",
+    "acceptance_rule": "Candidate rule: require solidified execution receipt evidence; exact endpoint trust and independent corroboration policy remains unresolved",
+    "reorg_handling": "A receipt from the ordinary TransactionInfo endpoint is provisional; require solidified receipt and define handling of conflicting or unavailable solidified views",
     "status": "research_required"
   },
   "evidence_requirements": {

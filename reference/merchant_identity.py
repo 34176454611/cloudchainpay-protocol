@@ -17,7 +17,7 @@ MERCHANT_ID_DOMAIN = b"CLOUDCHAINPAY-MERCHANT-ID-V1\x00"
 IDENTITY_HASH_DOMAIN = b"CCP-MERCHANT-IDENTITY-RECORD-HASH-V1\x00"
 IDENTITY_SIGN_DOMAIN = b"CCP-MERCHANT-IDENTITY-SIGN-V1\x00"
 MERCHANT_ID_PATTERN = re.compile(
-    r"^dns:(?=.{1,253}$)(?:[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?\\.)+[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?$"
+    r"^dns:(?=.{1,253}$)(?:[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?\.)+[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?$"
 )
 HEX_32 = re.compile(r"^[0-9a-f]{64}$")
 KEY_ID = re.compile(r"^[A-Za-z0-9._:-]{1,128}$")

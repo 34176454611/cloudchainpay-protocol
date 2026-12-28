@@ -70,4 +70,10 @@ The Python reference model does not perform cryptographic signature verification
 
 ## Validation boundary
 
-No live chain integration, Solidity contract, TVM contract, deployment, independent audit, or production implementation is claimed. Test results must identify exactly what code and properties they exercise. A passing in-memory unit test is not proof of cryptographic, RPC, finality, contract, or production security correctness.
+GitHub Actions run [52253742089](https://github.com/34176454611/cloudchainpay-protocol/actions/runs/52253742089) completed successfully on branch commit `e3292ede2f0e62af46140faf8611679f0999c6cd`:
+- 13 Python unit/schema tests passed.
+- Both JSON Schema files passed Draft 2020-12 meta-schema checks and sample structural validation.
+- Both JSON files passed JSON syntax validation.
+- Markdown lint passed for the configured 19 Markdown files.
+
+These results validate only the included schemas, sample payloads, in-memory reference model, and document formatting. No live chain integration, Solidity contract, TVM contract, deployment, independent audit, or production implementation is claimed. A passing in-memory unit test is not proof of cryptographic, RPC, finality, contract, or production security correctness.

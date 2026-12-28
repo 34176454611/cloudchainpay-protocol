@@ -31,6 +31,7 @@ This register distinguishes completed design/reference artifacts from production
 - CP-MID-1 Merchant ID commitment, Merchant Identity Record schema, signed identity-history reference validator, and on-chain Registry identity-hash/version history anchoring.
 - Verification Report schema and deterministic outcome-precedence helper.
 - First-pass immutable Solidity Registry implementation; CI compiles it with the interface and runs a 20-test Foundry suite plus three 512-run fuzz properties.
+- Slither 0.11.6 high-severity static-analysis gate in CI; the latest run reported 12 non-high results, documented in [Static Security Analysis](SECURITY-ANALYSIS.md).
 - Draft vulnerability disclosure policy in `SECURITY.md`; repository private-reporting settings and response contacts still require maintainer configuration.
 
 ## Open protocol and profile gates
@@ -72,7 +73,7 @@ See proposed [ADR-0005](adr/ADR-0005-merchant-identity-bootstrap.md) for the opt
 ### Registry Contract — DRAFT IMPLEMENTATION ONLY
 
 - Expand EVM tests to remaining edge cases; the current 20-test suite covers core state transitions, replacement rollback, permanent reservations, authority lifecycle, claim uniqueness, commitment mismatch rollback, and Namespace derivation.
-- Expand fuzzing and add stateful invariant testing, malicious-input analysis, gas-bound review, and static analysis.
+- Expand fuzzing and add stateful invariant testing, malicious-input analysis, gas-bound review, and broader static-analysis coverage. The initial Slither high-severity gate is active; its 12 remaining non-high results require ongoing review.
 - Review storage and event semantics against the in-memory model and normative Registry Encoding Profile.
 - Resolve Merchant ID bootstrap squatting before deployment.
 - Independently review compiler settings, reproducible build artifacts, deployment bytecode, and Namespace calculation.

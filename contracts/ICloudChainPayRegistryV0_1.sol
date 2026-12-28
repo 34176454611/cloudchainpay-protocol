@@ -169,7 +169,13 @@ interface ICloudChainPayRegistryV0_1 {
         bytes32 newIdentityRecordHash,
         uint64 newIdentityVersion
     ) external;
-    function revokeMerchantAuthority(bytes32 merchantIdHash, bytes32 reasonCodeHash) external;
+    function revokeMerchantAuthority(
+        bytes32 merchantIdHash,
+        bytes32 previousIdentityRecordHash,
+        bytes32 newIdentityRecordHash,
+        uint64 newIdentityVersion,
+        bytes32 reasonCodeHash
+    ) external;
 
     /// @notice Initial registration requires replacesPaymentIdHash == bytes32(0).
     function registerPayment(PaymentRegistrationInput calldata input) external;

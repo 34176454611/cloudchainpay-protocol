@@ -46,8 +46,16 @@ def resolve_asset_profile(profiles, asset_ref, chain_ref, require_frozen=True):
     if len(matches) != 1:
         raise ProfileResolutionError("exact Asset Profile version is missing or duplicated")
     profile = matches[0]
-    if require_frozen and profile.get("status") != "frozen":
-        raise ProfileResolutionError("non-frozen Asset Profile is not eligible for production verification")
+    if require_frozen:
+        if profile.get("status") != "frozen":
+            raise ProfileResolutionError("non-frozen Asset Profile is not eligible for production verification")
+        if profile.get("open_items") != []:
+            raise ProfileResolutionError("frozen Asset Profile must have no open items")
+        if not isinstance(profile.get("transfer_event"), dict):
+            raise ProfileResolutionError("frozen Asset Profile must define a transfer event")
+        semantics = profile.get("transfer_semantics")
+        if not isinstance(semantics, dict) or semantics.get("fee_on_transfer") == "unresolved" or semantics.get("rebasing") == "unresolved":
+            raise ProfileResolutionError("frozen Asset Profile has unresolved transfer semantics")
     if profile.get("chain_ref") != chain_ref:
         raise ProfileResolutionError("Asset Profile ChainRef does not match signed payment option")
     if profile.get("asset_standard") != asset_ref["standard"]:

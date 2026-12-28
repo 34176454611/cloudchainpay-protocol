@@ -138,13 +138,14 @@ A transfer is not identified solely by a transaction hash.
 
 The protocol identifies a specific asset transfer event using a Transfer Locator.
 
-The proposed locator contains:
+The v0.1 account-model locator contains:
 
 - `chain_ref`
-- `transaction_id`
-- `event_index`
+- `locator_type`, fixed to `account_event` for supported v0.1 account-model profiles
+- `transaction_id`, represented as the profile-defined canonical hexadecimal transaction identifier
+- `event_index`, a zero-based transaction-local event ordinal
 
-The event index must refer to the exact transfer event within the transaction according to the applicable chain profile.
+The event index MUST refer to the event's position in the transaction execution's ordered event/log collection, not a block-global log index. The Chain Profile MUST define the source collection and event filtering semantics. A transaction hash alone is insufficient. UTXO output locators use `locator_type=utxo_output` and `output_index`, but UTXO profiles are outside the v0.1 supported-network baseline.
 
 ### 5.2 Required Transfer Evidence
 

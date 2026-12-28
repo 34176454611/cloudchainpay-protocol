@@ -35,6 +35,10 @@ class SchemaTests(unittest.TestCase):
                 "payment_options": [{
                     "option_id": "evm-usdc",
                     "chain_ref": "candidate:ethereum-mainnet",
+                    "chain_profile_ref": {
+                        "profile_id": "eip155.ethereum-mainnet",
+                        "profile_version": "0.1.0"
+                    },
                     "asset_ref": {
                         "profile_id": "asset.usdc.ethereum",
                         "profile_version": "0.1.0",

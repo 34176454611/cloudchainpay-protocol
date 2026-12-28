@@ -269,11 +269,11 @@ Tether's official supported-protocol page identifies the Ethereum USD₮ contrac
 
 ## 9.2 Tether USD₮ — TRON
 
-Tether's official supported-protocol page identifies the TRON USD₮ contract using Base58Check address `TR7NHqjeKQxGTCi8q8ZY4pL8otSzgjLj6t`. The candidate Asset Identifier preserves that issuer-published address. The TRON Chain Profile remains a candidate, and canonical log ordering, event mapping, decimals, and contract-control review remain open.
+Tether's official supported-protocol page identifies the TRON USD₮ contract using Base58Check address `TR7NHqjeKQxGTCi8q8ZY4pL8otSzgjLj6t`. The candidate Asset Identifier preserves that issuer-published address. The TRON Chain Profile remains a candidate, and canonical log ordering, event mapping, direct on-chain decimals verification, and contract-control review remain open. TRONSCAN explorer/API documentation reports six decimals, but this is metadata evidence only.
 
 ## 9.3 Circle Native USDC — Ethereum
 
-Circle identifies native USDC on Ethereum at `0xA0b86991c6218b36c1d19D4a2e9Eb0cE3606eB48` and distinguishes native USDC from bridged forms. The candidate Asset Identifier is the normalized 20-byte contract address. Decimals and contract-control review remain open pending direct on-chain verification.
+Circle identifies native USDC on Ethereum at `0xA0b86991c6218b36c1d19D4a2e9Eb0cE3606eB48` and distinguishes native USDC from bridged forms. The candidate Asset Identifier is the normalized 20-byte contract address. Etherscan reports six decimals, but direct on-chain verification and contract-control review remain open.
 
 ## 9.4 BNB Smart Chain
 
@@ -317,7 +317,7 @@ The reference helper `reference/profile_resolution.py` implements these exact-ve
 
 ## 14. Asset Profile Promotion Is Enforced by Schema and Resolver
 
-The Asset Profile schema now allows an empty `open_items` array only for a frozen profile and requires candidate/draft profiles to retain open items. Frozen status requires non-null verified decimals, a defined transfer event, and resolved fee-on-transfer and rebasing treatment. The exact-version resolver also requires frozen status and equality of chain, standard, identifier, and decimals with the signed AssetRef. Existing candidates remain ineligible because their decimals and contract-review gates are unresolved.
+The Asset Profile schema now allows an empty `open_items` array only for a frozen profile and requires candidate/draft profiles to retain open items. Frozen status requires non-null verified decimals, a defined transfer event, and resolved fee-on-transfer and rebasing treatment. The exact-version resolver also requires frozen status and equality of chain, standard, identifier, and decimals with the signed AssetRef. Existing candidates remain ineligible because direct on-chain decimals verification, event decoding vectors, and contract-review gates remain unresolved.
 
 The exact Asset Profile content hash is:
 
@@ -329,3 +329,21 @@ AssetProfileHash = SHA256(
 ```
 
 The profile document does not contain its own hash field. The hash covers every profile field, including exact asset identity, decimals, transfer decoding, semantics, risk controls, issuer reference, and verification requirements.
+
+## 15. Decimal Observation Record — Candidate Only
+
+The three current candidate artifacts now record an observed decimals value of `6` and a `decimals_observations[]` entry. These entries are explicitly classified as `explorer_metadata`, not direct contract reads or cryptographic proofs:
+
+- Ethereum USD₮: Etherscan token page reports 6 decimals for the issuer-listed contract.
+- TRON USD₮: TRONSCAN contract-detail/API documentation reports `tokenDecimal = 6` for the issuer-listed contract.
+- Ethereum native USDC: Etherscan token page reports 6 decimals; Circle's official Ethereum page confirms the native USDC contract address.
+
+Sources:
+- Tether Supported Protocols: https://tether.to/en/supported-protocols/
+- Etherscan Ethereum USD₮: https://etherscan.io/token/0xdac17f958d2ee523a2206206994597c13d831ec7
+- TRONSCAN Contract Detail API: https://docs.tronscan.org/en/api/contract/contract-detail
+- TRONSCAN TRC-20 Token Details API: https://docs.tronscan.org/en/api/tokens/token-trc20
+- Etherscan Ethereum USDC: https://etherscan.io/token/0xa0b86991c6218b36c1d19d4a2e9eb0ce3606eb48
+- Circle USDC on Ethereum: https://www.circle.com/multi-chain-usdc/ethereum
+
+The observations are not sufficient to freeze any Asset Profile. Before promotion, the verifier team MUST perform direct `decimals()` reads against the exact deployed contract at an identified block, corroborate the result through an independently operated node/provider, preserve raw call results and block identity, and review proxy/implementation and privileged-control state. The `decimals_observations` field is informational and MUST NOT satisfy the production freeze gate by itself.

@@ -14,6 +14,9 @@ export function deriveOrderReferenceCommitment(orderReference) {
     throw new TypeError("order_reference must be non-empty and already NFC");
   }
   const value = Buffer.from(orderReference, "utf8");
+  if (value.length > 256) {
+    throw new TypeError("order_reference exceeds 256 UTF-8 bytes");
+  }
   const preimage = Buffer.concat([
     encode(0x01, DOMAIN),
     encode(0x02, value),

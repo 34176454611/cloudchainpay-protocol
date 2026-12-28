@@ -1,46 +1,70 @@
 # Revision Notes — v0.1 Third-Revision Work Branch
 
-**Status:** In progress  
+**Status:** In progress; Draft specifications only  
 **Branch:** `protocol/v0.1-third-revision`  
-**Base:** `main` at `4c7c6745f10418223c61e16ddce4d3f0a1671eb8`
+**Base:** `main` at `4c7c6745f10418223c61e16ddce4d3f0a1671eb8`  
+**Last Updated:** 2026-12-28
 
-## Scope of this branch
+## Scope and provenance
 
-This branch is a controlled revision of the protocol-design repository. It is not a production release and must not be described as implementation-ready.
+This branch is a controlled revision of the protocol-design repository. It is not a production release, deployment, security audit, or implementation-ready protocol. The twelve original specification files were inherited from the repository baseline and revised in place with explicit reconciliation addenda. This is not a byte-for-byte recovery of a previously generated ZIP archive.
 
-## Changes currently recorded
+## Architecture decisions recorded
 
-- Added ADR-0001 defining Registry Namespace-scoped uniqueness and distinguishing Deployment Authority, Administrative Authority, and Protocol Authority.
-- Added ADR-0002 recording the chain-neutral multi-chain payment architecture and the distinction between Registry host chain and payment chains.
-- Added ADR-0003 selecting Ethereum Mainnet as the target host network for the initial Registry deployment, without inventing a contract address or governance configuration.
-- Reworked the README to reflect the accepted architecture decisions and accurately state unresolved implementation requirements.
+- Ethereum Mainnet is the selected target Registry Host network; no deployed contract address, deployer, administrator, upgrade authority, pause authority, or recovery configuration is asserted.
+- Payment Chain and Registry Host Chain are independent.
+- Initial payment-network candidates are TRON Mainnet, Ethereum Mainnet, and BNB Smart Chain Mainnet. Candidate status is not a production-support claim.
+- One initial Registry Namespace is scoped to the specific Registry deployment instance and protocol/schema version. No cross-Registry global uniqueness is claimed.
+- A Payment ID identifies one commercial payment obligation. Multiple `payment_options[]` entries are alternatives, not additive installments; at most one successful claim is permitted for that Payment ID within the Namespace.
+- The Registry records merchant-authorized declarations and enforces Registry-local uniqueness; the Independent Verifier independently evaluates external-chain transfer evidence.
+- v0.1 account-model profiles are the initial scope. UTXO support is reserved for a future profile.
+- Merchant Signing Key, Merchant Identity Anchor, Registry Authority Account, and Receipt Issuer Key are distinct roles.
+- Receipt content integrity, issuer attestation, and underlying evidence are separate trust layers.
+- Evidence assurance E1/E2/E3 and source independence S0/S1/S2/S3/UNKNOWN are separate dimensions.
 
-## Important repository-state qualification
+## Specification reconciliation performed
 
-The twelve files under `docs/specs/v0.1/` are inherited from the original repository baseline on this branch. They have not yet all been reconciled against the complete revision backlog. The ADRs and README therefore record decisions, but do not by themselves prove that every normative specification clause has been updated consistently.
+The following specification files received third-revision reconciliation addenda:
+- 01 Architecture
+- 02 Merchant Authority
+- 03 Merchant Identity Binding
+- 04 Payment Intent
+- 05 Payment Binding
+- 06 Claim Registry
+- 07 Independent Verifier
+- 08 Payment Receipt
+- 09 Chain Profiles
+- 10 Evidence Sources
+- 11 Security Considerations
+- 12 Conformance and Test Vectors
 
-## Decisions retained
+The addenda clarify multi-chain options, Ethereum Registry hosting, Namespace-scoped uniqueness, atomic claim semantics, key-role separation, stable Merchant ID, time-bounded domain evidence, receipt integrity layers, source-independence classes, ambiguity handling, threat boundaries, and conformance freeze gates. Earlier contradictory text may remain in historical sections; where an addendum explicitly states precedence, it controls for this branch. A full editorial consolidation pass remains outstanding.
 
-- Payment ID identifies a commercial payment obligation, not a transaction.
-- A Payment ID can have at most one successful claim across its alternative payment options within one Registry Namespace.
-- The Registry records merchant-authorized claims; an Independent Verifier independently evaluates external-chain evidence.
-- Ethereum Mainnet is the selected Registry host network; the initial payment-network candidates are TRON Mainnet, Ethereum Mainnet, and BNB Smart Chain Mainnet.
-- Exact payment Chain Profiles, asset identifiers, token addresses, decimals, and Finality Profile parameters remain open until independently checked and frozen.
-- v0.1 account-based profiles are in scope; UTXO support is reserved for a future profile.
-- No cross-Registry global uniqueness is claimed.
+## Supporting artifacts added
+
+- `schemas/payment-intent.schema.json`: Draft 2020-12 structural schema for a Payment Intent envelope.
+- `schemas/payment-receipt.schema.json`: Draft 2020-12 structural schema for a Receipt draft.
+- `reference/verifier.py`: Minimal in-memory deterministic matching and uniqueness model.
+- `tests/test_reference_verifier.py`: Unit tests for the reference model.
+- `tests/README.md`: Test scope and invocation.
+
+The schemas do not enforce all cross-field or chain-specific semantic rules. Examples include Payment ID recomputation, JCS canonicalization, nonce randomness, unique `option_id` values, signature verification, chain-specific recipient validation, Receipt Content Hash calculation, and historical key authorization. These require semantic validators and frozen profiles.
+
+The Python reference model does not perform cryptographic signature verification, RPC queries, chain finality verification, source-independence discovery, Registry contract calls, or concurrency-safe on-chain atomicity. It is not a production verifier.
 
 ## Open implementation blockers
 
-1. Byte-exact CP-ENC-1 encoding and cross-language test vectors.
-2. Frozen JCS restrictions, Intent signing digest, domain separation, and Receipt signature profile.
-3. Registry contract interface, ABI, compiler settings, deployment address, and governance/upgrade/pause/recovery model.
-4. Exact chain anchors, token identifiers, decimals, allowlists, and versioned finality parameters.
-5. Normative address Binding Profile and wallet/address lifecycle requirements.
-6. Receipt content-hash and issuer-signature verification rules, evidence manifest semantics, and revalidation/revocation behavior.
-7. Operational evidence-source independence thresholds and verifier conformance requirements.
-8. Validated JSON Schemas, complete test vectors, and cross-language conformance tests.
-9. License selection and independent security review.
+1. Freeze byte-exact CP-ENC-1 encoding and cross-language test vectors.
+2. Freeze JCS restrictions, Intent Hash preimage, signature domain separation, and signature encoding.
+3. Freeze Receipt Content Hash, issuer-signature profile, Manifest canonicalization, and revision commitment rules.
+4. Define and review Registry interface, ABI, storage, authority transitions, and atomic claim behavior.
+5. Verify exact ChainRef anchors, token identifiers, contract addresses, decimals, and versioned finality parameters for each supported profile.
+6. Define production Binding Profile parameters and wallet/address lifecycle guidance.
+7. Define historical identity-anchor recovery and revocation semantics.
+8. Expand semantic JSON Schema validation and machine-readable protocol test vectors.
+9. Run cross-language interoperability, concurrency, and adversarial tests.
+10. Select a repository license and complete independent security review.
 
 ## Validation boundary
 
-No production deployment, independent audit, or complete protocol implementation is claimed by this branch. Any test result must identify exactly what code and properties it exercises; a passing reference-model test is not proof of cryptographic, RPC, finality, or contract correctness.
+No live chain integration, Solidity contract, TVM contract, deployment, independent audit, or production implementation is claimed. Test results must identify exactly what code and properties they exercise. A passing in-memory unit test is not proof of cryptographic, RPC, finality, contract, or production security correctness.

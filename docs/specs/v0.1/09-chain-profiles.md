@@ -1254,7 +1254,7 @@ This helper does not establish that the supplied TransactionInfo came from a sol
 
 ## 24. Genesis Hash Observations — Candidate Only
 
-The three candidate artifacts now record a genesis hash and its source provenance:
+The three candidate artifacts now record a genesis hash and at least two distinct source-URL observations each. Those URLs include client constants/specifications and indexed explorer or node-log records; distinct URLs do not establish independent infrastructure ownership.
 
 - Ethereum Mainnet: `0xd4e56740f876aef8c010b86a40d5f56745a118d0906a34e69aec8c0db1cb8fa3`, published as `MainnetGenesisHash` by the official go-ethereum client.
 - BNB Smart Chain Mainnet: `0x0d21840abff46b96c84b2ac9e10e4f5cdaeb5693cb665db62a2f3b02d2d57b5b`, published as `BSCGenesisHash` by the official BNB Chain client.
@@ -1263,8 +1263,11 @@ The three candidate artifacts now record a genesis hash and its source provenanc
 Sources:
 
 - [go-ethereum MainnetGenesisHash](https://github.com/ethereum/go-ethereum/blob/master/params/config.go)
+- [Etherscan Ethereum block 0](https://etherscan.io/block/0)
 - [BNB Chain BSCGenesisHash](https://github.com/bnb-chain/bsc/blob/master/params/config.go)
+- [BNB Chain snapshot node log](https://github.com/bnb-chain/bsc-snapshots/issues/313)
 - [TRON CAIP-2 namespace proposal](https://namespaces.chainagnostic.org/tron/caip2)
+- [TRON Protocol TIP-474](https://github.com/tronprotocol/tips/blob/master/tip-474.md)
 - [TRON eth_chainId](https://developers.tron.network/reference/eth_chainid)
 
 These source-backed values improve candidate identity metadata but do not complete the freeze gate. Each value MUST be corroborated against independently operated live nodes by retrieving block zero, preserving raw responses and source provenance, and confirming the ChainRef/chain ID relationship. The TRON namespace proposal is still marked Draft. All three Chain Profiles remain candidates with `identity_verification = partially_verified`.

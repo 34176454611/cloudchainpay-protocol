@@ -1069,7 +1069,7 @@ v0.1 MUST NOT assume an implicit grace period or late-claim window. A permission
 
 ### 19.3 Registration Atomicity
 
-A registration MUST validate the Payment ID uniqueness key, Merchant ID and Registry Authority, Intent Hash, expiry, non-empty options, unique option identifiers, and every RecipientCommitment before writing state.
+An initial `registerPayment` call MUST set `replaces_payment_id` to absent and the Registry input's `replacesPaymentIdHash` to zero. A registration MUST validate the Payment ID uniqueness key, Merchant ID and Registry Authority, Intent Hash, CP-OR-1 Order Reference commitment, expiry, non-empty options, unique option identifiers, and every RecipientCommitment before writing state.
 
 The Registry MUST reserve all option RecipientCommitments and create the Payment Registration in one atomic transaction. If any commitment is already owned by another Payment ID, or any validation fails, the entire transaction MUST revert and MUST leave no new Payment Registration or partial recipient reservation.
 
@@ -1101,7 +1101,7 @@ Invalidation MUST NOT release the Payment ID, RecipientCommitment, or Transfer L
 
 ### 19.6 Atomic Replacement Link
 
-A replacement operation MUST atomically create the new Payment Registration and append a Replacement Link Record. The old and new registrations MUST belong to the same Merchant ID and the same Merchant Order Reference commitment. The new Payment ID MUST differ from the previous Payment ID, MUST not already be registered, and MUST contain `replaces_payment_id` referencing the previous Payment ID. The replacement MUST use new recipient commitments on any chain where the previous Payment ID already reserved an address.
+A replacement operation MUST atomically create the new Payment Registration and append a Replacement Link Record. The old and new registrations MUST belong to the same Merchant ID and the same Merchant Order Reference commitment. The new Payment ID MUST differ from the previous Payment ID, MUST not already be registered, MUST contain `replaces_payment_id` referencing the previous Payment ID, and the Registry input's `replacesPaymentIdHash` MUST equal the previous Payment ID hash. The replacement MUST use new recipient commitments on any chain where the previous Payment ID already reserved an address.
 
 The previous registration MUST have no Settlement Claim. If its effective state is `REGISTERED`, the Registry MUST transition it to `SUPERSEDED`. If its effective state is `EXPIRED`, it MUST remain `EXPIRED`; the Registry MUST append the link without rewriting the prior state. `CANCELLED`, `SUPERSEDED`, `INVALIDATED`, or `SETTLED` registrations MUST NOT be replaced through this operation.
 

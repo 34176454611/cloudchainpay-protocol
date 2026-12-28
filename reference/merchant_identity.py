@@ -314,8 +314,16 @@ def validate_registry_identity_event(identity_history, event):
     for field, value in expected.items():
         if event.get(field) != value:
             raise ValueError("Registry event " + field + " does not match signed identity history")
-    if authority["authority_status"] == "REVOKED" and event.get("event_type") != "MerchantAuthorityRevoked":
-        raise ValueError("revoked identity authority must be matched to a revocation event")
+    event_type = event.get("event_type")
+    if authority["authority_status"] == "REVOKED":
+        if event_type != "MerchantAuthorityRevoked":
+            raise ValueError("revoked identity authority must be matched to a revocation event")
+    elif event_type not in (
+        "MerchantAuthorityRegistered",
+        "MerchantAuthorityRotated",
+        "MerchantIdentityRecordUpdated",
+    ):
+        raise ValueError("active identity history must be matched to a registration, rotation, or identity-update event")
     if event.get("identity_record_hash") != identity_history["identity_record_hash"]:
         raise ValueError("Registry event identity_record_hash does not match signed identity record")
     return True

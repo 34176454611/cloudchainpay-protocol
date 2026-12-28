@@ -4,6 +4,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 INTERFACE = (ROOT / "contracts/ICloudChainPayRegistryV0_1.sol").read_text()
+IMPLEMENTATION = (ROOT / "contracts/CloudChainPayRegistryV0_1.sol").read_text()
 
 
 class RegistryGovernanceInterfaceTests(unittest.TestCase):
@@ -21,9 +22,10 @@ class RegistryGovernanceInterfaceTests(unittest.TestCase):
             "function selfdestruct(",
             "delegatecall",
         )
-        for token in forbidden:
-            with self.subTest(token=token):
-                self.assertNotIn(token, INTERFACE)
+        for source_name, source in (("interface", INTERFACE), ("implementation", IMPLEMENTATION)):
+            for token in forbidden:
+                with self.subTest(source=source_name, token=token):
+                    self.assertNotIn(token, source)
 
     def test_merchant_authority_actions_are_explicitly_scoped(self):
         self.assertIn("function registerPayment(", INTERFACE)
@@ -31,6 +33,12 @@ class RegistryGovernanceInterfaceTests(unittest.TestCase):
         self.assertIn("function cancelPayment(", INTERFACE)
         self.assertIn("function replacePayment(", INTERFACE)
         self.assertIn("function invalidateSettlementClaim(", INTERFACE)
+        self.assertIn("constructor()", IMPLEMENTATION)
+        self.assertIn("function registerMerchant(", IMPLEMENTATION)
+        self.assertIn("function replacePayment(", IMPLEMENTATION)
+        self.assertIn("function claimSettlement(", IMPLEMENTATION)
+        self.assertNotIn("onlyOwner", IMPLEMENTATION)
+        self.assertNotIn("delegatecall", IMPLEMENTATION)
 
 
 if __name__ == "__main__":

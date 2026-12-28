@@ -300,3 +300,11 @@ An Asset Profile MUST be treated as a versioned verification policy input, not a
 - TRON TRC-20 documentation: <https://developers.tron.network/docs/trc20>
 
 These sources support candidate identification and general standard references. They do not replace direct on-chain verification, contract review, or frozen profile test vectors.
+
+## 12. Payment Intent Reference Binding
+
+The Payment Intent's per-option `asset_ref` MUST bind the exact Asset Profile version using `profile_id` and `profile_version`, alongside `standard`, `identifier`, and `decimals`. The option's signed `chain_ref` MUST equal the profile's `chain_ref`. The standard, identifier, and decimals MUST equal the corresponding profile values.
+
+A verifier MUST resolve the exact version and MUST NOT replace it with a newer profile. Frozen profile artifacts are immutable; any material change requires a new profile version. The Intent Hash and merchant signature cover the complete AssetRef. Candidate profiles remain ineligible for production verification until all Section 8 freeze gates pass.
+
+The JSON Schema, semantic reference helper, and cryptographic known-answer vector are maintained together. The helper validates AssetRef shape and canonical field encodings but does not fetch or certify profile artifacts; that is a separate verifier responsibility.

@@ -19,6 +19,8 @@ class TransferMatchingTests(unittest.TestCase):
             },
             "recipient": "0x" + "c" * 40,
             "amount_base_units": "1000000",
+            "binding_profile": "evm-erc20-transfer-v1",
+            "finality_profile": "ethereum-finality-v1",
         }
         self.transfer = {
             "chain_ref": "eip155:1",

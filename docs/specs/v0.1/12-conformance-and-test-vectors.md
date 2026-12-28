@@ -642,3 +642,7 @@ The CP-ENC-1 known-answer vector is now checked by both the Python and JavaScrip
 ## 24. Cross-Language Transfer Locator Vector
 
 The CP-TL-1 EVM account-event known-answer vector is checked by both Python and JavaScript implementations. CI compares the exact tagged preimage and SHA-256 digest. This is a deterministic interoperability check for the published vector only.
+
+## 25. Cross-Language Recipient Commitment Vector
+
+The CP-RC-1 known-answer vector is checked by Python and JavaScript implementations. CI compares the exact tagged preimage and SHA-256 commitment and checks that changing ChainRef changes the commitment.

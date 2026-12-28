@@ -1373,3 +1373,29 @@ This is deliberately a comparison primitive, not an evidence-assurance promotion
 `reference/merchant_identity.py::authorize_intent_signature` now joins the Payment Intent signature check to the complete anchor-signed Merchant Identity Record history. It chooses the latest identity record issued no later than the Intent's declared `issued_at`, checks key validity and any supersession/revocation effective boundary, then verifies the Ed25519 signature against that historical key.
 
 This closes the gap where a caller could supply an arbitrary public key to the offline preflight and obtain a cryptographically valid Intent signature without demonstrating that the key appeared in the Merchant's signed identity history. The helper is a separate primitive; it does not independently establish domain control, trusted issuance time, identity-anchor initial enrollment, or canonical Registry event inclusion/finality. A successful result therefore cannot by itself set the complete `merchant_identity` predicate to PASS.
+
+## 26. Registry Claim History Verification
+
+The reference helper `reference/registry_claim_verification.py` validates the
+internal consistency of a supplied Ethereum Registry event history. Each event
+must be bound to a successful transaction receipt using the strict Registry
+event decoder. The verifier checks the target PaymentRegistered and
+SettlementClaimed pair, merchant association, option commitment, expected
+Registry Authority claimant, event ordering, and uniqueness of the Transfer
+Locator across all supplied SettlementClaimed events in the Registry Namespace.
+
+A claim invalidation must follow the claim and does not release the Payment ID
+or Transfer Locator. The helper rejects duplicate Payment ID claims, duplicate
+Transfer Locator claims, missing or duplicate target registration/claim events,
+failed receipts, mismatched event fields, and out-of-order evidence.
+
+The caller must supply complete Namespace history relevant to both the target
+Payment ID and target Transfer Locator. The helper cannot establish that
+history completeness, Registry deployment identity, block inclusion,
+canonicality, or finality. Those are separate external verifier predicates.
+Missing any of the explicit completeness, Namespace-identity, or
+canonicality/finality gates yields `INDETERMINATE`. Even with all gates marked
+satisfied by an upstream verifier, this helper returns only `CONSISTENT` and
+never declares the payment `VERIFIED`. Registry Claim acceptance is not proof
+that the payment-chain transfer itself is valid or final.
+

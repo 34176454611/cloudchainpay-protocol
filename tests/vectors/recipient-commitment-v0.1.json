@@ -1,0 +1,8 @@
+{
+  "vector_id": "CP-RECIPIENT-COMMITMENT-001",
+  "chain_ref": "eip155:1",
+  "canonical_recipient": "0x2222222222222222222222222222222222222222",
+  "preimage_hex": "0100000025434c4f5544434841494e5041592d524543495049454e542d434f4d4d49544d454e542d563102000000086569703135353a31030000002a307832323232323232323232323232323232323232323232323232323232323232323232323232323232",
+  "recipient_commitment": "5ddb215f00b957d48d5f15582af06580d5ba1cdfbab758295e8285ec5468730c",
+  "scope_note": "ChainRef and canonical recipient are inputs; AssetRef is intentionally excluded so an address cannot be reassigned to another Payment ID merely by changing the asset."
+}

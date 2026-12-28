@@ -1,6 +1,6 @@
 {
   "vector_id": "CP-INTENT-CRYPTO-001",
-  "vector_scope": "Payment Intent JCS, Intent Hash, and Ed25519 signature input/output; test-only key material",
+  "vector_scope": "Payment Intent JCS, versioned test-only AssetRef, Intent Hash, and Ed25519 signature input/output; test-only key material",
   "intent": {
     "protocol_version": "0.1",
     "merchant_id": "dns:merchant.example",
@@ -16,7 +16,7 @@
           "standard": "erc20",
           "identifier": "0x1111111111111111111111111111111111111111",
           "decimals": 6,
-          "profile_id": "asset.usdc.ethereum",
+          "profile_id": "asset.test.ethereum",
           "profile_version": "0.1.0"
         },
         "recipient": "0x2222222222222222222222222222222222222222",
@@ -29,12 +29,12 @@
     "issued_at": "2026-12-28T00:00:00Z",
     "expires_at": "2026-12-29T00:00:00Z"
   },
-  "canonical_intent_utf8": "{\"expires_at\":\"2026-12-29T00:00:00Z\",\"issued_at\":\"2026-12-28T00:00:00Z\",\"merchant_id\":\"dns:merchant.example\",\"order_nonce\":\"000102030405060708090a0b0c0d0e0f\",\"order_reference\":\"order-123\",\"payment_id\":\"ccp1_64129b0ee8958e9f0e1ff793f5cfece21f3f8649ef61469a3930d3012b81fbe8\",\"payment_nonce\":\"101112131415161718191a1b1c1d1e1f\",\"payment_options\":[{\"amount_base_units\":\"1250000\",\"asset_ref\":{\"decimals\":6,\"identifier\":\"0x1111111111111111111111111111111111111111\",\"profile_id\":\"asset.usdc.ethereum\",\"profile_version\":\"0.1.0\",\"standard\":\"erc20\"},\"binding_profile\":\"address-binding/0.1\",\"chain_ref\":\"eip155:1\",\"finality_profile\":\"ethereum-mainnet-finality/0.1\",\"option_id\":\"eth-usdc\",\"recipient\":\"0x2222222222222222222222222222222222222222\",\"recipient_commitment\":\"5ddb215f00b957d48d5f15582af06580d5ba1cdfbab758295e8285ec5468730c\"}],\"protocol_version\":\"0.1\"}",
-  "intent_hash": "d2964af7bfd5ae0ad2100f104723f022a7ec734f71ce1ecdce056e858e287781",
+  "canonical_intent_utf8": "{\"expires_at\":\"2026-12-29T00:00:00Z\",\"issued_at\":\"2026-12-28T00:00:00Z\",\"merchant_id\":\"dns:merchant.example\",\"order_nonce\":\"000102030405060708090a0b0c0d0e0f\",\"order_reference\":\"order-123\",\"payment_id\":\"ccp1_64129b0ee8958e9f0e1ff793f5cfece21f3f8649ef61469a3930d3012b81fbe8\",\"payment_nonce\":\"101112131415161718191a1b1c1d1e1f\",\"payment_options\":[{\"amount_base_units\":\"1250000\",\"asset_ref\":{\"decimals\":6,\"identifier\":\"0x1111111111111111111111111111111111111111\",\"profile_id\":\"asset.test.ethereum\",\"profile_version\":\"0.1.0\",\"standard\":\"erc20\"},\"binding_profile\":\"address-binding/0.1\",\"chain_ref\":\"eip155:1\",\"finality_profile\":\"ethereum-mainnet-finality/0.1\",\"option_id\":\"eth-usdc\",\"recipient\":\"0x2222222222222222222222222222222222222222\",\"recipient_commitment\":\"5ddb215f00b957d48d5f15582af06580d5ba1cdfbab758295e8285ec5468730c\"}],\"protocol_version\":\"0.1\"}",
+  "intent_hash": "25bed03127c7d39531e8694cbcbcef26364cc720775704a2c1f4b0b25210b1f8",
   "signature_key_id": "merchant-key-1",
-  "signature_input_hex": "4343502d494e54454e542d5349474e2d563100d2964af7bfd5ae0ad2100f104723f022a7ec734f71ce1ecdce056e858e287781000e6d65726368616e742d6b65792d31",
+  "signature_input_hex": "4343502d494e54454e542d5349474e2d56310025bed03127c7d39531e8694cbcbcef26364cc720775704a2c1f4b0b25210b1f8000e6d65726368616e742d6b65792d31",
   "test_only_private_seed_hex": "000102030405060708090a0b0c0d0e0f101112131415161718191a1b1c1d1e1f",
   "public_key_hex": "03a107bff3ce10be1d70dd18e74bc09967e4d6309ba50d5f1ddc8664125531b8",
-  "signature_base64": "lDDVK2TZw/1O3hMx4NGtGnNSD//SK+J1UsR505CP7qBzZMNOwNdrx1ii0JDxU6kuYO0+fZyrxYizC8SGc15SDQ==",
+  "signature_base64": "DCLfOcGrDTGP0WTJFvug31kiVqmnkdd1T5D2aokpNKudd/vm5klR5rsYcu/w+VB9/RsMQz/pNgRqNajQiGBiBw==",
   "warning": "The private seed is published solely to make this deterministic test vector reproducible. It MUST NOT be used for any real merchant identity or payment."
 }

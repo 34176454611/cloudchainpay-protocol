@@ -120,7 +120,6 @@ def extract_receipt_archive(
 
 def preflight_receipt_archive(
     archive_bytes,
-    files_unused,
     merchant_public_key_raw,
     issuer_public_key_raw,
     chain_profiles,

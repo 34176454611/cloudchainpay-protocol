@@ -14,7 +14,8 @@
     "intent_hash",
     "content_hash",
     "evidence_manifest",
-    "issued_at"
+    "issued_at",
+    "issuer_signature"
   ],
   "properties": {
     "receipt_version": {

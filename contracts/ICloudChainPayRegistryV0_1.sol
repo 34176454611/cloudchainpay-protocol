@@ -17,7 +17,7 @@ interface ICloudChainPayRegistryV0_1 {
         bytes32 optionIdHash;
         bytes32 chainRefHash;
         bytes32 assetRefHash;
-        bytes32 recipientHash;
+        bytes32 recipientCommitment;
         bytes32 bindingProfileHash;
         bytes32 finalityProfileHash;
         bytes32 optionCommitmentHash;
@@ -72,6 +72,12 @@ interface ICloudChainPayRegistryV0_1 {
         address indexed previousAuthority,
         uint32 authorityEpoch,
         bytes32 reasonCodeHash
+    );
+
+    /// @notice Emitted when a chain-scoped CP-RC-1 recipient commitment is first reserved.
+    event PaymentRecipientReserved(
+        bytes32 indexed recipientCommitment,
+        bytes32 indexed paymentIdHash
     );
 
     event PaymentRegistered(

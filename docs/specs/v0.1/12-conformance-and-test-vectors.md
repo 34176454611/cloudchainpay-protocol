@@ -626,3 +626,7 @@ The conformance suite MUST execute CP-OR-1 vector `CP-ORDER-REFERENCE-COMMITMENT
 ## 20. Receipt Integrity Reference Tests
 
 The v0.1 reference test suite includes deterministic checks for Evidence Manifest SHA-256 integrity, exact byte lengths, missing and tampered files, external-reference disclosure, path traversal rejection, duplicate paths, and linear Receipt revision links. These tests establish only the behavior of the local reference helper. They do not establish evidence truth, issuer authority, live Registry state, chain finality, or cross-language interoperability.
+
+## 21. Verification Report Schema and Decision Vectors
+
+The repository now includes `schemas/verification-report.schema.json` and `reference/verification_report.py`. The test suite validates the Draft 2020-12 schema and deterministic status precedence across REJECTED, CONFLICT, AMBIGUOUS, UNSUPPORTED, PENDING, INDETERMINATE, and VERIFIED. Missing mandatory predicates result in INDETERMINATE. These tests validate report structure and decision ordering only; they do not establish that the underlying predicates were correctly evaluated.

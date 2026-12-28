@@ -85,6 +85,7 @@
       "required": [
         "option_id",
         "chain_ref",
+        "chain_profile_ref",
         "asset_ref",
         "recipient",
         "amount_base_units",
@@ -129,6 +130,24 @@
         "recipient_commitment": {
           "type": "string",
           "pattern": "^[0-9a-f]{64}$"
+        },
+        "chain_profile_ref": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "profile_id",
+            "profile_version"
+          ],
+          "properties": {
+            "profile_id": {
+              "type": "string",
+              "pattern": "^[a-z0-9][a-z0-9._-]{2,63}$"
+            },
+            "profile_version": {
+              "type": "string",
+              "pattern": "^[0-9]+\\.[0-9]+\\.[0-9]+$"
+            }
+          }
         }
       }
     },

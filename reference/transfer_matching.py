@@ -5,6 +5,7 @@ does not authenticate RPC responses, establish block inclusion/finality, or
 verify Registry uniqueness. Those predicates remain external requirements.
 """
 from dataclasses import dataclass
+import re
 from typing import Iterable, Optional
 
 
@@ -33,12 +34,15 @@ def _asset_identity(asset_ref):
     version = asset_ref["profile_version"]
     profile_hash = asset_ref["profile_hash"]
     decimals = asset_ref["decimals"]
-    if standard not in ("erc20", "trc20", "native"):
+    if not isinstance(standard, str) or standard not in ("erc20", "trc20", "native"):
         raise ValueError("unsupported AssetRef standard")
-    if not all(isinstance(v, str) and v for v in
-               (identifier, profile_id, version, profile_hash)):
-        raise ValueError("AssetRef identity fields must be non-empty strings")
-    if len(profile_hash) != 64 or any(c not in "0123456789abcdef" for c in profile_hash):
+    if not isinstance(identifier, str) or not 1 <= len(identifier) <= 512:
+        raise ValueError("AssetRef identifier must contain 1 through 512 characters")
+    if not isinstance(profile_id, str) or not re.fullmatch(r"[a-z0-9][a-z0-9._-]{2,95}", profile_id):
+        raise ValueError("AssetRef profile_id is not canonical")
+    if not isinstance(version, str) or not re.fullmatch(r"[0-9]+\.[0-9]+\.[0-9]+", version):
+        raise ValueError("AssetRef profile_version must be semantic version MAJOR.MINOR.PATCH")
+    if not isinstance(profile_hash, str) or not re.fullmatch(r"[0-9a-f]{64}", profile_hash):
         raise ValueError("AssetRef profile_hash must be 32-byte lowercase hex")
     if isinstance(decimals, bool) or not isinstance(decimals, int) or not 0 <= decimals <= 255:
         raise ValueError("AssetRef decimals must be an integer from 0 through 255")
@@ -50,6 +54,7 @@ def _validate_options(options):
         raise ValueError("payment_options must contain 1 through 16 options")
     normalized = []
     seen = set()
+    semantic_bindings = set()
     for option in options:
         if not isinstance(option, dict):
             raise ValueError("payment option must be an object")
@@ -60,9 +65,9 @@ def _validate_options(options):
         if not isinstance(option_id, str) or not option_id or option_id in seen:
             raise ValueError("payment option IDs must be non-empty and unique")
         seen.add(option_id)
-        if not isinstance(chain_ref, str) or not chain_ref:
-            raise ValueError("payment option chain_ref is required")
-        if not isinstance(recipient, str) or not recipient:
+        if not isinstance(chain_ref, str) or not re.fullmatch(r"[a-z0-9][a-z0-9:._-]{0,127}", chain_ref):
+            raise ValueError("payment option chain_ref must be canonical")
+        if not isinstance(recipient, str) or not 1 <= len(recipient) <= 512:
             raise ValueError("payment option recipient is required")
         if (not isinstance(amount, str) or not amount.isascii()
                 or not amount.isdigit() or amount.startswith("0")):
@@ -70,8 +75,11 @@ def _validate_options(options):
         amount_value = int(amount)
         if amount_value >= 2**256:
             raise ValueError("amount_base_units exceeds the v0.1 account-event uint256 bound")
-        normalized.append((option_id, chain_ref, _asset_identity(option.get("asset_ref")),
-                           recipient, amount_value))
+        binding = (chain_ref, _asset_identity(option.get("asset_ref")), recipient, amount_value)
+        if binding in semantic_bindings:
+            raise ValueError("duplicate semantic payment option binding")
+        semantic_bindings.add(binding)
+        normalized.append((option_id, chain_ref, binding[1], recipient, amount_value))
     return normalized
 
 
@@ -114,12 +122,28 @@ def evaluate_payment_option_candidates(payment_options: list,
             raise ValueError("transfer amount must be a positive integer")
         if isinstance(transfer["event_index"], bool) or not isinstance(transfer["event_index"], int) or not 0 <= transfer["event_index"] < 2**32:
             raise ValueError("event_index must be a uint32")
-        if not isinstance(transfer["transaction_id"], str) or not transfer["transaction_id"]:
-            raise ValueError("transaction_id is required")
+        if not isinstance(transfer["transaction_id"], str) or not re.fullmatch(
+            r"(?:0x)?[0-9a-f]{64}", transfer["transaction_id"]
+        ):
+            raise ValueError("transaction_id must be canonical lowercase 32-byte hex")
         if not isinstance(transfer["finalized"], bool):
             raise ValueError("finalized must be a boolean")
-        if not isinstance(transfer["chain_ref"], str) or not isinstance(transfer["recipient"], str):
-            raise ValueError("transfer chain_ref and recipient must be strings")
+        if not isinstance(transfer["chain_ref"], str) or not re.fullmatch(r"[a-z0-9][a-z0-9:._-]{0,127}", transfer["chain_ref"]):
+            raise ValueError("transfer chain_ref must be canonical")
+        if not isinstance(transfer["recipient"], str) or not 1 <= len(transfer["recipient"]) <= 512:
+            raise ValueError("transfer recipient must contain 1 through 512 characters")
+        _asset_identity({
+            "standard": transfer["asset_standard"],
+            "identifier": transfer["asset_identifier"],
+            "profile_id": transfer["asset_profile_id"],
+            "profile_version": transfer["asset_profile_version"],
+            "profile_hash": transfer["asset_profile_hash"],
+            "decimals": transfer["decimals"],
+        })
+        if not isinstance(transfer["evidence_level"], str) or transfer["evidence_level"] not in _EVIDENCE_RANK:
+            raise ValueError("transfer evidence_level is unsupported")
+        if not isinstance(transfer["source_independence"], str) or transfer["source_independence"] not in _INDEPENDENCE_RANK:
+            raise ValueError("transfer source_independence is unsupported")
         for option_id, chain_ref, asset, recipient, amount in options:
             if (chain_ref, asset, recipient, amount) != (
                 transfer["chain_ref"], identity, transfer["recipient"],

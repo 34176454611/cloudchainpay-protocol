@@ -114,6 +114,12 @@ class IntentCryptoTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             canonicalize_intent(changed)
 
+    def test_malformed_profile_content_hash_is_rejected(self):
+        changed = copy.deepcopy(VECTOR["intent"])
+        changed["payment_options"][0]["asset_ref"]["profile_hash"] = "A" * 64
+        with self.assertRaises(ValueError):
+            canonicalize_intent(changed)
+
     def test_malformed_asset_profile_reference_is_rejected(self):
         changed = copy.deepcopy(VECTOR["intent"])
         changed["payment_options"][0]["asset_ref"]["profile_version"] = "latest"

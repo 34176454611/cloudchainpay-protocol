@@ -68,6 +68,12 @@ class AssetProfileResolutionTests(unittest.TestCase):
         with self.assertRaises(ProfileResolutionError):
             resolve_asset_profile([profile], self.asset_ref, "eip155:1")
 
+    def test_boolean_decimals_are_rejected(self):
+        changed = copy.deepcopy(self.asset_ref)
+        changed["decimals"] = True
+        with self.assertRaises(ProfileResolutionError):
+            resolve_asset_profile([self.profile], changed, "eip155:1")
+
 
 if __name__ == "__main__":
     unittest.main()

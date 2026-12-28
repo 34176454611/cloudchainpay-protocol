@@ -846,3 +846,7 @@ The updated schema, reference validation, and deterministic cryptographic vector
 The repository includes an independent Node.js implementation in `interop/javascript/intent-crypto.mjs` and a vector runner in `interop/javascript/verify-intent-vector.mjs`. It reproduces the published JCS bytes, Intent Hash, Ed25519 signing message, and signature verification using Node's cryptographic library. The runner is executed in CI alongside the Python known-answer tests.
 
 This JavaScript artifact is an independent cryptographic vector implementation, not a complete production Payment Intent parser. In particular, a production JSON parser MUST still reject duplicate object keys and enforce the full v0.1 semantic validation rules before canonicalization.
+
+## 21. Independent JavaScript CP-ENC-1 Reproduction
+
+The repository includes `interop/javascript/payment-id.mjs` and a known-answer runner at `interop/javascript/verify-payment-id-vector.mjs`. The runner independently reproduces the CP-ENC-1 encoded preimage and Payment ID from the shared vector. CI executes it alongside the Python implementation. This is a second-language check of the published vector; it does not replace the normative byte-level definition or full semantic validation.

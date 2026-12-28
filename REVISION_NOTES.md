@@ -298,3 +298,7 @@ Added `reference/registry_events.py` to decode all v0.1 Registry events from nor
 ## P1 — RPC Observation integrity validation
 
 Added `schemas/rpc-observation.schema.json` and `reference/rpc_observation.py`. The validator checks the observation schema, canonical endpoint-origin shape, request SHA-256, raw-response SHA-256, strict JSON parsing (including duplicate-key rejection), and equality between the parsed response and the preserved raw bytes. E1 is enforced as the only output assurance level. Tests cover tampering and malformed observations. This establishes record integrity only; it does not prove that a provider response is true or that its source is independent.
+
+## P1 — Slither static-analysis gate
+
+Pinned Slither 0.11.6 in CI with `--fail-high` and uploaded the JSON detector report with the commit-addressed Registry build artifacts. The latest run analyzed two contracts with 102 detectors and emitted 12 non-high results: exact enum sentinel equality, `block.timestamp` expiry-cutoff comparisons, and versioned contract naming. An `uninitialized-local` warning was removed by explicitly initializing the replacement state sentinel. The remaining findings are documented and intentionally visible; the static-analysis pass is not an independent audit.

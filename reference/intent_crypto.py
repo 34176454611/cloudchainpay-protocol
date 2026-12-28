@@ -150,7 +150,7 @@ def validate_intent_crypto_fields(intent):
         asset_ref = option.get("asset_ref")
         if not isinstance(chain_ref, str) or not isinstance(recipient, str):
             raise ValueError("each payment option must contain chain_ref and recipient strings")
-        if not isinstance(chain_profile_ref, dict) or set(chain_profile_ref) != {"profile_id", "profile_version"}:
+        if not isinstance(chain_profile_ref, dict) or set(chain_profile_ref) != {"profile_id", "profile_version", "profile_hash"}:
             raise ValueError("each payment option must contain an exact Chain Profile reference")
         if not isinstance(chain_profile_ref["profile_id"], str) or not re.fullmatch(r"[a-z0-9][a-z0-9._-]{2,63}", chain_profile_ref["profile_id"]):
             raise ValueError("Chain Profile profile_id is not canonical")
@@ -158,13 +158,15 @@ def validate_intent_crypto_fields(intent):
             raise ValueError("Chain Profile version must be semantic version MAJOR.MINOR.PATCH")
         if not isinstance(asset_ref, dict):
             raise ValueError("each payment option must contain an AssetRef object")
-        required_asset_fields = {"profile_id", "profile_version", "standard", "identifier", "decimals"}
+        required_asset_fields = {"profile_id", "profile_version", "profile_hash", "standard", "identifier", "decimals"}
         if set(asset_ref) != required_asset_fields:
             raise ValueError("AssetRef must contain exactly profile_id, profile_version, standard, identifier, and decimals")
         if not isinstance(asset_ref["profile_id"], str) or not re.fullmatch(r"[a-z0-9][a-z0-9._-]{2,95}", asset_ref["profile_id"]):
             raise ValueError("AssetRef profile_id is not canonical")
         if not isinstance(asset_ref["profile_version"], str) or not re.fullmatch(r"[0-9]+\.[0-9]+\.[0-9]+", asset_ref["profile_version"]):
             raise ValueError("AssetRef profile_version must be semantic version MAJOR.MINOR.PATCH")
+        if not isinstance(asset_ref["profile_hash"], str) or not re.fullmatch(r"[0-9a-f]{64}", asset_ref["profile_hash"]):
+            raise ValueError("AssetRef profile_hash must be 64 lowercase hexadecimal characters")
         if asset_ref["standard"] not in ("erc20", "trc20", "native"):
             raise ValueError("AssetRef standard is unsupported by the v0.1 intent model")
         if not isinstance(asset_ref["identifier"], str) or not asset_ref["identifier"]:

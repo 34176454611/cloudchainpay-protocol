@@ -1231,3 +1231,18 @@ The receipt MUST identify the exact context of each verification report. A repor
 A Receipt Issuer MUST NOT sign a receipt that labels a payment VERIFIED solely because a merchant submitted a claim or because an RPC provider returned a success-shaped response. A receipt may contain a pending or unverified state, provided that state is explicit.
 
 A new revision MUST preserve a verifiable link to its predecessor and MUST NOT silently modify previously issued bytes. Issuer-key rotation, revocation, or loss of authorization MUST be represented in the relevant historical key-status evidence and MUST NOT be conflated with merchant signing-key status.
+
+
+## 18. Receipt Issuer Key Lifecycle
+
+Receipt Issuer Keys MUST have a lifecycle separate from Merchant Signing Keys and Registry Authority Accounts. A receipt issuer's identity policy MUST define key activation, rotation, supersession, revocation, compromise reporting, and historical verification.
+
+A receipt MUST preserve the issuer key identifier and the authorization/status evidence applicable to issuance, or explicitly mark that evidence unavailable. Later revocation MUST be represented as a subsequent status fact and MUST NOT silently rewrite the historical receipt bytes or the fact that a signature was observed.
+
+A verifier MUST distinguish:
+- Whether the issuer signature is cryptographically valid over the receipt commitment.
+- Whether the issuer key was authorized under the issuer's policy at the relevant time.
+- Whether the underlying evidence is valid and sufficient.
+- Whether later revocation or compromise information changes the current trust assessment.
+
+An issuer signature MUST NOT override an invalid merchant signature, invalid Registry proof, mismatched transfer, insufficient finality, or unresolved evidence conflict.

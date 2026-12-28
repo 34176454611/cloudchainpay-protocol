@@ -1151,7 +1151,6 @@ A Registry MAY store and enforce the 32-byte RecipientCommitment without parsing
 
 The v0.1 baseline remains account-model only. UTXO output scripts and output indices require a separate future profile and MUST NOT be represented as supported by these address rules.
 
-
 ## 18. Normative Reconciliation Addendum — Machine-Readable Candidate Profiles
 
 ### 18.1 Profile Artifact Contract
@@ -1183,3 +1182,26 @@ A Payment Intent option, verifier policy, and Receipt MUST identify the exact Ch
 ### 18.5 Candidate Artifact Validation Boundary
 
 CI validation of the JSON Schema and candidate JSON files establishes syntax and structural conformance only. It does not validate network identity, genesis anchors, live RPC behavior, consensus finality, token legitimacy, or production readiness. These remain profile-freeze gates.
+
+
+## 19. Network Identity and Encoding Research Snapshot
+
+This section records researched candidate facts. It does not freeze a complete Chain Profile or establish production support. The linked upstream specifications and APIs may evolve; each frozen profile version MUST pin reviewed source snapshots and test vectors.
+
+### 19.1 EVM Chain Identifiers
+
+The candidate ChainRefs `eip155:1` for Ethereum Mainnet and `eip155:56` for BNB Smart Chain Mainnet use their documented EIP-155 chain identifiers. BNB Chain's official wallet configuration identifies BSC Mainnet as ChainID 56. The Ethereum execution network specification distinguishes the EIP-155 Chain ID from the devp2p Network ID; implementations MUST use the former for transaction-domain/network identification and MUST NOT conflate the two. See [BNB Chain wallet configuration](https://docs.bnbchain.org/bnb-smart-chain/developers/wallet-configuration/) and [Ethereum execution network specification](https://github.com/ethereum/network-specs/blob/master/execution/eth.md).
+
+### 19.2 TRON Mainnet Identity
+
+The TRON Mainnet candidate uses the draft CAIP-2 reference `tron:728126428`. The TRON namespace proposal defines the reference as the decimal uint32 derived from the last four bytes of the genesis block hash, interpreted big-endian; it lists Mainnet as 728126428 and suffix `2b6653dc`. Because this namespace document is marked Draft, the value remains a candidate convention until the protocol records an independently verified genesis-block anchor and explicitly freezes the namespace choice. See [TRON CAIP-2 namespace proposal](https://namespaces.chainagnostic.org/tron/caip2) and [TRON TVM vs EVM](https://developers.tron.network/docs/tvm-vs-evm).
+
+### 19.3 TRON Transaction and Address Encodings
+
+The TRON transaction lookup API accepts a 64-hex-character transaction ID, optionally prefixed by `0x`; the canonical locator bytes are therefore represented as 32 decoded bytes after strict hexadecimal validation. The transaction-body endpoint does not return the execution receipt. Payment verification MUST obtain execution information separately. The official TransactionInfo endpoint documents execution status and event-log availability; an empty response is not evidence of success or failure. For contract calls, success requires top-level result not equal to `FAILED` and `receipt.result` equal to `SUCCESS`. See [GetTransactionById](https://developers.tron.network/reference/wallet-gettransactionbyid) and [GetTransactionInfoById](https://developers.tron.network/reference/gettransactioninfobyid).
+
+TRON addresses are represented as a 21-byte value with leading `0x41`; APIs expose both 42-character hex and Base58Check display forms. The verifier MUST decode and validate the selected display representation, then compare the canonical 21-byte value. It MUST NOT compare mixed display encodings as strings. See [TRON address documentation](https://developers.tron.network/docs/account) and [TRON encoding guide](https://developers.tron.network/docs/encoding).
+
+### 19.4 Finality Boundary
+
+TRON documentation distinguishes ordinary execution receipts from solidified receipts and states that a receipt from the ordinary endpoint may precede solidification. A candidate verifier therefore MUST NOT treat mere receipt availability as finality. The exact solidification evidence, source independence, and reassessment policy remain open and MUST be resolved before profile freeze. See [GetTransactionInfoById](https://developers.tron.network/reference/gettransactioninfobyid) and [TRON architecture overview](https://developers.tron.network/docs/architecture-overview).

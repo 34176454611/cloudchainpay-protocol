@@ -1344,3 +1344,13 @@ A Receipt that relies on a Registry registration or Settlement Claim MUST preser
 Where a Payment Intent was replaced, the Receipt MUST preserve the Replacement Link Record, including previous and replacement Payment IDs, Merchant ID commitment, CP-OR-1 Order Reference commitment, replacement reason-code commitment, previous registration state, and Registry block reference. The Receipt MUST distinguish the Registry's declaration state from the Independent Verifier's external-chain result.
 
 A Receipt MUST NOT label Registry `SETTLED` as `VERIFIED`. If the registration or claim is `INVALIDATED`, the Receipt MUST preserve the invalidation reason-code commitment and historical event reference. The snapshot MUST remain bound by the Receipt Content Hash defined in Section 20.
+
+## 21. Normative Reconciliation Addendum — Local Manifest and Revision Integrity
+
+A verifier or receipt consumer MUST validate the Evidence Manifest before treating embedded evidence as intact. For every embedded entry, it MUST verify the exact relative POSIX path, byte length, SHA-256 digest, unique item identifier, and unique path. Absolute paths, path traversal segments, non-canonical separators, duplicate paths, duplicate item identifiers, unsupported hash algorithms, and malformed digests MUST be rejected.
+
+An entry marked `external_reference: true` identifies evidence not embedded in the package. Its availability MUST be reported separately; it MUST NOT be treated as locally verified merely because a URL or external identifier is present. An absent embedded file is MISSING. A byte-length or digest mismatch is INTEGRITY_MISMATCH. Successful digest and length checks establish package integrity only, not the truth of the evidence content.
+
+Receipt revisions MUST be validated as an ordered contiguous sequence beginning at revision 1. The Receipt ID and Payment ID MUST remain stable across revisions. Revision 1 MUST NOT link to a prior revision. Each subsequent `previous_revision_hash` MUST equal the immediately preceding revision's SHA-256 Receipt Content Hash. A broken, missing, reordered, or forked link MUST be reported as an invalid revision chain.
+
+The Python reference helper `reference/receipt_validation.py` implements local manifest checks and linear revision-link checks. It does not validate issuer authorization, chain facts, Registry state, finality, or the truth of external references. These checks are independent of the detached Receipt Content Hash and Issuer Signature defined in Section 20.

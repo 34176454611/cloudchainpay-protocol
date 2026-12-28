@@ -82,7 +82,11 @@ def preflight_receipt_package(
         reasons.append({"predicate_id": predicate, "reason_code": code, "detail": detail})
 
     try:
-        validate_receipt_structure(receipt)
+        try:
+            validate_receipt_structure(receipt)
+        except ValueError as exc:
+            fail("receipt_integrity", "RECEIPT_SCHEMA_INVALID", str(exc))
+            raise
         intent = receipt.get("intent")
         canonicalize_intent(intent)
         predicates["intent_structure"] = "PASS"

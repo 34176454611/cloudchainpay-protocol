@@ -9,6 +9,7 @@ The protocol validation workflow pins the primary build/test runtimes and direct
 | Python | 3.11.18 |
 | Node.js | 24.24.0 |
 | Foundry | v1.11.0 |
+| Slither | 0.11.6 |
 | Go | 1.24.13 |
 | Go JCS module | github.com/deszhou/jcs v1.0.0 |
 | Solidity compiler | 0.8.24 |
@@ -29,6 +30,8 @@ After the test suite, CI runs:
 forge build --config-path foundry.toml --force
 forge test --config-path foundry.toml --fuzz-runs 512 -vv
 ```
+
+The workflow also runs Slither 0.11.6 with a high-severity failure gate. Its `slither-report.json` is retained in the same commit-addressed artifact. See [Static Security Analysis](SECURITY-ANALYSIS.md) for the current detector triage.
 
 The workflow uploads these artifacts:
 

@@ -198,7 +198,7 @@ class RegistryStateModel:
             "order_reference_hash": order_reference_hash,
             "replacement_reason_code": reason_code,
             "previous_registration_state": previous_state,
-            "link_block_timestamp": now,
+            "link_block": now,
         }
         self.replacement_links.append(link)
         return deepcopy(link)

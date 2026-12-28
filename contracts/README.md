@@ -20,10 +20,10 @@ This interface is a discussion artifact for the Registry boundary. It is not an 
 
 Before this interface can become normative, the project must specify and test:
 
-- Exact canonical hashing of option commitments and Transfer Locator. Payment ID and CP-RC-1 recipient commitment byte encodings are specified in the protocol documents.
+- Exact canonical hashing of option commitments and Transfer Locator. Payment ID, CP-RC-1 recipient commitment, and CP-OR-1 order reference commitment byte encodings are specified in the protocol documents.
 - Implement the permanent CP-RC-1 reservation map: key by the chain-scoped canonical recipient commitment (AssetRef excluded), allow repeated commitments only for the same Payment ID, and reject cross-Payment-ID reuse atomically.
 - The Registry cannot independently prove that a supplied recipient commitment matches the signed recipient string; an Independent Verifier MUST recompute CP-RC-1 before VERIFIED.
-- Complete registration and claim state machines, including expiration, late-claim cutoff, cancellation, replacement, invalidation, and supersession.
+- Implement the normative registration, exclusive expiration cutoff, cancellation, invalidation, atomic replacement, claim, and historical uniqueness semantics in CCP-SPEC-006 Section 19.
 - Whether invalidated claims continue to consume Transfer Locator uniqueness; the current protocol design says yes.
 - Merchant authority recovery behavior; no recovery is implied by this interface.
 - Deployment, administrative, protocol-governance, pause, upgrade, and emergency powers.
@@ -35,3 +35,5 @@ Before this interface can become normative, the project must specify and test:
 The draft interface uses hash commitments for option and locator values. It does not define their canonical preimages. A caller cannot safely invent these hashes; a future normative Registry Encoding Profile and cross-language test vectors must define them.
 
 The interface MUST NOT be deployed or advertised as a production Registry.
+
+The draft interface now exposes `orderReferenceHash`, `replacesPaymentIdHash`, permissionless expiration, cancellation/invalidation, atomic replacement, and reservation-owner queries. It remains an interface draft only; none of these methods is implemented or deployed by this repository.

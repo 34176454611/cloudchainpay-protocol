@@ -59,4 +59,4 @@ jobs:
 
       - name: Markdown lint
         run: |
-          npx --yes markdownlint-cli2 README.md REVISION_NOTES.md LICENSE-STATUS.md "docs/*.md" "docs/specs/v0.1/*.md" "docs/adr/*.md" "tests/*.md"
+          npx --yes markdownlint-cli2 README.md REVISION_NOTES.md LICENSE-STATUS.md "docs/*.md" "docs/specs/v0.1/*.md" "docs/adr/*.md" "tests/*.md" "interop/javascript/*.md"

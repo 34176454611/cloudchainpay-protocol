@@ -1233,7 +1233,7 @@ The helper consumes a receipt object supplied by its caller. It does not fetch R
 
 ## 22. Chain Profile Promotion Is Enforced by Schema and Resolver
 
-The Chain Profile schema now permits `open_items: []` for a frozen profile and requires non-empty open items for candidate/draft profiles. A frozen profile must have a non-null canonical ChainRef, verified network identity and genesis hash, complete transaction/address/event definitions, a reviewed Finality Profile, and explicit evidence-assurance and source-independence thresholds. The resolver in `reference/profile_resolution.py` requires exact ID/version resolution and enforces these production gates. Current Ethereum, BNB Smart Chain, and TRON artifacts remain candidates and fail frozen-profile resolution.
+The Chain Profile schema now permits `open_items: []` for a frozen profile and requires non-empty open items for candidate/draft profiles. A frozen profile must have a non-null canonical ChainRef, verified network identity and genesis hash, at least two distinct source-URL observations that agree with the pinned genesis hash, complete transaction/address/event definitions, a reviewed Finality Profile, and explicit evidence-assurance and source-independence thresholds. Distinct URLs alone do not prove distinct operators or infrastructure; the S0-S3 provenance assessment remains a separate requirement. The resolver in `reference/profile_resolution.py` requires exact ID/version resolution and enforces these production gates. Current Ethereum, BNB Smart Chain, and TRON artifacts remain candidates and fail frozen-profile resolution.
 
 The exact Chain Profile content hash is:
 

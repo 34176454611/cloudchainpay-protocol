@@ -1186,3 +1186,7 @@ This implementation is draft code, not audited or deployed. CP-REG-1 and its con
 ## 22. Independent JavaScript CP-OR-1 Reproduction
 
 The repository includes `interop/javascript/order-reference.mjs` and a known-answer runner at `interop/javascript/verify-order-reference-vector.mjs`. It reproduces the CP-OR-1 tagged preimage and SHA-256 commitment and rejects non-NFC input. CI executes it alongside the Python implementation.
+
+## 22. Executable Registry Contract Test Baseline
+
+A Foundry test suite now executes the draft Registry implementation and covers merchant identity-history anchoring, authority rotation and terminal revocation, permanent recipient/locator reservations, claim invalidation, exclusive expiration, replacement state transitions, and rollback atomicity on a failed replacement. CI compiles the interface and implementation and runs the EVM tests. These tests do not replace fuzzing, invariant testing, static analysis, formal verification, gas review, or an independent audit.

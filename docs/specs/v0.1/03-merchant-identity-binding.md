@@ -554,3 +554,10 @@ A verifier MUST NOT accept any event from this set merely because the final addr
 An ACTIVE Merchant Signing Key MUST NOT carry status_effective_at or reason_code. SUPERSEDED and REVOKED keys MUST carry both fields. Historical key status and public-key bindings MUST remain immutable after the transition.
 
 The EVM event decoder MUST normalize the event's actual fields without inventing data. MerchantAuthorityRotated identifies the current authority through newAuthority; MerchantAuthorityRevoked identifies the terminal authority through previousAuthority. MerchantIdentityRecordUpdated does not emit an authority address, so the verifier MUST bind it to the unchanged authority already established by the preceding authenticated Registry event and confirm the unchanged authority epoch. The Registry Namespace ID is obtained from the deployed contract's immutable getter and independently checked against the chain/address-specific Namespace derivation.
+
+
+## 18. Historical Merchant Signing Key authorization
+
+The reference helper `authorize_intent_signature` validates the complete anchor-signed Merchant Identity Record history, selects the latest identity snapshot whose declared `issued_at` is not later than the Payment Intent's declared `issued_at`, and verifies the Intent Ed25519 signature with the key authorized by that snapshot. The selected key must have reached `valid_from`; a superseded or revoked key is rejected when its declared `status_effective_at` is at or before the Intent's declared issuance time. Historical key status is not retroactively rewritten.
+
+This is a cryptographic consistency check over signed records and a merchant-asserted Intent timestamp. It does not create a trusted timestamp. It does not independently prove domain control from HTTPS/DNS TXT evidence, authenticate the corresponding Registry event against the canonical Ethereum Registry deployment and finality, or validate the initial enrollment of the identity anchor. Those predicates remain separate and must not be inferred as PASS from successful signature verification.

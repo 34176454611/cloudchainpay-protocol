@@ -307,13 +307,15 @@ def validate_registry_identity_event(identity_history, event):
         "authority_epoch": authority["authority_epoch"],
         "registry_namespace_id": authority["registry_namespace_id"],
         "registry_address": authority["registry_address"],
+        "authority_status": authority["authority_status"],
+        "identity_record_hash": identity_history["identity_record_hash"],
+        "identity_version": identity_history["identity_version"],
     }
     for field, value in expected.items():
         if event.get(field) != value:
             raise ValueError("Registry event " + field + " does not match signed identity history")
-    if authority["authority_status"] == "ACTIVE":
-        if event.get("identity_record_hash") != identity_history["identity_record_hash"]:
-            raise ValueError("Registry event identity_record_hash does not match signed identity record")
-    elif event.get("event_type") != "MerchantAuthorityRevoked":
+    if authority["authority_status"] == "REVOKED" and event.get("event_type") != "MerchantAuthorityRevoked":
         raise ValueError("revoked identity authority must be matched to a revocation event")
+    if event.get("identity_record_hash") != identity_history["identity_record_hash"]:
+        raise ValueError("Registry event identity_record_hash does not match signed identity record")
     return True

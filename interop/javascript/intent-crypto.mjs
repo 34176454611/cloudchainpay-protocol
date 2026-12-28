@@ -45,8 +45,12 @@ function canonicalizeValue(value) {
   throw new TypeError("unsupported JSON value");
 }
 
+export function canonicalizeJcs(value) {
+  return Buffer.from(canonicalizeValue(value), "utf8");
+}
+
 export function canonicalizeIntent(intent) {
-  return Buffer.from(canonicalizeValue(intent), "utf8");
+  return canonicalizeJcs(intent);
 }
 
 export function computeIntentHash(intent) {

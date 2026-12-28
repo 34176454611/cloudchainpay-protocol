@@ -654,3 +654,7 @@ The CP-OR-1 known-answer vector is checked by Python and JavaScript implementati
 ## 27. Cross-Language Receipt Cryptography
 
 The Receipt Content Hash and detached Ed25519 issuer-attestation vector is now checked by both Python and JavaScript implementations. CI compares canonical Receipt content, domain-separated SHA-256 digest, issuer-signature input bytes, and signature verification result.
+
+## 28. Merchant Identity Record and CP-MID-1
+
+The repository now includes the CP-MID-1 Merchant ID known-answer vector, the Merchant Identity Record JSON Schema, and a Python reference validator for Identity Anchor signatures, identity-version predecessor links, signing-key lifecycle, Registry Authority epochs, and Registry event binding. These tests do not validate live HTTPS/TLS or DNS challenge evidence, Registry event authenticity/finality, or legal identity.

@@ -172,3 +172,7 @@ Critical boundaries remain: the contract does not verify merchant Ed25519 signat
 ## P1 — Verification Report schema and deterministic outcome selection
 
 Added `schemas/verification-report.schema.json`, Draft 2020-12 meta-validation, and `reference/verification_report.py` with a mandatory predicate set and deterministic final-status precedence. Added tests for missing predicates, rejection/conflict/ambiguity/unsupported/pending/indeterminate precedence, and predicate snapshot normalization. This is report/decision infrastructure only; the complete underlying live verifier predicates remain separate implementation work.
+
+## P1 — Independent JavaScript Intent cryptography
+
+Added a dependency-free Node.js implementation of the restricted v0.1 JCS/Intent Hash/Ed25519 profile and a runner that independently reproduces the published canonical bytes, digest, signing-message bytes, and signature verification. CI now runs the JavaScript vector alongside the Python reference tests. This establishes cross-language reproduction for the published vector only; duplicate-key JSON parsing and full semantic validation remain requirements of a production parser.

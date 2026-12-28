@@ -419,9 +419,7 @@ No production-ready identity verification capability is claimed by this draft.
 
 ---
 
-
 **Document governance:** Status: Draft. Version: 0.1. Last Updated: 2026-12-28. Implementation Status: Specification draft; not production-ready.
-
 
 ---
 
@@ -438,6 +436,7 @@ The v0.1 DNS-based representation MAY be used as a human-readable Merchant ID, b
 ### 15.2 Identity Anchor and Identity Record
 
 A Merchant Identity Record MUST bind:
+
 - Stable Merchant ID.
 - Identity Record version and predecessor reference, where applicable.
 - Identity anchor public-key fingerprint.

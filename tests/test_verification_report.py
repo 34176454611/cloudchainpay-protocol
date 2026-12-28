@@ -64,6 +64,14 @@ class VerificationReportTests(unittest.TestCase):
         self.assertEqual(result[0]["evidence_item_ids"], ["a", "b"])
         self.assertEqual(result[0]["reason_codes"], ["A_REASON", "Z_REASON"])
 
+    def test_snapshot_rejects_malformed_reference_arrays(self):
+        with self.assertRaises(ValueError):
+            build_predicate_snapshot([{
+                "predicate_id": "transfer_event",
+                "status": "PASS",
+                "evidence_item_ids": "not-an-array",
+            }])
+
 
 if __name__ == "__main__":
     unittest.main()

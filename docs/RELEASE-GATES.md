@@ -30,6 +30,7 @@ This register distinguishes completed design/reference artifacts from production
 - Bounded EVM JSON-RPC and TRON HTTP acquisition adapters with portable E1 RPC Observation schema/hash validation and EVM Chain ID matching.
 - CP-MID-1 Merchant ID commitment, Merchant Identity Record schema, signed identity-history reference validator, and on-chain Registry identity-hash/version history anchoring.
 - Verification Report schema and deterministic outcome-precedence helper.
+- Strict AssetRef-aware transfer candidate matching over complete chain, asset profile, recipient, and raw-amount identity, with fail-closed ambiguity/finality/assurance handling; supplied snapshots only, not live verification.
 - First-pass immutable Solidity Registry implementation; CI compiles it with the interface and runs a 20-test Foundry suite plus three 512-run fuzz properties.
 - Slither 0.11.6 high-severity static-analysis gate in CI; the latest run reported 12 non-high results, documented in [Static Security Analysis](SECURITY-ANALYSIS.md).
 - Draft vulnerability disclosure policy in `SECURITY.md`; repository private-reporting settings and response contacts still require maintainer configuration.

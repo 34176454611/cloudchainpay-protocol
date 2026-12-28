@@ -21,7 +21,7 @@ def word(value):
     if isinstance(value, str) and value.startswith("0x"):
         raw = bytes.fromhex(value[2:])
         if len(raw) == 20:
-            return b"\\x00" * 12 + raw
+            return b"\x00" * 12 + raw
         return raw
     return int(value).to_bytes(32, "big")
 

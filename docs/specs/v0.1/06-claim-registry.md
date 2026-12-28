@@ -1029,7 +1029,6 @@ The Registry records the merchant-supplied commitment but does not prove that it
 
 A replacement Payment ID MUST NOT reuse a previously reserved commitment on the same chain. Cross-Registry uniqueness is not provided. A new Registry Namespace has a separate reservation scope and MUST NOT be represented as inheriting the prior Namespace's reservation guarantees.
 
-
 ---
 
 ## 19. Normative Reconciliation Addendum — Registry State Machine and Atomic Claim Semantics

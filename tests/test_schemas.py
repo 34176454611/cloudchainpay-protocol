@@ -118,6 +118,27 @@ class SchemaTests(unittest.TestCase):
                 "hash_algorithm": "SHA-256",
                 "entries": []
             },
+            "source_independence_assessments": [{
+                "assessment_version": "0.1",
+                "evidence_item_id": "tx-receipt-1",
+                "verification_policy_id": "policy-v0.1",
+                "source_record_ids": ["source-a", "source-b"],
+                "aggregate_level": "S2",
+                "pairwise_assessments": [{
+                    "source_record_id_a": "source-a",
+                    "source_record_id_b": "source-b",
+                    "level": "S2",
+                    "basis": "distinct verified operators; independent infrastructure not fully documented"
+                }],
+                "distinct_verified_operator_count": 2,
+                "minimum_source_independence_level": "S2",
+                "minimum_distinct_verified_operator_count": 2,
+                "thresholds_satisfied": True,
+                "assessed_at": "2026-12-28T00:00:00Z",
+                "verifier_implementation_id": "reference-test/0.1",
+                "known_shared_dependencies": [],
+                "known_limitations": ["shared upstream infrastructure not fully ruled out"]
+            }],
             "issued_at": "2026-12-28T00:00:00Z"
         }
         Draft202012Validator(RECEIPT_SCHEMA, format_checker=FormatChecker()).validate(sample)

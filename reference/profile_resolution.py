@@ -25,6 +25,18 @@ def resolve_asset_profile(profiles, asset_ref, chain_ref, require_frozen=True):
         raise ProfileResolutionError("invalid Asset Profile identifier")
     if not isinstance(asset_ref["profile_version"], str) or not PROFILE_VERSION.fullmatch(asset_ref["profile_version"]):
         raise ProfileResolutionError("invalid Asset Profile version")
+    if asset_ref["standard"] not in ("erc20", "trc20", "native"):
+        raise ProfileResolutionError("unsupported AssetRef standard")
+    if not isinstance(asset_ref["identifier"], str) or not asset_ref["identifier"]:
+        raise ProfileResolutionError("AssetRef identifier must be non-empty")
+    if (
+        isinstance(asset_ref["decimals"], bool)
+        or not isinstance(asset_ref["decimals"], int)
+        or not 0 <= asset_ref["decimals"] <= 255
+    ):
+        raise ProfileResolutionError("AssetRef decimals must be an integer from 0 through 255")
+    if not isinstance(chain_ref, str) or not chain_ref:
+        raise ProfileResolutionError("chain_ref must be explicit")
     matches = [
         profile for profile in profiles
         if isinstance(profile, dict)

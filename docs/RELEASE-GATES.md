@@ -96,3 +96,7 @@ A v0.1 production release MUST NOT be declared until all of the following are sa
 ## Current validation boundary
 
 GitHub Actions validates Python unit/schema tests, JSON syntax, JavaScript known-answer vectors, Solidity compilation, and Markdown lint. These checks validate the repository artifacts and deterministic reference behavior only. They do not query live networks, authenticate RPC responses, prove finality, validate DNS identity, establish source-provider independence, exercise EVM state transitions, or replace independent security review.
+
+## Registry Contract Test Status
+
+The first executable Foundry test suite is now present and run in CI. It covers baseline state transitions and atomic replacement rollback. Fuzz/invariant expansion, malicious-call/reentrancy analysis, gas review, formal verification, and independent security audit remain release gates.

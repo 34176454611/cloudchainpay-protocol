@@ -66,3 +66,7 @@ The Node.js runner `interop/javascript/verify-transfer-locator-vector.mjs` indep
 ## Cross-language Recipient Commitment vector
 
 The Node.js runner `interop/javascript/verify-recipient-commitment-vector.mjs` independently checks CP-RC-1 preimage/hash and chain separation. CI runs it with the other JavaScript known-answer vectors.
+
+## Cross-language Order Reference vector
+
+The Node.js runner `interop/javascript/verify-order-reference-vector.mjs` independently checks CP-OR-1 preimage/hash and NFC rejection. CI runs it with the other JavaScript known-answer vectors.

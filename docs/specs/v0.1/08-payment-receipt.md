@@ -1345,7 +1345,7 @@ Where a Payment Intent was replaced, the Receipt MUST preserve the Replacement L
 
 A Receipt MUST NOT label Registry `SETTLED` as `VERIFIED`. If the registration or claim is `INVALIDATED`, the Receipt MUST preserve the invalidation reason-code commitment and historical event reference. The snapshot MUST remain bound by the Receipt Content Hash defined in Section 20.
 
-## 21. Normative Reconciliation Addendum — Local Manifest and Revision Integrity
+## 22. Normative Reconciliation Addendum — Local Manifest and Revision Integrity
 
 A verifier or receipt consumer MUST validate the Evidence Manifest before treating embedded evidence as intact. For every embedded entry, it MUST verify the exact relative POSIX path, byte length, SHA-256 digest, unique item identifier, and unique path. Absolute paths, path traversal segments, non-canonical separators, duplicate paths, duplicate item identifiers, unsupported hash algorithms, and malformed digests MUST be rejected.
 
@@ -1355,13 +1355,13 @@ Receipt revisions MUST be validated as an ordered contiguous sequence beginning 
 
 The Python reference helper `reference/receipt_validation.py` implements local manifest checks and linear revision-link checks. It does not validate issuer authorization, chain facts, Registry state, finality, or the truth of external references. These checks are independent of the detached Receipt Content Hash and Issuer Signature defined in Section 20.
 
-## 22. Independent JavaScript Receipt Cryptography
+## 23. Independent JavaScript Receipt Cryptography
 
 The repository includes `interop/javascript/receipt-crypto.mjs` and a known-answer runner at `interop/javascript/verify-receipt-crypto-vector.mjs`. The Node.js implementation independently reproduces the RFC 8785 Receipt content bytes, Receipt Content Hash, issuer-signature message, and Ed25519 issuer signature verification. CI executes it alongside the Python Receipt crypto implementation.
 
-## 23. Optional ZIP Receipt Archive Convention
+## 24. Optional ZIP Receipt Archive Convention
 
-A portable Receipt package MAY be distributed as a ZIP archive using this repository's reference packaging convention. The archive MUST contain exactly one root-level `receipt.json`. Embedded Evidence Manifest paths are canonical POSIX relative paths rooted at the archive directory; path traversal, absolute paths, Windows separators, drive prefixes, duplicate paths, symbolic links, and special files MUST be rejected. Evidence entries marked as external references MUST NOT be represented as embedded files. The `receipt.json` file itself is not an Evidence Manifest item.
+A portable Receipt package MAY be distributed as a ZIP archive using this repository's reference packaging convention. The archive MUST contain exactly one root-level `receipt.json`. Embedded Evidence Manifest paths are canonical POSIX relative paths rooted at the archive directory; path traversal, absolute paths, Windows separators, drive prefixes, duplicate paths, symbolic links, and special files MUST be rejected. Evidence entries marked as external references MUST NOT be represented as embedded files. The `receipt.json` file itself is not an Evidence Manifest item. Every other non-directory file in the archive MUST be referenced by exactly one non-external Evidence Manifest entry; unreferenced archive files MUST be rejected. A manifest entry marked external MUST NOT have a corresponding embedded archive file.
 
 The reference reader accepts stored and deflated entries and applies configurable local limits for archive bytes, entry count, per-file bytes, total uncompressed bytes, and compression ratio. These resource limits are implementation policy, not protocol-wide numeric constants. An implementation MUST fail closed when an archive violates its configured limits or contains unsupported/encrypted entries. Extracted bytes are then passed to strict Receipt JSON parsing, schema validation, cryptographic preflight, and manifest hash/length checks.
 

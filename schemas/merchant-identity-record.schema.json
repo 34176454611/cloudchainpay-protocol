@@ -75,15 +75,15 @@
         },
         "registry_namespace_id": {
           "type": "string",
-          "pattern": "^[0-9a-f]{64}$"
+          "pattern": "^(?!0{64}$)[0-9a-f]{64}$"
         },
         "registry_address": {
           "type": "string",
-          "pattern": "^0x[0-9a-f]{40}$"
+          "pattern": "^0x(?!0{40}$)[0-9a-f]{40}$"
         },
         "authority_address": {
           "type": "string",
-          "pattern": "^0x[0-9a-f]{40}$"
+          "pattern": "^0x(?!0{40}$)[0-9a-f]{40}$"
         },
         "authority_epoch": {
           "type": "integer",

@@ -269,6 +269,27 @@ class MerchantIdentityTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             validate_identity_record_chain([self.record1, record2])
 
+    def test_identity_update_event_uses_previously_anchored_authority(self):
+        record2 = signed_record(
+            2, compute_identity_record_hash(self.record1).hex(),
+            "0x" + "11" * 20, 1, "ACTIVE", [self.key1],
+            "challenge-2", "02" * 32,
+            "2026-12-28T00:10:00Z", "2026-12-29T00:00:00Z",
+            "2026-12-28T00:15:00Z",
+        )
+        result = validate_identity_record_chain([self.record1, record2])
+        event = {
+            "merchant_id_hash": result["merchant_id_hash"],
+            "authority_epoch": result["registry_authority"]["authority_epoch"],
+            "registry_namespace_id": result["registry_authority"]["registry_namespace_id"],
+            "registry_address": result["registry_authority"]["registry_address"],
+            "authority_status": result["registry_authority"]["authority_status"],
+            "identity_record_hash": result["identity_record_hash"],
+            "identity_version": result["identity_version"],
+            "event_type": "MerchantIdentityRecordUpdated",
+        }
+        self.assertTrue(validate_registry_identity_event(result, event))
+
     def test_registry_event_type_must_match_exact_identity_transition(self):
         key1 = copy.deepcopy(self.key1)
         key1.update({

@@ -6,6 +6,7 @@ from pathlib import Path
 from cryptography.hazmat.primitives.asymmetric.ed25519 import Ed25519PrivateKey
 from cryptography.hazmat.primitives import serialization
 
+from reference.payment_id import derive_payment_id
 from reference.intent_crypto import (
     canonicalize_intent,
     compute_intent_hash,
@@ -176,8 +177,13 @@ class IntentCryptoTests(unittest.TestCase):
 
     def test_canonical_dns_merchant_id_is_accepted(self):
         changed = copy.deepcopy(VECTOR["intent"])
-        changed["merchant_id"] = "dns:merchant.example"
-        self.assertEqual(canonicalize_intent(changed), canonicalize_intent(VECTOR["intent"]))
+        changed["merchant_id"] = "dns:shop.example"
+        changed["payment_id"] = derive_payment_id(
+            changed["merchant_id"],
+            changed["order_reference"],
+            bytes.fromhex(changed["order_nonce"]),
+        )
+        self.assertTrue(canonicalize_intent(changed))
 
     def test_noncanonical_dns_merchant_ids_are_rejected(self):
         for merchant_id in (

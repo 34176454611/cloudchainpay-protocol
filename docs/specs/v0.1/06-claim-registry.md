@@ -1201,3 +1201,12 @@ The repository includes `reference/registry_encoding.py` and `tests/vectors/regi
 `reference/registry_events.py` provides a strict decoder for every v0.1 Registry event declared in the Solidity interface. It checks the exact event signature topic, indexed topic count, ABI data-word count and widths, address padding, expected Registry contract address, RPC block/transaction metadata, and removed-log status. The normalized event output can be compared with signed Merchant Identity history and Registry state snapshots.
 
 The decoder does not authenticate the RPC response, prove block inclusion, establish canonicality, or determine finality. A caller MUST independently establish the Registry deployment identity and the relevant block's accepted finality before treating a decoded event as authoritative Registry evidence.
+
+
+## 26. EVM Registry Event Decoder Boundary
+
+The reference package includes reference/registry_events.py, a strict decoder for the event ABI declared by ICloudChainPayRegistryV0_1.sol. It checks the expected Registry contract address, exact event signature topic, indexed-topic count, data-word count, address ABI padding, uint-width bounds, canonical RPC quantity syntax, malformed/removed flags, and the replacement-link event's embedded block number against the containing log block.
+
+For Merchant Identity events, bind_registry_identity_event attaches the Registry Namespace ID obtained independently from the deployed contract and normalizes the authority address/status for the identity-history validator. MerchantIdentityRecordUpdated does not repeat the authority address in its event; the verifier must use the previously authenticated authority history and the event's authority epoch.
+
+This decoder does not authenticate an RPC response, transaction receipt inclusion, block header, canonical chain membership, Registry runtime bytecode, or finality. The expected chain ID, Registry address, and Namespace ID are caller-supplied context and MUST be independently authenticated. A decoded event is parsed evidence only; it is not proof that the event is canonical or final.

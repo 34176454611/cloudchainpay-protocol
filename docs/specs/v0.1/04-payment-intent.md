@@ -852,3 +852,9 @@ This JavaScript artifact is an independent cryptographic vector implementation, 
 The repository includes `interop/javascript/payment-id.mjs` and a known-answer runner at `interop/javascript/verify-payment-id-vector.mjs`. The runner independently reproduces the CP-ENC-1 encoded preimage and Payment ID from the shared vector. CI executes it alongside the Python implementation. This is a second-language check of the published vector; it does not replace the normative byte-level definition or full semantic validation.
 
 The published Intent cryptographic vector uses a synthetic `asset.test.ethereum` profile identifier and placeholder contract value solely to test signed-field canonicalization. It is not a real Asset Profile and MUST NOT be interpreted as a supported asset or production profile reference.
+
+## 22. Normative Reconciliation Addendum — Signed Chain Profile Reference
+
+Each payment option MUST include `chain_profile_ref` with exactly `profile_id` and `profile_version`. The reference is inside the signed Payment Intent and is covered by JCS, Intent Hash, and the merchant signature. The referenced Chain Profile's `chain_ref` MUST equal the option's signed `chain_ref`. A verifier MUST resolve exactly one artifact for that ID/version and MUST NOT silently substitute a newer version.
+
+A production verification policy MUST require the resolved Chain Profile to be frozen, with independently verified network identity and genesis hash, reviewed Finality Profile, explicit evidence assurance and source-independence thresholds, and no open items. Candidate Chain Profiles remain ineligible for production verification. The synthetic `chain.test.ethereum` identifier in the cryptographic vector is test-only and is not a real supported profile.

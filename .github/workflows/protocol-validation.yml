@@ -1,5 +1,12 @@
 name: Protocol Draft Validation
 
+permissions:
+  contents: read
+
+concurrency:
+  group: protocol-validation-${{ github.ref }}
+  cancel-in-progress: true
+
 on:
   push:
     branches:
@@ -69,8 +76,20 @@ jobs:
         with:
           version: v1.11.0
 
+      - name: Build reproducible Registry artifacts
+        run: forge build --config-path foundry.toml --force
+
       - name: Run Registry EVM tests
         run: forge test --config-path foundry.toml --fuzz-runs 512 -vv
+
+      - name: Upload Registry build artifacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: cloudchainpay-registry-solc-0.8.24-${{ github.sha }}
+          path: |
+            out/CloudChainPayRegistryV0_1.sol/CloudChainPayRegistryV0_1.json
+            out/ICloudChainPayRegistryV0_1.sol/ICloudChainPayRegistryV0_1.json
+          if-no-files-found: error
 
       - name: Markdown lint
         run: |

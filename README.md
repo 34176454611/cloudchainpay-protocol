@@ -88,7 +88,7 @@ Material release blockers remain:
 - The repository license has not been selected.
 - No testnet or mainnet deployment is authorized or claimed.
 
-See [v0.1 Completion and Release Gates](docs/RELEASE-GATES.md), [Revision Notes](REVISION_NOTES.md), [License Status](LICENSE-STATUS.md), [Security Policy](SECURITY.md), and [Build Reproducibility](docs/BUILD-REPRODUCIBILITY.md).
+See [v0.1 Completion and Release Gates](docs/RELEASE-GATES.md), [Revision Notes](REVISION_NOTES.md), [License Status](LICENSE-STATUS.md), [Security Policy](SECURITY.md), [Static Security Analysis](docs/SECURITY-ANALYSIS.md), and [Build Reproducibility](docs/BUILD-REPRODUCIBILITY.md).
 
 ## 7. Security and Non-Goals
 

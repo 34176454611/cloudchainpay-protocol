@@ -6,6 +6,8 @@ does not query a payment chain, and does not provide production persistence.
 import re
 from copy import deepcopy
 
+from reference.order_reference import derive_order_reference_commitment
+
 
 HEX32 = re.compile(r"^[0-9a-f]{64}$")
 
@@ -68,6 +70,7 @@ class RegistryStateModel:
             "intent_hash": intent_hash,
             "merchant_id": merchant_id,
             "order_reference": order_reference,
+            "order_reference_hash": derive_order_reference_commitment(order_reference),
             "authority": authority,
             "options": option_map,
             "expires_at": expires_at,
@@ -152,39 +155,50 @@ class RegistryStateModel:
         record["status"] = "INVALIDATED"
         # Payment ID, recipient commitment, and Transfer Locator remain consumed.
 
-    def supersede_payment(self, previous_payment_id, replacement_payment_id,
-                          caller, reason_code, now):
+    def replace_payment(self, previous_payment_id, replacement_payment_id,
+                        replaces_payment_id, intent_hash, merchant_id,
+                        order_reference, authority, options, expires_at,
+                        reason_code, now):
         previous = self.registrations[previous_payment_id]
-        replacement = self.registrations[replacement_payment_id]
         if previous_payment_id == replacement_payment_id:
             raise ValueError("replacement Payment ID must differ")
-        if caller != previous["authority"] or caller != replacement["authority"]:
-            raise ValueError("caller is not authorized for both registrations")
-        if previous["merchant_id"] != replacement["merchant_id"]:
+        if replaces_payment_id != previous_payment_id:
+            raise ValueError("replacement Intent must reference the previous Payment ID")
+        if authority != previous["authority"]:
+            raise ValueError("caller is not the current merchant Registry Authority")
+        if merchant_id != previous["merchant_id"]:
             raise ValueError("replacement must belong to the same Merchant ID")
-        if previous["order_reference"] != replacement["order_reference"]:
+        order_reference_hash = derive_order_reference_commitment(order_reference)
+        if order_reference_hash != previous["order_reference_hash"]:
             raise ValueError("replacement must use the same Merchant Order Reference")
-        if replacement["status"] != "REGISTERED" or replacement_payment_id in self.claims:
-            raise ValueError("replacement registration is not eligible")
         if previous_payment_id in self.claims:
-            raise ValueError("a registration with a claim cannot be superseded")
+            raise ValueError("a registration with a claim cannot be replaced")
         if not isinstance(reason_code, str) or not reason_code:
             raise ValueError("reason_code is required")
 
-        prior_state = self.effective_status(previous_payment_id, now)
-        if prior_state not in ("REGISTERED", "EXPIRED"):
+        previous_state = self.effective_status(previous_payment_id, now)
+        if previous_state not in ("REGISTERED", "EXPIRED"):
             raise ValueError("previous registration is not eligible for replacement")
-        if prior_state == "REGISTERED":
+
+        # Registering the new Payment ID performs all option and recipient
+        # reservation checks before any mutation to the previous registration.
+        self.register_payment(
+            replacement_payment_id, intent_hash, merchant_id, order_reference,
+            authority, options, expires_at, now
+        )
+
+        if previous_state == "REGISTERED":
             previous["status"] = "SUPERSEDED"
         else:
             previous["status"] = "EXPIRED"
-        self.replacement_links.append({
+        link = {
             "previous_payment_id": previous_payment_id,
             "replacement_payment_id": replacement_payment_id,
-            "merchant_id": previous["merchant_id"],
+            "merchant_id": merchant_id,
+            "order_reference_hash": order_reference_hash,
             "replacement_reason_code": reason_code,
-            "previous_registration_state": prior_state,
+            "previous_registration_state": previous_state,
             "link_block_timestamp": now,
-        })
-        # Existing recipient reservations are intentionally never released.
-        return deepcopy(self.replacement_links[-1])
+        }
+        self.replacement_links.append(link)
+        return deepcopy(link)

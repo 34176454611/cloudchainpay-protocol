@@ -44,13 +44,18 @@ class AssetProfileCandidateTests(unittest.TestCase):
             profiles["asset.usdt.tron"]["asset_identifier"],
         )
 
-    def test_unverified_decimals_prevent_freeze(self):
+    def test_explorer_decimal_observations_do_not_freeze_profiles(self):
         for path in self.profile_paths:
             profile = json.loads(path.read_text(encoding="utf-8"))
             with self.subTest(profile=path.name):
-                self.assertIsNone(profile["decimals"])
+                self.assertEqual(profile["decimals"], 6)
                 self.assertEqual(profile["status"], "candidate")
                 self.assertTrue(profile["open_items"])
+                self.assertTrue(profile["decimals_observations"])
+                self.assertTrue(all(
+                    item["evidence_class"] == "explorer_metadata"
+                    for item in profile["decimals_observations"]
+                ))
 
     def test_frozen_status_requires_verified_asset_fields_and_no_open_items(self):
         profile = json.loads(self.profile_paths[0].read_text(encoding="utf-8"))

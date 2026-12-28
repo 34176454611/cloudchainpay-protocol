@@ -1,0 +1,190 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:cloudchainpay:schema:v0.1:payment-intent",
+  "title": "CloudChainPay Payment Intent Envelope v0.1 (draft)",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "intent",
+    "signature"
+  ],
+  "properties": {
+    "intent": {
+      "$ref": "#/$defs/intent"
+    },
+    "signature": {
+      "$ref": "#/$defs/signatureEnvelope"
+    }
+  },
+  "$defs": {
+    "intent": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "protocol_version",
+        "merchant_id",
+        "payment_id",
+        "order_reference",
+        "order_nonce",
+        "payment_nonce",
+        "payment_options",
+        "issued_at",
+        "expires_at"
+      ],
+      "properties": {
+        "protocol_version": {
+          "const": "0.1"
+        },
+        "merchant_id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 512
+        },
+        "payment_id": {
+          "type": "string",
+          "pattern": "^ccp1_[0-9a-f]{64}$"
+        },
+        "order_reference": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 256
+        },
+        "order_nonce": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{32}$"
+        },
+        "payment_nonce": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{32}$"
+        },
+        "replaces_payment_id": {
+          "type": "string",
+          "pattern": "^ccp1_[0-9a-f]{64}$"
+        },
+        "payment_options": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "$ref": "#/$defs/paymentOption"
+          }
+        },
+        "issued_at": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "expires_at": {
+          "type": "string",
+          "format": "date-time"
+        }
+      }
+    },
+    "paymentOption": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "option_id",
+        "chain_ref",
+        "asset_ref",
+        "recipient",
+        "amount_base_units",
+        "binding_profile",
+        "finality_profile"
+      ],
+      "properties": {
+        "option_id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "chain_ref": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 256
+        },
+        "asset_ref": {
+          "$ref": "#/$defs/assetRef"
+        },
+        "recipient": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 512
+        },
+        "amount_base_units": {
+          "type": "string",
+          "pattern": "^[1-9][0-9]*$",
+          "maxLength": 128
+        },
+        "binding_profile": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 256
+        },
+        "finality_profile": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 256
+        }
+      }
+    },
+    "assetRef": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "standard",
+        "identifier",
+        "decimals"
+      ],
+      "properties": {
+        "standard": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "identifier": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 512
+        },
+        "decimals": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 255
+        }
+      }
+    },
+    "signatureEnvelope": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "signature_version",
+        "signature_algorithm",
+        "key_id",
+        "intent_hash",
+        "signature"
+      ],
+      "properties": {
+        "signature_version": {
+          "const": "0.1"
+        },
+        "signature_algorithm": {
+          "const": "Ed25519"
+        },
+        "key_id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 256
+        },
+        "intent_hash": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        },
+        "signature": {
+          "type": "string",
+          "contentEncoding": "base64",
+          "minLength": 1,
+          "maxLength": 256
+        }
+      }
+    }
+  }
+}

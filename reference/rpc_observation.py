@@ -104,7 +104,7 @@ def validate_rpc_observation(observation):
         if (
             not isinstance(parsed_response, dict)
             or parsed_response.get("jsonrpc") != "2.0"
-            or parsed_response.get("id") != request["id"]
+            or not _same_json_value(parsed_response.get("id"), request["id"])
             or parsed_response.get("error") is not None
             or "result" not in parsed_response
         ):

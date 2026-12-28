@@ -353,12 +353,14 @@ def validate_registry_identity_event(identity_history, event):
         "identity_record_hash": identity_history["identity_record_hash"],
         "identity_version": identity_history["identity_version"],
     }
-    for field, value in expected.items():
-        if event.get(field) != value:
-            raise ValueError("Registry event " + field + " does not match signed identity history")
     event_type = event.get("event_type")
     if event_type != identity_history.get("expected_registry_event_type"):
         raise ValueError("Registry event type does not match the final identity-history transition")
+    for field, value in expected.items():
+        if field == "authority_address" and event_type == "MerchantIdentityRecordUpdated" and field not in event:
+            continue
+        if event.get(field) != value:
+            raise ValueError("Registry event " + field + " does not match signed identity history")
     if event.get("identity_record_hash") != identity_history["identity_record_hash"]:
         raise ValueError("Registry event identity_record_hash does not match signed identity record")
     return True

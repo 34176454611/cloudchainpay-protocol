@@ -1242,7 +1242,6 @@ The aggregate level MUST be copied consistently into the corresponding source re
 
 S2 and S3 are operational provenance assessments, not cryptographic proof that sources are honest or correct. Even S3 sources may share software defects, consensus vulnerabilities, compromised upstream networks, or correlated incentives. A verifier MUST continue to validate the underlying transaction, event, block, execution, and finality evidence under the applicable Chain and Finality Profiles.
 
-
 ## 19. Reference RPC Evidence Acquisition Adapters
 
 The repository includes reference/rpc_clients.py with bounded EVM JSON-RPC and TRON HTTP acquisition adapters. The EVM adapter exposes chain ID, transaction receipt, block-by-hash/number, code, eth_call, and log queries. The TRON adapter distinguishes ordinary transaction-info queries from solidified transaction-info queries and exposes ordinary/solidified current-block endpoints.

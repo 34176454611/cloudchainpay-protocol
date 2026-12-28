@@ -65,7 +65,7 @@ class RPCObservationTests(unittest.TestCase):
             validate_rpc_observation(observation)
 
     def test_rpc_observation_preserves_large_exact_integer_response(self):
-        raw = b'{"balance":9007199254740993}'
+        raw = b'{"jsonrpc":"2.0","id":1,"result":{"balance":9007199254740993}}'
         parsed = json.loads(raw)
         client = EVMJSONRPCClient(
             "https://rpc.example/v1",

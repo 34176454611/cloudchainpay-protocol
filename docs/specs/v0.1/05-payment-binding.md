@@ -548,7 +548,7 @@ A Binding Profile MUST define:
 - Profile identifier and immutable version.
 - Supported ChainRef and AssetRef formats.
 - Recipient canonicalization and validation.
-- Whether a recipient is unique per chain, asset, merchant, or Registry Namespace.
+- Recipient uniqueness scope: Registry Namespace plus ChainRef and canonical recipient; AssetRef is excluded by CP-RC-1.
 - Assignment and activation conditions.
 - Expiration behavior and any late-claim boundary.
 - Cancellation, supersession, and terminal-state behavior.

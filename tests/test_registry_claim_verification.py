@@ -18,13 +18,14 @@ CLAIMANT = "0x" + "55" * 20
 
 
 def word(value):
-    if isinstance(value, str) and value.startswith("0x"):
-        raw = bytes.fromhex(value[2:])
-        if len(raw) == 20:
-            return b"\x00" * 12 + raw
-        return raw
+    if isinstance(value, str):
+        raw_hex = value[2:] if value.startswith("0x") else value
+        if len(raw_hex) in (40, 64) and all(ch in "0123456789abcdefABCDEF" for ch in raw_hex):
+            raw = bytes.fromhex(raw_hex)
+            if len(raw) == 20:
+                return b"\x00" * 12 + raw
+            return raw
     return int(value).to_bytes(32, "big")
-
 
 def record(signature, indexed, data, tx_byte, log_index, block=16):
     tx_hash = "0x" + f"{tx_byte:02x}" * 32

@@ -522,10 +522,10 @@ The initial payment-network candidates are TRON Mainnet, Ethereum Mainnet, and B
 
 ---
 
-## 16. Proposed Governance Profile — Pending ADR-0004 Approval
+## 16. Accepted Governance Profile — ADR-0004
 
-**Status:** Proposed, not yet normative. ADR-0004 recommends an immutable, non-proxy initial Ethereum Mainnet Registry with no global admin, no upgrade authority, no pause authority, and no recovery administrator. The Deployment Authority is deploy-only; Protocol Authority remains off-chain; Merchant Registry Authority is scoped per Merchant ID.
+**Status:** Accepted and normative for the v0.1 initial Registry profile. ADR-0004 specifies an immutable, non-proxy initial Ethereum Mainnet Registry with no global admin, no upgrade authority, no pause authority, and no recovery administrator. The Deployment Authority is deploy-only; Protocol Authority remains off-chain; Merchant Registry Authority is scoped per Merchant ID.
 
-If approved, a critical Registry defect requires clients to stop using the affected Namespace and, if necessary, deploy a new Registry under a new Namespace. No uniqueness guarantees transfer automatically. This profile MUST NOT be described as decentralized solely because the contract is immutable.
+A critical Registry defect requires clients to stop using the affected Namespace and, if necessary, deploy a new Registry under a new Namespace. No uniqueness guarantees transfer automatically. This profile MUST NOT be described as decentralized solely because the contract is immutable.
 
-Until ADR-0004 is accepted, the upgrade, pause, and recovery model remains an unresolved P0 deployment decision. The Registry contract MUST NOT be deployed with an assumed default administrator arrangement.
+The accepted profile has no upgrade, pause, or recovery authority. The Registry contract MUST NOT be deployed with an assumed default administrator arrangement. Deployment-specific bytecode and Namespace verification remain mandatory before production use.

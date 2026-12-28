@@ -32,6 +32,7 @@ interface ICloudChainPayRegistryV0_1 {
         /// @dev Zero for initial registration; previous Payment ID hash for replacePayment.
         bytes32 replacesPaymentIdHash;
         bytes32 optionsCommitment;
+        /// @dev Exclusive claim cutoff interpreted using Registry Host block.timestamp.
         uint64 expiresAt;
         PaymentOptionCommitment[] options;
     }
@@ -45,6 +46,7 @@ interface ICloudChainPayRegistryV0_1 {
         uint64 registeredAt;
         uint64 expiresAt;
         uint32 authorityEpoch;
+        /// @dev Effective status; REGISTERED at or after expiresAt is reported as EXPIRED.
         PaymentStatus status;
         uint32 optionCount;
     }

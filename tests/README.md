@@ -62,3 +62,7 @@ The Node.js runner `interop/javascript/verify-payment-id-vector.mjs` independent
 ## Cross-language Transfer Locator vector
 
 The Node.js runner `interop/javascript/verify-transfer-locator-vector.mjs` independently checks the CP-TL-1 account-event preimage and hash. CI runs it with the Payment ID and Intent crypto vectors.
+
+## Cross-language Recipient Commitment vector
+
+The Node.js runner `interop/javascript/verify-recipient-commitment-vector.mjs` independently checks CP-RC-1 preimage/hash and chain separation. CI runs it with the other JavaScript known-answer vectors.

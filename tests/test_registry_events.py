@@ -77,6 +77,17 @@ class RegistryEventDecoderTests(unittest.TestCase):
         self.assertEqual(result["previous_registration_state"], {"value": 1, "name": "REGISTERED"})
         self.assertEqual(result["link_block_number"], 16)
 
+    def test_replacement_link_rejects_non_replaceable_previous_states(self):
+        for status in (0, 3, 4, 5, 6):
+            log = make_log(
+                "PaymentIntentReplacementLinked(bytes32,bytes32,bytes32,bytes32,bytes32,uint8,uint64)",
+                indexed=("0x" + "01" * 32, "0x" + "02" * 32, "0x" + "03" * 32),
+                data=("0x" + "04" * 32, "0x" + "05" * 32, status, 16),
+            )
+            with self.subTest(status=status):
+                with self.assertRaises(ValueError):
+                    self.decode(log)
+
     def test_merchant_authority_registered_decodes_address_padding(self):
         log = make_log(
             "MerchantAuthorityRegistered(bytes32,address,uint32,uint64,bytes32)",

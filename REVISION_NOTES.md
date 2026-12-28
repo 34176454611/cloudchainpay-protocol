@@ -44,21 +44,24 @@ The addenda clarify multi-chain options, Ethereum Registry hosting, Namespace-sc
 ## Supporting artifacts added
 
 - `schemas/payment-intent.schema.json`: Draft 2020-12 structural schema for a Payment Intent envelope.
-- `schemas/payment-receipt.schema.json`: Draft 2020-12 structural schema for a Receipt draft.
+- `schemas/payment-receipt.schema.json`: Draft 2020-12 structural schema for a Receipt draft, including source-independence snapshots.
+- `schemas/evidence-source-record.schema.json`: Draft 2020-12 schema for source provenance and independence metadata.
 - `reference/verifier.py`: Minimal in-memory deterministic matching and uniqueness model.
 - `reference/payment_id.py`: Byte-level CP-ENC-1 Payment ID derivation reference implementation.
 - `reference/intent_crypto.py`: Draft v0.1 strict JSON/JCS, Intent Hash, and Ed25519 commitment reference helpers (not a production verifier).
+- `reference/source_independence.py`: Pairwise and aggregate S0/S1/S2/S3/UNKNOWN classification, policy-threshold evaluation, and portable assessment snapshot generation from supplied source records.
 - `contracts/ICloudChainPayRegistryV0_1.sol` and `contracts/README.md`: Draft Registry interface proposal and explicit unresolved design boundary.
 - `tests/test_payment_id.py` and `tests/vectors/payment-id-cp-enc-1.json`: Deterministic Payment ID vector and normalization/nonce tests.
 - `tests/test_intent_crypto.py` and `tests/vectors/payment-intent-crypto-v0.1.json`: JCS, Intent Hash, signature-message, and Ed25519 known-answer tests. The vector's private seed is public test-only material.
 - `tests/test_reference_verifier.py`: Unit tests for the reference model.
+- `tests/test_source_independence.py`: Deterministic source-pair/set classification, S3 dependency-review gate, policy-threshold, and portable assessment tests.
 - `tests/README.md`: Test scope and invocation.
 - `tests/test_schemas.py`: Draft 2020-12 schema meta-validation and sample structural tests.
 - `.github/workflows/protocol-validation.yml`: CI workflow for unit/schema tests, JSON syntax, and Markdown lint.
 
 The schemas do not enforce all cross-field or chain-specific semantic rules. Examples include Payment ID recomputation, JCS canonicalization, nonce randomness, unique `option_id` values, signature verification, chain-specific recipient validation, Receipt Content Hash calculation, and historical key authorization. These require semantic validators and frozen profiles.
 
-The Python reference model does not perform cryptographic signature verification, RPC queries, chain finality verification, source-independence discovery, Registry contract calls, or concurrency-safe on-chain atomicity. It is not a production verifier. The schema tests validate schema structure and sample payload shape only; they do not implement the omitted semantic checks.
+The Python payment-matching reference model does not perform live RPC queries, discover actual provider topology, verify chain finality, call Registry contracts, or provide concurrency-safe on-chain atomicity. The separate source-independence helper classifies only the provenance fields supplied to it; it cannot independently prove that an operator or infrastructure claim is true. It is not a production verifier. The schema tests validate schema structure and sample payload shape only; they do not implement the omitted semantic checks.
 
 ## Open implementation blockers
 
@@ -88,3 +91,8 @@ The baseline run validates the earlier CP-ENC-1 reference implementation/vector,
 ## Payment Intent cryptographic profile update
 
 CCP-SPEC-004 Section 18 now defines the draft v0.1 byte-level JCS, Intent Hash, Ed25519 signing-message, key-id binding, signature encoding, nonce, and timestamp rules. SPEC-012 Section 17 records the known-answer vector. The Payment Intent JSON Schema, Python reference helper, negative tests, and CI dependency list were updated accordingly. GitHub Actions run [52255836088](https://github.com/34176454611/cloudchainpay-protocol/actions/runs/52255836088) completed successfully on commit `f7024baa2167bb245605ecf2a077f899201aeb7f`: 25 Python tests passed, JSON syntax validation passed, the draft Solidity interface compiled with solc 0.8.24, and Markdown lint reported zero issues. This validates the reference test target only; cross-language interoperability and production verification remain open.
+
+
+## Source-independence operationalization update
+
+CCP-SPEC-010 Section 18 now defines pairwise S0/S1/S2/S3/UNKNOWN rules, weakest-pair aggregation, dependency-review requirements for S3, and explicit policy thresholds for both minimum independence level and distinct verified operator count. CCP-SPEC-007 and CCP-SPEC-008 specify verifier-policy evaluation and Receipt preservation of the assessment snapshot. A dedicated Evidence Source Record schema and Python classifier/assessment helper were added. GitHub Actions run [52256621329](https://github.com/34176454611/cloudchainpay-protocol/actions/runs/52256621329) completed successfully on commit `4b605bfcdfdd2a1348a2a0648a9c51ecf43ad8d5`: 38 Python tests passed, JSON syntax checks passed, the draft Solidity interface compiled, and Markdown lint reported zero issues. Tests use deterministic synthetic source records; they do not verify real RPC provider ownership, backend topology, or upstream dependencies. Live provenance collection and independent operator evidence remain open.

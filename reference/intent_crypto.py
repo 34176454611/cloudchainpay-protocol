@@ -61,7 +61,7 @@ def parse_json_document(raw):
         text = raw
     else:
         raise TypeError("raw document must be bytes or str")
-    if text.startswith("\\ufeff"):
+    if text.startswith("\ufeff"):
         raise ValueError("UTF-8 BOM is not permitted")
     return json.loads(
         text,

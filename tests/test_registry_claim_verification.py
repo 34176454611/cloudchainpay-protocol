@@ -74,6 +74,8 @@ def verify(records, **overrides):
         "expected_registry_address": REGISTRY,
         "expected_registry_namespace_id": "aa" * 32,
         "expected_payment_id_hash": PAYMENT,
+        "expected_merchant_id_hash": MERCHANT,
+        "expected_intent_hash": "66" * 32,
         "expected_transfer_locator_hash": LOCATOR,
         "expected_option_id_hash": OPTION,
         "expected_claimant": CLAIMANT,
@@ -113,6 +115,12 @@ class RegistryClaimVerificationTests(unittest.TestCase):
         records[1]["receipt"]["logs"][0]["topics"][1] = records[1]["log"]["topics"][1]
         with self.assertRaises(RegistryClaimVerificationError):
             verify(records)
+
+    def test_merchant_or_intent_hash_mismatch_rejected(self):
+        with self.assertRaises(RegistryClaimVerificationError):
+            verify(baseline(), expected_merchant_id_hash="99" * 32)
+        with self.assertRaises(RegistryClaimVerificationError):
+            verify(baseline(), expected_intent_hash="99" * 32)
 
     def test_locator_mismatch_rejected(self):
         with self.assertRaises(RegistryClaimVerificationError):

@@ -159,6 +159,29 @@ class OfflinePreflightTests(unittest.TestCase):
         self.assertEqual(result["final_status"], "REJECTED")
         self.assertEqual(result["predicates"]["evidence_manifest"], "FAIL")
 
+    def test_duplicate_manifest_item_ids_fail_preflight(self):
+        changed = copy.deepcopy(self.receipt)
+        duplicate = copy.deepcopy(changed["evidence_manifest"]["entries"][0])
+        duplicate["path"] = "evidence/second.bin"
+        changed["evidence_manifest"]["entries"].append(duplicate)
+        changed.pop("content_hash", None)
+        changed.pop("issuer_signature", None)
+        changed.update(create_receipt_issuer_attestation(
+            changed, "test-issuer", "issuer-key-1", self.issuer_seed
+        ))
+        result = self.preflight(receipt=changed)
+        self.assertEqual(result["final_status"], "REJECTED")
+        self.assertEqual(result["predicates"]["evidence_manifest"], "FAIL")
+        self.assertTrue(any(
+            item["reason_code"] == "EVIDENCE_MANIFEST_INVALID"
+            for item in result["reason_details"]
+        ))
+
+    def test_non_mapping_manifest_files_fail_preflight(self):
+        result = self.preflight(files=[])
+        self.assertEqual(result["final_status"], "REJECTED")
+        self.assertEqual(result["predicates"]["evidence_manifest"], "FAIL")
+
     def test_unavailable_manifest_file_is_indeterminate(self):
         result = self.preflight(files={})
         self.assertEqual(result["final_status"], "INDETERMINATE")

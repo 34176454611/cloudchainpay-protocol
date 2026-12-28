@@ -1255,3 +1255,20 @@ The verifier SHOULD distinguish:
 - **UNSUPPORTED:** The chain, asset, profile, or protocol feature is not supported by the implementation.
 
 An unavailable RPC endpoint alone MUST NOT be interpreted as proof that a transaction does not exist.
+
+
+---
+
+## 16. Verifier Roles and Responsibility Boundaries
+
+A **Receipt Issuer** assembles a portable evidence package and may sign its content commitment. The issuer is responsible for package integrity, provenance labeling, and truthful representation of what it included. Issuance does not itself establish that a payment is valid.
+
+An **Independent Verifier** evaluates the Payment Intent, merchant identity, transfer evidence, Binding Profile, Registry state, finality, source independence, and receipt integrity under a declared policy. The verifier is responsible for its own implementation and report.
+
+A **Merchant** is responsible for the accuracy of its payment commitment, identity statements, and claims submitted under its Registry Authority.
+
+A **Registry Operator or Deployment Authority** is responsible only for the functions and privileges actually encoded in or operationally attached to the identified Registry deployment. The existence of a project or protocol authority MUST NOT imply control over merchant funds or merchant signing keys.
+
+A **Chain Data Provider** supplies observations and is not automatically a verifier or an independent source.
+
+The protocol does not prescribe a mandatory verifier reward, staking, slashing, insurance, or reputation economy in v0.1. Implementations MAY establish commercial incentives outside the protocol, but MUST disclose them and MUST NOT represent an incentive mechanism as a correctness proof. A verifier's signed report authenticates attribution, not truth.

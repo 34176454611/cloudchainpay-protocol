@@ -1337,14 +1337,14 @@ The repository includes `reference/offline_preflight.py`. It verifies the locall
 
 This component is explicitly a preflight, not the complete Independent Verifier. It does not validate merchant identity or historical key authorization, query or authenticate live chain data, verify external-chain transfer execution, inspect live Registry state, establish claim/locator uniqueness, assess chain finality, or prove source independence. Those predicates remain INDETERMINATE. The preflight MUST NOT return VERIFIED; it returns INDETERMINATE when local checks pass but mandatory external predicates remain unevaluated.
 
-
 ---
 
-## 20. RPC Observation Binding for EVM and TRON Transfer Candidates
+## 23. RPC Observation Binding for EVM and TRON Transfer Candidates
 
 The reference adapter `reference/chain_evidence.py` assembles decoded transfer candidates only after validating the portable RPC Observation records and binding their request/response identities.
 
 For EVM, the adapter requires:
+
 - an `eth_chainId` observation matching the selected EVM ChainRef;
 - an `eth_getTransactionReceipt` observation for the requested transaction hash;
 - an `eth_getBlockByHash` observation explicitly requested for the receipt's block hash;

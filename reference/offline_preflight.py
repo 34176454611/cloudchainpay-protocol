@@ -1,0 +1,180 @@
+"""Offline Receipt package preflight.
+
+This is not a complete Independent Verifier. It verifies locally available
+cryptographic commitments, signed profile artifacts, receipt integrity, and
+manifest bytes. It deliberately leaves identity, live chain, Registry,
+settlement, finality, and source-independence predicates unresolved.
+"""
+from reference.intent_crypto import (
+    canonicalize_intent,
+    intent_hash_hex,
+    verify_signature_envelope,
+)
+from reference.profile_resolution import (
+    ProfileResolutionError,
+    resolve_asset_profile,
+    resolve_chain_profile,
+)
+from reference.receipt_crypto import verify_receipt_issuer_attestation
+from reference.receipt_validation import (
+    validate_receipt_revision_chain,
+    verify_manifest_files,
+)
+from reference.verification_report import REQUIRED_PREDICATES, derive_final_status
+
+
+EXTERNAL_PREDICATES = (
+    "merchant_identity",
+    "registry_registration",
+    "transfer_execution",
+    "transfer_event",
+    "payment_binding",
+    "settlement_claim",
+    "uniqueness",
+    "finality",
+    "evidence_assurance",
+    "source_independence",
+)
+
+
+def preflight_receipt_package(
+    receipt,
+    files,
+    merchant_public_key_raw,
+    issuer_public_key_raw,
+    chain_profiles,
+    asset_profiles,
+    revision_history=None,
+):
+    """Return local preflight predicates and a bounded non-success status."""
+    predicates = {name: "INDETERMINATE" for name in REQUIRED_PREDICATES}
+    reasons = []
+    manifest_results = []
+
+    def fail(predicate, code, detail):
+        predicates[predicate] = "FAIL"
+        reasons.append({"predicate_id": predicate, "reason_code": code, "detail": detail})
+
+    try:
+        if not isinstance(receipt, dict):
+            raise ValueError("receipt must be an object")
+        intent = receipt.get("intent")
+        canonicalize_intent(intent)
+        predicates["intent_structure"] = "PASS"
+        predicates["payment_id"] = "PASS"
+
+        computed_intent_hash = intent_hash_hex(intent)
+        if receipt.get("intent_hash") != computed_intent_hash:
+            raise ValueError("Receipt intent_hash does not match embedded Payment Intent")
+        if receipt.get("payment_id") != intent.get("payment_id"):
+            raise ValueError("Receipt Payment ID does not match embedded Intent")
+        if receipt.get("merchant_id") != intent.get("merchant_id"):
+            raise ValueError("Receipt Merchant ID does not match embedded Intent")
+        predicates["intent_hash"] = "PASS"
+
+        merchant_signature = receipt.get("merchant_signature")
+        if not verify_signature_envelope(intent, merchant_signature, merchant_public_key_raw):
+            raise ValueError("Merchant Payment Intent signature is invalid")
+        predicates["merchant_signature"] = "PASS"
+
+        for option in intent["payment_options"]:
+            try:
+                resolve_chain_profile(
+                    chain_profiles, option["chain_profile_ref"], option["chain_ref"]
+                )
+            except ProfileResolutionError as exc:
+                message = str(exc)
+                if "non-frozen" in message or "not been reviewed" in message or "unresolved" in message:
+                    predicates["chain_profile"] = "UNSUPPORTED"
+                else:
+                    predicates["chain_profile"] = "FAIL"
+                raise ValueError("Chain Profile resolution failed: " + message) from exc
+            try:
+                resolve_asset_profile(asset_profiles, option["asset_ref"], option["chain_ref"])
+            except ProfileResolutionError as exc:
+                message = str(exc)
+                if "non-frozen" in message or "unresolved" in message or "not eligible" in message:
+                    predicates["asset_profile"] = "UNSUPPORTED"
+                else:
+                    predicates["asset_profile"] = "FAIL"
+                raise ValueError("Asset Profile resolution failed: " + message) from exc
+        predicates["chain_profile"] = "PASS"
+        predicates["asset_profile"] = "PASS"
+
+        if not verify_receipt_issuer_attestation(receipt, issuer_public_key_raw):
+            raise ValueError("Receipt Content Hash or Issuer Signature is invalid")
+        predicates["receipt_integrity"] = "PASS"
+
+        manifest = receipt.get("evidence_manifest")
+        manifest_results = verify_manifest_files(manifest, files)
+        states = {item["status"] for item in manifest_results}
+        if "INTEGRITY_MISMATCH" in states:
+            fail("evidence_manifest", "EVIDENCE_INTEGRITY_FAILURE", "An embedded manifest item failed length/hash verification")
+            raise ValueError("Evidence Manifest integrity check failed")
+        if "MISSING" in states or "EXTERNAL_UNAVAILABLE" in states:
+            predicates["evidence_manifest"] = "INDETERMINATE"
+        else:
+            predicates["evidence_manifest"] = "PASS"
+
+        history = revision_history if revision_history is not None else [receipt]
+        try:
+            validate_receipt_revision_chain(history)
+            if history[-1].get("content_hash") != receipt.get("content_hash"):
+                raise ValueError("revision history does not end at the supplied receipt")
+            predicates["receipt_revision_chain"] = "PASS"
+        except ValueError as exc:
+            if receipt.get("receipt_revision", 1) > 1 and revision_history is None:
+                predicates["receipt_revision_chain"] = "INDETERMINATE"
+                reasons.append({
+                    "predicate_id": "receipt_revision_chain",
+                    "reason_code": "REVISION_HISTORY_UNAVAILABLE",
+                    "detail": "Prior receipt revisions were not supplied",
+                })
+            else:
+                fail("receipt_revision_chain", "RECEIPT_REVISION_INVALID", str(exc))
+                raise
+
+    except Exception as exc:
+        if not any(item["predicate_id"] in ("intent_structure", "receipt_integrity", "evidence_manifest") and item["status"] == "FAIL" for item in []):
+            if predicates["intent_structure"] != "PASS":
+                fail("intent_structure", "INTENT_INVALID", str(exc))
+            elif predicates["intent_hash"] != "PASS":
+                fail("intent_hash", "INTENT_HASH_MISMATCH", str(exc))
+            elif predicates["merchant_signature"] != "PASS":
+                fail("merchant_signature", "MERCHANT_SIGNATURE_INVALID", str(exc))
+            elif predicates["chain_profile"] not in ("PASS", "UNSUPPORTED", "FAIL"):
+                fail("chain_profile", "CHAIN_PROFILE_INVALID", str(exc))
+            elif predicates["asset_profile"] not in ("PASS", "UNSUPPORTED", "FAIL"):
+                fail("asset_profile", "ASSET_PROFILE_INVALID", str(exc))
+            elif predicates["receipt_integrity"] != "PASS":
+                fail("receipt_integrity", "RECEIPT_INTEGRITY_FAILURE", str(exc))
+            elif predicates["evidence_manifest"] != "PASS":
+                if predicates["evidence_manifest"] == "INDETERMINATE":
+                    reasons.append({"predicate_id": "evidence_manifest", "reason_code": "EVIDENCE_UNAVAILABLE", "detail": str(exc)})
+                else:
+                    fail("evidence_manifest", "EVIDENCE_INTEGRITY_FAILURE", str(exc))
+            elif predicates["receipt_revision_chain"] != "PASS":
+                if predicates["receipt_revision_chain"] != "INDETERMINATE":
+                    fail("receipt_revision_chain", "RECEIPT_REVISION_INVALID", str(exc))
+
+    for name in EXTERNAL_PREDICATES:
+        if predicates[name] == "INDETERMINATE":
+            reasons.append({
+                "predicate_id": name,
+                "reason_code": "LIVE_VERIFICATION_NOT_PERFORMED",
+                "detail": "Offline preflight does not perform this mandatory verification predicate",
+            })
+
+    return {
+        "final_status": derive_final_status(predicates),
+        "predicates": predicates,
+        "manifest_results": manifest_results,
+        "reason_details": reasons,
+        "limitations": [
+            "Offline package preflight only; not a complete Independent Verifier.",
+            "Merchant identity and historical key authorization are not evaluated.",
+            "No live RPC, transaction authenticity, Registry state, uniqueness history, or finality is evaluated.",
+            "No source-provider topology or source independence is established.",
+            "This operation MUST NOT return VERIFIED.",
+        ],
+    }

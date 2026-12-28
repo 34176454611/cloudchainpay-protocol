@@ -24,7 +24,7 @@ This register distinguishes completed design/reference artifacts from production
 - Offline Receipt preflight with strict UTF-8 JSON parsing (including duplicate-key and BOM rejection), Receipt and Intent JSON Schema validation, Intent and issuer-signature checks, exact profile resolution, manifest integrity checks, and fail-closed status selection.
 - Versioned AssetRef fields in Payment Intent, signed by the merchant; exact-version Asset Profile resolver and tests.
 - Candidate Chain Profile and Asset Profile artifacts.
-- Direct decimals() read-record schema and validation for ABI return decoding, same-block/code-hash consistency, and source-policy corroboration. This helper validates caller-supplied observations; it does not acquire or authenticate RPC responses.
+- Direct decimals() read-record schema and validation for ABI return decoding, same-block/code-hash consistency, and source-policy corroboration. This helper validates caller-supplied read records; RPC acquisition and raw-response integrity are handled by the separate EVM/TRON adapter layer.
 - Offline EVM ERC-20 and TRON TRC-20 Transfer log decoders (caller-supplied receipt snapshots only).
 - Strict EVM Registry event decoder for all v0.1 events, including successful transaction-receipt membership and Registry address binding.
 - Bounded EVM JSON-RPC and TRON HTTP acquisition adapters with portable E1 RPC Observation schema/hash validation and EVM Chain ID matching.
@@ -66,7 +66,6 @@ See proposed [ADR-0005](adr/ADR-0005-merchant-identity-bootstrap.md) for the opt
 - Implement Registry Namespace, registration, replacement, claim, invalidation, and uniqueness-history verification against Ethereum Mainnet data. The offline event decoder and receipt-consistency checks are implemented; live block inclusion, deployed-bytecode identity, canonicality, and finality are not.
 - Integrate the bounded EVM JSON-RPC and TRON HTTP acquisition adapters with frozen Chain/Asset Profiles, authenticated evidence-source records, and the offline decoders.
 - Implement and independently validate chain-specific block/header inclusion and finality evaluation; the current RPC adapters provide E1 observations only.
-- Implement finality evaluation and reorganization/reassessment behavior for each frozen profile.
 - Integrate source provenance, independence thresholds, evidence assurance, report generation, and historical reassessment into one reproducible verifier.
 - Do not return VERIFIED when any mandatory predicate is unavailable, unsupported, ambiguous, or unverified.
 
@@ -111,4 +110,4 @@ The Foundry suite currently contains 20 EVM tests, including unauthorized mutati
 
 ## Latest Branch Validation
 
-GitHub Actions run [52319746559](https://github.com/34176454611/cloudchainpay-protocol/actions/runs/52319746559) passed 286 Python tests, all eight JavaScript known-answer runners, Go module checksum verification and Go interoperability tests, JSON syntax checks, Solidity 0.8.24 compilation, all 20 Foundry tests, three fuzz properties at 512 runs each (1,536 fuzz cases), and reproducible Registry artifact build/upload. That run failed only Markdown lint on two spacing issues, which have since been corrected; a final all-green rerun is pending. This validates repository behavior only and does not close live chain, identity bootstrap, profile freeze, independent audit, or deployment gates.
+The latest completed run [52319746559](https://github.com/34176454611/cloudchainpay-protocol/actions/runs/52319746559) passed 286 Python tests, all eight JavaScript known-answer runners, Go module checksum verification and Go interoperability tests, JSON syntax checks, Solidity 0.8.24 compilation, all 20 Foundry tests, three fuzz properties at 512 runs each (1,536 fuzz cases), and reproducible Registry artifact build/upload. It failed only Markdown lint on two spacing issues, which have been corrected. A final all-green rerun is pending. This validates repository behavior only and does not close live chain, identity bootstrap, profile freeze, independent audit, or deployment gates.

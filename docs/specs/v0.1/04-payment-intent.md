@@ -869,3 +869,10 @@ A v0.1 Payment Intent MUST contain between one and sixteen entries in payment_op
 Each option MUST also satisfy the exact structural constraints in schemas/payment-intent.schema.json, including canonical positive decimal-string amount_base_units, bounded option_id/chain_ref/recipient/profile identifiers, exact Chain Profile and Asset Profile reference objects, and a 32-byte lowercase hexadecimal recipient_commitment. An implementation MUST validate both the structural schema and the cross-field semantic rules before treating an Intent as a valid signed payment request. A valid Ed25519 signature over a structurally invalid object MUST NOT make that object a valid Payment Intent.
 
 The CP-REG-1 option commitment and ordered options commitment are defined in CCP-SPEC-006 Section 20. The option array order is committed and MUST NOT be reordered after signing or during Registry registration.
+
+
+## 26. Normative Reconciliation Addendum — CSPRNG Nonce Generation
+
+Order Nonce and Payment Nonce MUST each be generated from a cryptographically secure random number generator as 16 independent raw bytes. Their JSON representation is exactly 32 lowercase hexadecimal characters; cryptographic derivations use the decoded 16-byte values. Implementations MUST NOT substitute timestamps, counters, UUIDv1, process identifiers, or merchant order references for either nonce.
+
+The reference helper reference/nonce.py uses two separate calls to Python's secrets.token_bytes(16). This helper is an implementation example, not a remotely attested proof of entropy. A retry MUST reuse the exact original nonces and signed Intent. A replacement Intent MUST generate a new Order Nonce and a new Payment Nonce.

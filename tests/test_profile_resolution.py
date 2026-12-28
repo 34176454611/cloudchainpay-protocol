@@ -113,6 +113,10 @@ class AssetProfileResolutionTests(unittest.TestCase):
             "network_identity": {
                 "identity_verification": "verified",
                 "genesis_hash": "0x" + "ab" * 32,
+                "genesis_hash_observations": [
+                    {"source_url": "https://node-a.example/block/0", "observed_hash": "0x" + "ab" * 32},
+                    {"source_url": "https://node-b.example/block/0", "observed_hash": "0x" + "ab" * 32},
+                ],
             },
             "finality_profile": {
                 "status": "reviewed", "mechanism": "finalized checkpoint",
@@ -157,7 +161,14 @@ class AssetProfileResolutionTests(unittest.TestCase):
             "profile_version": "0.1.0",
             "status": "frozen",
             "chain_ref": "eip155:1",
-            "network_identity": {"identity_verification": "verified", "genesis_hash": "ab" * 32},
+            "network_identity": {
+                "identity_verification": "verified",
+                "genesis_hash": "ab" * 32,
+                "genesis_hash_observations": [
+                    {"source_url": "https://node-a.example/block/0", "observed_hash": "ab" * 32},
+                    {"source_url": "https://node-b.example/block/0", "observed_hash": "ab" * 32},
+                ],
+            },
             "finality_profile": {"status": "reviewed"},
             "evidence_requirements": {
                 "minimum_evidence_level": "E2",

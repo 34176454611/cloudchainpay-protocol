@@ -46,3 +46,7 @@ The Intent cryptographic helper depends on `rfc8785` and `cryptography`. It impl
 ## Verification report
 
 `test_verification_report.py` covers mandatory-predicate completeness, final-status precedence, conflict/ambiguity ordering, and deterministic predicate-reference normalization. The Verification Report JSON Schema is also meta-validated in the schema test suite.
+
+## Cross-language cryptographic vector
+
+The Node.js runner at `interop/javascript/verify-intent-vector.mjs` independently reproduces the Payment Intent JCS, Intent Hash, Ed25519 signature input, and signature verification from the shared known-answer vector. CI runs this after the Python test suite.

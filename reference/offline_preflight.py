@@ -183,12 +183,12 @@ def preflight_receipt_package(
         manifest = receipt.get("evidence_manifest")
         try:
             manifest_results = verify_manifest_files(manifest, files)
-        except ValueError as exc:
+        except (TypeError, ValueError) as exc:
             fail("evidence_manifest", "EVIDENCE_MANIFEST_INVALID", str(exc))
             raise
         states = {item["status"] for item in manifest_results}
         allowed_manifest_states = {
-            "PRESENT", "MISSING", "EXTERNAL_UNAVAILABLE", "INTEGRITY_MISMATCH"
+            "VERIFIED", "MISSING", "EXTERNAL_UNAVAILABLE", "INTEGRITY_MISMATCH"
         }
         if not states.issubset(allowed_manifest_states):
             fail(

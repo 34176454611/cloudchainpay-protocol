@@ -1105,9 +1105,7 @@ The following specifications are relevant to evidence source classification, acq
 
 ---
 
-
 **Document governance:** Status: Draft. Version: 0.1. Last Updated: 2026-12-28. Implementation Status: Specification draft; not production-ready.
-
 
 ---
 
@@ -1118,6 +1116,7 @@ The following specifications are relevant to evidence source classification, acq
 ### 17.1 Independence Is a Separate Attribute
 
 Each material external evidence observation MUST record both:
+
 - Evidence assurance level (E1, E2, or E3), describing the technical nature of the evidence and acquisition/validation method.
 - Source independence level (S0, S1, S2, S3, or UNKNOWN), describing operational and infrastructure correlation among the sources used.
 
@@ -1152,6 +1151,7 @@ E1/E2/E3 and S0/S1/S2/S3 are orthogonal dimensions. The protocol MUST NOT define
 ### 17.5 Evidence Source Record Fields
 
 An Evidence Source Record SHOULD include:
+
 - source_record_version;
 - source_id and operator_id, where known;
 - endpoint_id or node identity;

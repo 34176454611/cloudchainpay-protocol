@@ -14,7 +14,8 @@ This register distinguishes completed design/reference artifacts from production
 - CP-RC-1 recipient commitment and permanent reservation model.
 - CP-OR-1 order-reference commitment and replacement-link model.
 - CP-TL-1 Transfer Locator canonical encoding and vector.
-- CP-REG-1 Solidity ABI option/options commitment encoding with Python and JavaScript known-answer implementations.
+- CP-REG-1 Solidity ABI option/options commitment encoding and Registry Namespace derivation with Python and JavaScript known-answer implementations, plus a Foundry equivalence test.
+- Third-language Go known-answer harness for Payment ID, Merchant ID, Recipient Commitment, Order Reference, Intent JCS/Hash/Ed25519, and Receipt Content Hash/Ed25519, with a committed Go module checksum file.
 - Registry state-machine in-memory model, claim atomicity model, and replacement semantics.
 - Source-independence classifier and policy thresholds, separated from E1/E2/E3 evidence assurance.
 - Receipt Content Hash and issuer-attestation reference helpers and vectors.
@@ -25,7 +26,8 @@ This register distinguishes completed design/reference artifacts from production
 - Candidate Chain Profile and Asset Profile artifacts.
 - Direct decimals() read-record schema and validation for ABI return decoding, same-block/code-hash consistency, and source-policy corroboration. This helper validates caller-supplied observations; it does not acquire or authenticate RPC responses.
 - Offline EVM ERC-20 and TRON TRC-20 Transfer log decoders (caller-supplied receipt snapshots only).
-- Bounded EVM JSON-RPC and TRON HTTP acquisition adapters with portable E1 RPC Observation integrity validation.
+- Strict EVM Registry event decoder for all v0.1 events, including successful transaction-receipt membership and Registry address binding.
+- Bounded EVM JSON-RPC and TRON HTTP acquisition adapters with portable E1 RPC Observation schema/hash validation and EVM Chain ID matching.
 - CP-MID-1 Merchant ID commitment, Merchant Identity Record schema, signed identity-history reference validator, and on-chain Registry identity-hash/version history anchoring.
 - Verification Report schema and deterministic outcome-precedence helper.
 - First-pass immutable Solidity Registry implementation; CI compiles it with the interface and runs a 20-test Foundry suite plus three 512-run fuzz properties.
@@ -61,9 +63,9 @@ See proposed [ADR-0005](adr/ADR-0005-merchant-identity-bootstrap.md) for the opt
 - Complete external Evidence Manifest retrieval/availability semantics and evidence acquisition; the local ZIP archive reader and manifest byte verifier are implemented.
 - Integrate Intent parsing, Payment ID, Intent Hash, merchant signature, and historical merchant-key authorization.
 - Integrate Merchant Identity Anchor, domain challenge evidence acquisition, Registry event authentication, and authority-history verification. The current identity helper validates signed records but does not independently validate HTTPS/TLS or DNS evidence.
-- Implement Registry Namespace, registration, replacement, claim, invalidation, and uniqueness-history verification against Ethereum Mainnet data.
-- Implement chain adapters for all selected payment networks; the current EVM decoder is an offline event decoder only.
-- Implement TRON transaction/receipt/log decoding with pinned source semantics.
+- Implement Registry Namespace, registration, replacement, claim, invalidation, and uniqueness-history verification against Ethereum Mainnet data. The offline event decoder and receipt-consistency checks are implemented; live block inclusion, deployed-bytecode identity, canonicality, and finality are not.
+- Integrate the bounded EVM JSON-RPC and TRON HTTP acquisition adapters with frozen Chain/Asset Profiles, authenticated evidence-source records, and the offline decoders.
+- Implement and independently validate chain-specific block/header inclusion and finality evaluation; the current RPC adapters provide E1 observations only.
 - Implement finality evaluation and reorganization/reassessment behavior for each frozen profile.
 - Integrate source provenance, independence thresholds, evidence assurance, report generation, and historical reassessment into one reproducible verifier.
 - Do not return VERIFIED when any mandatory predicate is unavailable, unsupported, ambiguous, or unverified.
@@ -79,9 +81,9 @@ See proposed [ADR-0005](adr/ADR-0005-merchant-identity-bootstrap.md) for the opt
 
 ### Receipt and interoperability
 
-- Complete Receipt Manifest and revision schemas, archive layout, and offline evidence availability behavior.
+- Complete external Evidence Manifest retrieval and availability semantics; the local ZIP archive convention, bounded extraction, manifest byte checks, and unmanifested-file rejection are implemented.
 - Publish deterministic fixtures for Receipt Content Hash, issuer signatures, source-independence snapshots, Registry events, chain receipts, and finality.
-- Add at least one independent implementation beyond Python/Node.js for the core cryptographic vectors before claiming broad interoperability.
+- Expand Go/Python/JavaScript cross-language vectors to the complete Registry and Transfer Verification data model.
 - Run end-to-end conformance tests against immutable local chain fixtures and an Ethereum Registry test deployment after the contract passes review.
 
 ## Release gates
@@ -101,7 +103,7 @@ A v0.1 production release MUST NOT be declared until all of the following are sa
 
 ## Current validation boundary
 
-GitHub Actions validates pinned Python/Node/Foundry toolchains, Python unit/schema tests, JSON syntax, JavaScript known-answer vectors, Solidity compilation, 20 Foundry tests, Markdown lint, and uploads commit-addressed Registry build artifacts. See [Build Reproducibility](BUILD-REPRODUCIBILITY.md). These checks validate the repository artifacts and deterministic reference behavior only. They do not query live networks, authenticate RPC responses, prove finality, validate DNS identity, establish source-provider independence, exercise a deployed Registry against live chain data, or replace independent security review.
+GitHub Actions validates pinned Python/Node/Go/Foundry toolchains, Python unit/schema tests, JSON syntax, eight JavaScript known-answer runners, the Go interoperability suite, Solidity 0.8.24 compilation, 20 Foundry tests, three 512-run fuzz properties, Markdown lint, and uploads commit-addressed Registry ABI/bytecode artifacts with SHA-256 checksums and tool-version records. See [Build Reproducibility](BUILD-REPRODUCIBILITY.md). These checks validate the repository artifacts and deterministic reference behavior only. They do not query live networks, authenticate RPC responses, prove finality, validate DNS identity, establish source-provider independence, exercise a deployed Registry against live chain data, or replace independent security review.
 
 ## Registry Contract Test Status
 
@@ -109,4 +111,4 @@ The Foundry suite currently contains 20 EVM tests, including unauthorized mutati
 
 ## Latest Branch Validation
 
-GitHub Actions run [52313628141](https://github.com/34176454611/cloudchainpay-protocol/actions/runs/52313628141) passed on this branch after the offline Receipt schema checks and Registry adversarial tests were added. CI passed with 176 Python tests, independent JavaScript known-answer vectors, JSON syntax checks, Solidity 0.8.24 compilation, the 20-test Foundry suite, three fuzz properties at 512 runs each (1,536 fuzz cases), and Markdown lint with zero issues. This validates repository behavior only; it does not close the external chain, identity evidence, profile freeze, independent audit, or deployment gates.
+GitHub Actions run [52319746559](https://github.com/34176454611/cloudchainpay-protocol/actions/runs/52319746559) passed 286 Python tests, all eight JavaScript known-answer runners, Go module checksum verification and Go interoperability tests, JSON syntax checks, Solidity 0.8.24 compilation, all 20 Foundry tests, three fuzz properties at 512 runs each (1,536 fuzz cases), and reproducible Registry artifact build/upload. That run failed only Markdown lint on two spacing issues, which have since been corrected; a final all-green rerun is pending. This validates repository behavior only and does not close live chain, identity bootstrap, profile freeze, independent audit, or deployment gates.

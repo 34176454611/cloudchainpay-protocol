@@ -27,7 +27,7 @@ The Python suite validates deterministic local behavior. It does not authenticat
 
 ## JavaScript interoperability
 
-The dependency-free Node.js implementations and known-answer runners in `interop/javascript/` independently reproduce the published Payment ID, Intent, Merchant ID, Order Reference, Recipient Commitment, Transfer Locator, and Receipt cryptographic vectors. GitHub Actions runs each runner. These checks establish cross-language agreement for the published vectors only; they do not establish broad implementation interoperability or production conformance.
+The dependency-free Node.js implementations and known-answer runners in `interop/javascript/` independently reproduce the published Payment ID, Intent, Merchant ID, Order Reference, Recipient Commitment, Transfer Locator, Registry CP-REG-1, and Receipt cryptographic vectors. GitHub Actions runs each runner. These checks establish cross-language agreement for the published vectors only; they do not establish broad implementation interoperability or production conformance.
 
 ## Solidity Registry tests
 

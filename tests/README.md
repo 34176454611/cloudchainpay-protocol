@@ -42,3 +42,7 @@ The Intent cryptographic helper depends on `rfc8785` and `cryptography`. It impl
 ## Profile resolution
 
 `test_profile_resolution.py` covers exact profile ID/version lookup, duplicate/missing version rejection, frozen-status gating, and exact ChainRef/standard/identifier/decimals equality. The helper operates on caller-supplied artifacts and does not authenticate their origin or immutability.
+
+## Verification report
+
+`test_verification_report.py` covers mandatory-predicate completeness, final-status precedence, conflict/ambiguity ordering, and deterministic predicate-reference normalization. The Verification Report JSON Schema is also meta-validated in the schema test suite.

@@ -1081,3 +1081,45 @@ The proposed v0.1 baseline begins with TRON Mainnet and USDT under the TRC-20 st
 This baseline remains a Draft until its technical rules, official network references, conformance tests, and security assumptions have been fully specified and validated.
 
 ---
+
+
+**Document governance:** Status: Draft. Version: 0.1. Last Updated: 2026-12-28. Implementation Status: Specification draft; not production-ready.
+
+
+---
+
+## 16. Normative Reconciliation Addendum — Initial Multi-Chain Profile Scope
+
+**Status:** Draft normative clarification. This section supersedes the earlier TRON-only initial-network proposal where inconsistent.
+
+### 16.1 Registry Host Versus Payment Networks
+
+Ethereum Mainnet is the selected target network for the initial Claim Registry deployment. This is a Registry Host decision and does not restrict the payment network selected in a Payment Intent option.
+
+The initial payment-network candidates are TRON Mainnet, Ethereum Mainnet, and BNB Smart Chain Mainnet. A candidate is not a supported production Chain Profile until its exact network anchor, transaction identifier rules, address rules, asset profiles, event interpretation, evidence acquisition requirements, and Finality Profile have been reviewed and frozen.
+
+### 16.2 Profile Identity
+
+Every Chain Profile MUST have an immutable profile identifier and version. It MUST identify the network using a canonical ChainRef anchored to chain-specific identifiers and genesis/deployment facts appropriate to that chain. Human-readable names such as "Ethereum", "TRON", or "BSC" MUST NOT be used as the sole network identifier.
+
+A ChainRef MUST distinguish mainnet from testnet and distinguish networks that share a chain family or chain ID where applicable. Exact anchor values MUST be sourced from authoritative network specifications and verified before profile publication.
+
+### 16.3 Asset Profiles
+
+A token symbol MUST NOT be treated as an asset identifier. Each supported token profile MUST identify the ChainRef, token standard, exact contract or native-asset identifier, decimals, transfer semantics, and any relevant restrictions. Asset profiles MUST be versioned independently or immutably referenced by the Chain Profile.
+
+This addendum does not freeze any token contract address, decimals, or allowlist.
+
+### 16.4 Finality Profiles
+
+A Finality Profile MUST be versioned and chain-specific. It MUST define the evidence used to establish inclusion and finality, the observation method, reorganization handling, source-independence threshold, and conditions for reassessing a prior result.
+
+A fixed confirmation count MUST NOT be described as a permanent security guarantee. Any numeric threshold MUST be tied to a specific profile version, rationale, and supported network conditions.
+
+### 16.5 Transfer Locator Abstraction
+
+The protocol-level Transfer Locator MUST include `chain_ref`, `locator_type`, and `transaction_id`, plus the chain-specific event/output index required by the selected profile. For EVM account-model token transfers, the profile MUST define transaction hash plus log index. For TRON token transfers, the profile MUST define transaction identifier plus the exact event/log index semantics. A transaction identifier without a transfer-event locator is insufficient where multiple relevant events may occur.
+
+### 16.6 Support Claims
+
+A profile marked candidate, draft, or experimental MUST NOT be presented as a supported production network. Verifiers MUST reject unsupported or unknown profile versions explicitly rather than guessing network parameters.

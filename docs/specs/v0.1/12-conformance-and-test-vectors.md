@@ -478,9 +478,7 @@ Published test vectors and independent implementations are necessary to establis
 
 ---
 
-
 **Document governance:** Status: Draft. Version: 0.1. Last Updated: 2026-12-28. Implementation Status: Specification draft; not production-ready.
-
 
 ---
 
@@ -503,6 +501,7 @@ An implementation MUST state the exact level, profile versions, unsupported case
 ### 15.2 Required Negative and Adversarial Cases
 
 The conformance suite MUST include at least:
+
 - Wrong Payment ID derivation input and nonce length.
 - Invalid or altered canonical Intent bytes.
 - Invalid merchant signature and unauthorized historical key.
@@ -524,6 +523,7 @@ The conformance suite MUST include at least:
 ### 15.3 Implementation Freeze Gates
 
 The protocol MUST NOT be declared implementation-ready until:
+
 1. CP-ENC-1 has byte-exact normative encoding and cross-language vectors.
 2. JCS restrictions, Intent Hash preimage, signature domain separation, and signature encoding are frozen.
 3. Registry interface, state machine, authorization, and atomic-claim behavior are specified and tested.
@@ -537,7 +537,6 @@ The protocol MUST NOT be declared implementation-ready until:
 ### 15.4 Test Result Reporting
 
 Every test report MUST identify source revision, runtime, test-suite version, profile versions, executed test count, passed/failed/skipped counts, and known limitations. A unit test of an in-memory matching function MUST NOT be represented as testing cryptographic signatures, live RPC behavior, chain finality, smart-contract correctness, or production security.
-
 
 ---
 
@@ -554,6 +553,7 @@ A verifier SHOULD support historical receipt versions for which the relevant spe
 ### 16.3 Compatibility Declaration
 
 An implementation claiming support for multiple protocol versions MUST publish a compatibility declaration identifying:
+
 - Supported protocol and object versions.
 - Supported Chain, Asset, Binding, and Finality Profile versions.
 - Supported signature and hash algorithms.

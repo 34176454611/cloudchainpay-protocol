@@ -552,3 +552,6 @@ The verifier MUST bind the final signed Identity Record version to the exact Reg
 A verifier MUST NOT accept any event from this set merely because the final address and version fields happen to match. It MUST derive the expected transition from the ordered signed Identity Record history and compare the exact event type against the authenticated Registry log and transaction context.
 
 An ACTIVE Merchant Signing Key MUST NOT carry status_effective_at or reason_code. SUPERSEDED and REVOKED keys MUST carry both fields. Historical key status and public-key bindings MUST remain immutable after the transition.
+
+
+The EVM event decoder MUST normalize the event's actual fields without inventing data. MerchantAuthorityRotated identifies the current authority through newAuthority; MerchantAuthorityRevoked identifies the terminal authority through previousAuthority. MerchantIdentityRecordUpdated does not emit an authority address, so the verifier MUST bind it to the unchanged authority already established by the preceding authenticated Registry event and confirm the unchanged authority epoch. The Registry Namespace ID is obtained from the deployed contract's immutable getter and independently checked against the chain/address-specific Namespace derivation.

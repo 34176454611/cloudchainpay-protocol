@@ -56,6 +56,8 @@ class SchemaTests(unittest.TestCase):
             }
         }
         Draft202012Validator(INTENT_SCHEMA, format_checker=FormatChecker()).validate(sample)
+        intent_vector = json.loads((ROOT / "tests/vectors/payment-intent-crypto-v0.1.json").read_text())
+        Draft202012Validator(INTENT_SCHEMA, format_checker=FormatChecker()).validate({"intent": intent_vector["intent"], "signature": {"signature_version": "0.1", "signature_algorithm": "Ed25519", "key_id": intent_vector["signature_key_id"], "intent_hash": intent_vector["intent_hash"], "signature": intent_vector["signature_base64"]}})
 
     def test_rejects_malformed_nonce(self):
         sample = {

@@ -1282,7 +1282,6 @@ For a single-source observation, the aggregate level is S0. If the policy requir
 
 The Verification Report MUST include the aggregate independence level, distinct verified operator count, pairwise assessment references or results, policy thresholds, and any unknown/shared dependencies. If a required threshold is unmet or UNKNOWN, the dependent predicate MUST be INDETERMINATE and the overall result MUST NOT be VERIFIED. The E1/E2/E3 evidence-assurance level remains a separate dimension and MUST be reported independently.
 
-
 ---
 
 ## 19. Normative Reconciliation Addendum — Registry State and Replacement Verification

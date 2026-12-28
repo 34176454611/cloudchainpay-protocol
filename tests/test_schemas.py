@@ -73,6 +73,30 @@ class SchemaTests(unittest.TestCase):
         intent_vector = json.loads((ROOT / "tests/vectors/payment-intent-crypto-v0.1.json").read_text())
         Draft202012Validator(INTENT_SCHEMA, format_checker=FormatChecker()).validate({"intent": intent_vector["intent"], "signature": {"signature_version": "0.1", "signature_algorithm": "Ed25519", "key_id": intent_vector["signature_key_id"], "intent_hash": intent_vector["intent_hash"], "signature": intent_vector["signature_base64"]}})
 
+    def test_payment_intent_schema_caps_alternative_options_at_sixteen(self):
+        vector = json.loads(
+            (ROOT / "tests/vectors/payment-intent-crypto-v0.1.json").read_text()
+        )
+        intent = dict(vector["intent"])
+        option = intent["payment_options"][0]
+        intent["payment_options"] = []
+        for index in range(17):
+            item = dict(option)
+            item["option_id"] = "option-" + str(index)
+            intent["payment_options"].append(item)
+        envelope = {
+            "intent": intent,
+            "signature": {
+                "signature_version": "0.1",
+                "signature_algorithm": "Ed25519",
+                "key_id": vector["signature_key_id"],
+                "intent_hash": vector["intent_hash"],
+                "signature": vector["signature_base64"],
+            },
+        }
+        with self.assertRaises(Exception):
+            Draft202012Validator(INTENT_SCHEMA).validate(envelope)
+
     def test_rejects_malformed_nonce(self):
         sample = {
             "intent": {

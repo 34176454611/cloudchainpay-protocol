@@ -27,7 +27,8 @@ This register distinguishes completed design/reference artifacts from production
 - Offline EVM ERC-20 and TRON TRC-20 Transfer log decoders (caller-supplied receipt snapshots only).
 - CP-MID-1 Merchant ID commitment, Merchant Identity Record schema, signed identity-history reference validator, and on-chain Registry identity-hash/version history anchoring.
 - Verification Report schema and deterministic outcome-precedence helper.
-- First-pass immutable Solidity Registry implementation; CI compiles it with the interface.
+- First-pass immutable Solidity Registry implementation; CI compiles it with the interface and runs a 20-test Foundry suite plus three 512-run fuzz properties.
+- Draft vulnerability disclosure policy in `SECURITY.md`; repository private-reporting settings and response contacts still require maintainer configuration.
 
 ## Open protocol and profile gates
 
@@ -68,8 +69,8 @@ See proposed [ADR-0005](adr/ADR-0005-merchant-identity-bootstrap.md) for the opt
 
 ### Registry Contract — DRAFT IMPLEMENTATION ONLY
 
-- Add executable EVM tests for all state transitions, replacement atomicity, permanent reservations, authority rotation/revocation, and claim uniqueness.
-- Add fuzzing, invariant testing, malicious-input tests, gas-bound review, and static analysis.
+- Expand EVM tests to remaining edge cases; the current 20-test suite covers core state transitions, replacement rollback, permanent reservations, authority lifecycle, claim uniqueness, commitment mismatch rollback, and Namespace derivation.
+- Expand fuzzing and add stateful invariant testing, malicious-input analysis, gas-bound review, and static analysis.
 - Review storage and event semantics against the in-memory model and normative Registry Encoding Profile.
 - Resolve Merchant ID bootstrap squatting before deployment.
 - Independently review compiler settings, reproducible build artifacts, deployment bytecode, and Namespace calculation.
@@ -94,12 +95,12 @@ A v0.1 production release MUST NOT be declared until all of the following are sa
 6. Independent smart-contract and verifier security reviews are completed and findings are resolved.
 7. Cross-language and end-to-end conformance reports are published.
 8. Repository license is selected by the maintainer and applied consistently; see proposed [ADR-0006](adr/ADR-0006-repository-licensing.md).
-9. Reproducible build, software provenance, vulnerability disclosure, and operational procedures are published.
+9. Reproducible build, software provenance, an operational private vulnerability-reporting channel, response ownership, and deployment/incident procedures are published.
 10. The maintainer separately authorizes any testnet/mainnet deployment. No deployment is implied by this register.
 
 ## Current validation boundary
 
-GitHub Actions validates Python unit/schema tests, JSON syntax, JavaScript known-answer vectors, Solidity compilation, and Markdown lint. These checks validate the repository artifacts and deterministic reference behavior only. They do not query live networks, authenticate RPC responses, prove finality, validate DNS identity, establish source-provider independence, exercise EVM state transitions, or replace independent security review.
+GitHub Actions validates Python unit/schema tests, JSON syntax, JavaScript known-answer vectors, Solidity compilation, and Markdown lint. These checks validate the repository artifacts and deterministic reference behavior only. They do not query live networks, authenticate RPC responses, prove finality, validate DNS identity, establish source-provider independence, exercise a deployed Registry against live chain data, or replace independent security review.
 
 ## Registry Contract Test Status
 

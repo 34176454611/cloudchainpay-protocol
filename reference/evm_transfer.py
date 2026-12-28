@@ -62,6 +62,7 @@ def decode_erc20_transfer_candidates(receipt, chain_ref, asset_identifier,
             continue
         if len(topics) != 3:
             raise ValueError("ERC-20 Transfer log must contain exactly three topics")
+        _word_address(topics[1], "Transfer sender topic")
         actual_recipient = _word_address(topics[2], "Transfer recipient topic")
         data = _hex_bytes(log.get("data"), HEX_32, "Transfer data")
         amount = int.from_bytes(data, "big")

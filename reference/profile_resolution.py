@@ -1,5 +1,31 @@
 """Exact-version Chain and Asset Profile resolution for offline verification."""
+import hashlib
 import re
+
+import rfc8785
+
+
+ASSET_PROFILE_HASH_DOMAIN = b"CCP-ASSET-PROFILE-CONTENT-HASH-V1\\x00"
+CHAIN_PROFILE_HASH_DOMAIN = b"CCP-CHAIN-PROFILE-CONTENT-HASH-V1\\x00"
+PROFILE_HASH = re.compile(r"^[0-9a-f]{64}$")
+
+
+def _profile_hash(profile, domain):
+    if not isinstance(profile, dict):
+        raise ProfileResolutionError("profile artifact must be an object")
+    try:
+        canonical = rfc8785.dumps(profile)
+    except Exception as exc:
+        raise ProfileResolutionError("profile artifact cannot be canonicalized with JCS") from exc
+    return hashlib.sha256(domain + canonical).hexdigest()
+
+
+def compute_asset_profile_hash(profile):
+    return _profile_hash(profile, ASSET_PROFILE_HASH_DOMAIN)
+
+
+def compute_chain_profile_hash(profile):
+    return _profile_hash(profile, CHAIN_PROFILE_HASH_DOMAIN)
 
 
 PROFILE_ID = re.compile(r"^[a-z0-9][a-z0-9._-]{2,95}$")
@@ -18,13 +44,15 @@ def resolve_asset_profile(profiles, asset_ref, chain_ref, require_frozen=True):
     """
     if not isinstance(asset_ref, dict):
         raise ProfileResolutionError("AssetRef must be an object")
-    required = {"profile_id", "profile_version", "standard", "identifier", "decimals"}
+    required = {"profile_id", "profile_version", "profile_hash", "standard", "identifier", "decimals"}
     if set(asset_ref) != required:
         raise ProfileResolutionError("AssetRef has missing or unknown fields")
     if not isinstance(asset_ref["profile_id"], str) or not PROFILE_ID.fullmatch(asset_ref["profile_id"]):
         raise ProfileResolutionError("invalid Asset Profile identifier")
     if not isinstance(asset_ref["profile_version"], str) or not PROFILE_VERSION.fullmatch(asset_ref["profile_version"]):
         raise ProfileResolutionError("invalid Asset Profile version")
+    if not isinstance(asset_ref["profile_hash"], str) or not PROFILE_HASH.fullmatch(asset_ref["profile_hash"]):
+        raise ProfileResolutionError("Asset Profile hash must be 64 lowercase hexadecimal characters")
     if asset_ref["standard"] not in ("erc20", "trc20", "native"):
         raise ProfileResolutionError("unsupported AssetRef standard")
     if not isinstance(asset_ref["identifier"], str) or not asset_ref["identifier"]:
@@ -46,6 +74,8 @@ def resolve_asset_profile(profiles, asset_ref, chain_ref, require_frozen=True):
     if len(matches) != 1:
         raise ProfileResolutionError("exact Asset Profile version is missing or duplicated")
     profile = matches[0]
+    if compute_asset_profile_hash(profile) != asset_ref["profile_hash"]:
+        raise ProfileResolutionError("Asset Profile content hash does not match signed AssetRef")
     if require_frozen:
         if profile.get("status") != "frozen":
             raise ProfileResolutionError("non-frozen Asset Profile is not eligible for production verification")
@@ -76,7 +106,7 @@ def resolve_asset_profile(profiles, asset_ref, chain_ref, require_frozen=True):
 
 def resolve_chain_profile(profiles, chain_profile_ref, chain_ref, require_frozen=True):
     """Resolve an exact Chain Profile version and enforce production freeze gates."""
-    if not isinstance(chain_profile_ref, dict) or set(chain_profile_ref) != {"profile_id", "profile_version"}:
+    if not isinstance(chain_profile_ref, dict) or set(chain_profile_ref) != {"profile_id", "profile_version", "profile_hash"}:
         raise ProfileResolutionError("Chain Profile reference has missing or unknown fields")
     profile_id = chain_profile_ref["profile_id"]
     version = chain_profile_ref["profile_version"]
@@ -84,6 +114,9 @@ def resolve_chain_profile(profiles, chain_profile_ref, chain_ref, require_frozen
         raise ProfileResolutionError("invalid Chain Profile identifier")
     if not isinstance(version, str) or not PROFILE_VERSION.fullmatch(version):
         raise ProfileResolutionError("invalid Chain Profile version")
+    profile_hash = chain_profile_ref["profile_hash"]
+    if not isinstance(profile_hash, str) or not PROFILE_HASH.fullmatch(profile_hash):
+        raise ProfileResolutionError("Chain Profile hash must be 64 lowercase hexadecimal characters")
     matches = [
         profile for profile in profiles
         if isinstance(profile, dict)
@@ -93,6 +126,8 @@ def resolve_chain_profile(profiles, chain_profile_ref, chain_ref, require_frozen
     if len(matches) != 1:
         raise ProfileResolutionError("exact Chain Profile version is missing or duplicated")
     profile = matches[0]
+    if compute_chain_profile_hash(profile) != profile_hash:
+        raise ProfileResolutionError("Chain Profile content hash does not match signed reference")
     if profile.get("chain_ref") != chain_ref:
         raise ProfileResolutionError("Chain Profile ChainRef does not match signed payment option")
     if require_frozen:

@@ -1178,3 +1178,67 @@ If provenance or independence is missing, the Verifier MUST disclose that limita
 ### 17.7 No Permanent Source Trust
 
 Source independence is an assessment for a particular observation and policy context. Operators may change ownership, infrastructure, upstream providers, or operating practices. Historical source records MUST be retained and MUST NOT be treated as proof that the source remains independent in later observations.
+
+
+---
+
+## 18. Normative Reconciliation Addendum — Operational Source-Independence Assessment
+
+**Status:** Draft normative clarification. This addendum makes the S0/S1/S2/S3/UNKNOWN model operational for a single evidence item and verification-policy context.
+
+### 18.1 Assessment Unit and Required Inputs
+
+Source independence MUST be assessed for the set of source observations used to support the same material evidence item, under one identified verification policy. A verifier MUST NOT combine source observations from different evidence items or materially different chain-state contexts into one independence assessment.
+
+Each source record MUST use the Evidence Source Record structure in `schemas/evidence-source-record.schema.json`. The record MUST identify a stable `source_id`; where known, it MUST identify a verified `operator_id`, endpoint, backend group, and upstream dependency identifiers. Operator identity MUST be based on attributable operational evidence, not merely a different brand, hostname, or API product name.
+
+The verifier SHOULD record `direct_node_operation`, `infrastructure_owner_id`, `independent_infrastructure`, and `independence_evidence_ref` only when supported by documented evidence. A self-assertion without attributable supporting material MUST NOT establish S3.
+
+### 18.2 Pairwise Classification Rules
+
+For each pair of source records used for the same evidence item, the verifier MUST apply the following rules in order:
+
+1. **S0:** The records identify the same source, same backend group, or a known shared upstream data dependency. They MUST be treated as one corroboration source.
+2. **S1:** The source identifiers differ, no S0 condition is established, and both records resolve to the same verified operator. Different endpoints or products under one operator MUST NOT be counted as independent operators.
+3. **S2:** The records resolve to distinct verified operators, and both operators are established to operate the relevant node/data acquisition path directly, but independent infrastructure ownership or validation paths are not fully documented. Shared dependencies that are unknown MUST remain disclosed as unknown.
+4. **S3:** The records resolve to distinct verified operators; both directly operate the relevant node/data acquisition path; distinct infrastructure owners are identified; each operator has attributable evidence of independent infrastructure or validation operation; and no material shared upstream dependency is known for the observation.
+5. **UNKNOWN:** Required source or operator identity is missing, operator identity is unverified, direct operation cannot be established where required, or available provenance is insufficient to apply the preceding rules.
+
+A known shared upstream data dependency takes precedence over provider-brand diversity and MUST result in S0 for that pair. A common cloud vendor alone does not automatically prove a shared data pipeline, but it MUST be disclosed as a shared infrastructure/failure-domain factor and prevents S3 unless the verifier can establish independent validation paths and the applicable policy explicitly permits that configuration.
+
+### 18.3 Aggregate Classification
+
+The aggregate independence level for a source set MUST be the weakest pairwise classification among all source pairs used for the same evidence item. If any required pair is UNKNOWN, the aggregate MUST be UNKNOWN. A single identifiable source has aggregate level S0. An empty source set has aggregate level UNKNOWN.
+
+The verifier MUST record the pairwise classifications and their bases. It MUST NOT average independence levels, count endpoints as operators, or infer independence from matching responses.
+
+### 18.4 Policy Thresholds and Operator Count
+
+Each Verification Policy MUST explicitly declare both:
+
+- `minimum_source_independence_level`: one of S0, S1, S2, or S3.
+- `minimum_distinct_verified_operator_count`: a positive integer.
+
+A policy requiring S2 or S3 SHOULD require at least two distinct verified operators. If the configured operator-count threshold is not met, the evidence MUST NOT satisfy the policy even if a source-level label was previously assigned. If the aggregate level is UNKNOWN, or is below the policy threshold, the verifier MUST return INDETERMINATE for any VERIFIED predicate that depends on that evidence.
+
+The E1/E2/E3 evidence-assurance threshold MUST be evaluated separately. Passing the source-independence threshold MUST NOT upgrade E1 to E2/E3; passing an evidence-assurance threshold MUST NOT upgrade S0/S1/UNKNOWN to S2/S3.
+
+### 18.5 Required Assessment Output
+
+For each assessment, the verifier MUST preserve:
+
+- Evidence item identifier and verification-policy identifier.
+- All source-record identifiers used.
+- Aggregate source-independence level.
+- Pairwise source identifiers, pairwise level, and classification basis.
+- Distinct verified operator count.
+- Required independence and operator-count thresholds.
+- Whether the thresholds were satisfied.
+- Assessment time and verifier implementation/version.
+- Known shared dependencies, unknown dependency areas, and limitations.
+
+The aggregate level MUST be copied consistently into the corresponding source records and Verification Report, or the records MUST explicitly identify the assessment object that contains it. A missing assessment MUST NOT be represented as S0 or as successful independence.
+
+### 18.6 No Truth or Consensus Guarantee
+
+S2 and S3 are operational provenance assessments, not cryptographic proof that sources are honest or correct. Even S3 sources may share software defects, consensus vulnerabilities, compromised upstream networks, or correlated incentives. A verifier MUST continue to validate the underlying transaction, event, block, execution, and finality evidence under the applicable Chain and Finality Profiles.

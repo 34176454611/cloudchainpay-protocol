@@ -27,7 +27,7 @@ KEY_ID_RE = re.compile(r"^[A-Za-z0-9._:-]{1,128}$")
 NONCE_RE = re.compile(r"^[0-9a-f]{32}$")
 PAYMENT_ID_RE = re.compile(r"^ccp1_[0-9a-f]{64}$")
 MERCHANT_ID_RE = re.compile(
-    r"^dns:(?=.{1,253}$)(?:[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?\\.)+[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?$"
+    r"^dns:(?=.{1,253}$)(?:[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?\.)+[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?$"
 )
 UTC_SECOND_RE = re.compile(r"^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}Z$")
 

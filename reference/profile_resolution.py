@@ -141,7 +141,7 @@ def resolve_chain_profile(profiles, chain_profile_ref, chain_ref, require_frozen
             raise ProfileResolutionError("Chain Profile genesis hash is missing or malformed")
         observations = identity.get("genesis_hash_observations")
         if not isinstance(observations, list) or len(observations) < 2:
-            raise ProfileResolutionError("Chain Profile requires at least two genesis-hash observations")
+            raise ProfileResolutionError("Chain Profile requires at least two distinct genesis-hash observation sources")
         source_urls = set()
         normalized_genesis = genesis_hash.removeprefix("0x").lower()
         for observation in observations:

@@ -596,7 +596,6 @@ The conformance suite MUST include deterministic tests for the operational sourc
 
 The machine-readable Evidence Source Record schema is `schemas/evidence-source-record.schema.json`. The Python reference classifier and deterministic tests are supporting draft artifacts; they do not establish live provider topology or guarantee source honesty.
 
-
 ---
 
 ## 19. Normative Reconciliation Addendum — Receipt Cryptographic Conformance Vector

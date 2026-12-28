@@ -7,6 +7,7 @@ python3 -m unittest discover -s tests -v
 ```
 
 The suite tests:
+
 - The byte-level CP-ENC-1 Payment ID preimage and one deterministic SHA-256 known vector.
 - Order Reference NFC normalization and the exact 16-byte Order Nonce requirement.
 - In-memory payment-option matching, ambiguity, evidence-threshold handling, and Registry uniqueness-key behavior.

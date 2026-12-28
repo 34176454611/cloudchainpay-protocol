@@ -49,7 +49,7 @@ class SchemaTests(unittest.TestCase):
                 "signature_algorithm": "Ed25519",
                 "key_id": "merchant-key-1",
                 "intent_hash": "b" * 64,
-                "signature": "AQID"
+                "signature": "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA=="
             }
         }
         Draft202012Validator(INTENT_SCHEMA, format_checker=FormatChecker()).validate(sample)

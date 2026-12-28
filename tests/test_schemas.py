@@ -97,6 +97,26 @@ class SchemaTests(unittest.TestCase):
         with self.assertRaises(Exception):
             Draft202012Validator(INTENT_SCHEMA).validate(envelope)
 
+    def test_payment_intent_schema_rejects_noncanonical_chain_reference(self):
+        vector = json.loads(
+            (ROOT / "tests/vectors/payment-intent-crypto-v0.1.json").read_text()
+        )
+        intent = dict(vector["intent"])
+        intent["payment_options"] = [dict(vector["intent"]["payment_options"][0])]
+        intent["payment_options"][0]["chain_ref"] = "eip155:é"
+        envelope = {
+            "intent": intent,
+            "signature": {
+                "signature_version": "0.1",
+                "signature_algorithm": "Ed25519",
+                "key_id": vector["signature_key_id"],
+                "intent_hash": vector["intent_hash"],
+                "signature": vector["signature_base64"],
+            },
+        }
+        with self.assertRaises(Exception):
+            Draft202012Validator(INTENT_SCHEMA).validate(envelope)
+
     def test_rejects_malformed_nonce(self):
         sample = {
             "intent": {

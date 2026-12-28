@@ -477,3 +477,63 @@ It requires deterministic interpretation of the merchant's signed commitment, tr
 Published test vectors and independent implementations are necessary to establish interoperability. Until the relevant schemas, profiles, expected results, and test fixtures are frozen, CloudChainPay v0.1 remains a protocol Draft rather than a completed conformance standard.
 
 ---
+
+
+**Document governance:** Status: Draft. Version: 0.1. Last Updated: 2026-12-28. Implementation Status: Specification draft; not production-ready.
+
+
+---
+
+## 15. Normative Reconciliation Addendum — Conformance Levels and Freeze Gates
+
+**Status:** Draft normative clarification. This section defines conformance claims for the v0.1 work branch; it does not assert that any implementation has passed them.
+
+### 15.1 Conformance Levels
+
+The following levels are defined:
+
+- **L0 — Format Parsing:** Parses supported versioned structures and rejects malformed or unsupported input. This level does not establish cryptographic or chain verification.
+- **L1 — Commitment Verification:** Validates Payment ID derivation, canonicalization, Intent Hash, merchant signature, and historical identity/key authorization using frozen normative profiles and vectors.
+- **L2 — Evidence and Binding Verification:** Performs L1 and independently validates the specific chain transaction, transfer event, asset, recipient, amount, evidence provenance, and applicable finality requirements.
+- **L3 — Registry and Receipt Verification:** Performs L2 and verifies Registry Namespace identity, registration and claim state, atomic uniqueness semantics, Receipt Manifest integrity, issuer signature, and revision history.
+- **L4 — Interoperable End-to-End Conformance:** Passes the complete versioned cross-language test suite for all claimed Chain/Asset/Binding/Finality Profiles and produces equivalent bounded verification outcomes.
+
+An implementation MUST state the exact level, profile versions, unsupported cases, and test-suite version. Passing L0 MUST NOT be represented as payment verification.
+
+### 15.2 Required Negative and Adversarial Cases
+
+The conformance suite MUST include at least:
+- Wrong Payment ID derivation input and nonce length.
+- Invalid or altered canonical Intent bytes.
+- Invalid merchant signature and unauthorized historical key.
+- Wrong chain, asset, token contract, recipient, or amount.
+- Duplicate Payment ID registration.
+- Duplicate Transfer Locator claim.
+- Concurrent competing claims for one Payment ID.
+- Claim using an option not committed by the Intent.
+- Insufficient finality or a simulated reorganization.
+- Correlated RPC endpoints incorrectly presented as independent.
+- UNKNOWN source independence where the policy requires a minimum threshold.
+- Multiple candidate transfer events and AMBIGUOUS result.
+- Expired Intent with transfer included before and after the defined cutoff.
+- Receipt Content Hash mismatch and invalid Receipt Issuer signature.
+- Missing Evidence Source Record and unavailable raw evidence.
+- Invalid receipt revision predecessor link.
+- Unsupported Chain/Asset/Finality Profile version.
+
+### 15.3 Implementation Freeze Gates
+
+The protocol MUST NOT be declared implementation-ready until:
+1. CP-ENC-1 has byte-exact normative encoding and cross-language vectors.
+2. JCS restrictions, Intent Hash preimage, signature domain separation, and signature encoding are frozen.
+3. Registry interface, state machine, authorization, and atomic-claim behavior are specified and tested.
+4. Receipt Content Hash, issuer-signature profile, Manifest schema, and revision rules are frozen.
+5. Chain/Asset/Binding/Finality Profiles are verified and versioned for every claimed supported network.
+6. JSON Schemas and semantic validation rules pass automated tests.
+7. Required negative, concurrency, and interoperability vectors are published.
+8. A reference verifier and reproducible conformance suite are available.
+9. Security review and license decisions are documented.
+
+### 15.4 Test Result Reporting
+
+Every test report MUST identify source revision, runtime, test-suite version, profile versions, executed test count, passed/failed/skipped counts, and known limitations. A unit test of an in-memory matching function MUST NOT be represented as testing cryptographic signatures, live RPC behavior, chain finality, smart-contract correctness, or production security.

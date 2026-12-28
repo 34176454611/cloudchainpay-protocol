@@ -93,6 +93,24 @@ class ReceiptValidationTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             validate_receipt_revision_chain([receipt])
 
+    def test_boolean_revision_number_is_rejected(self):
+        receipt = {
+            "receipt_id": "receipt-1", "payment_id": "ccp1_" + "1" * 64,
+            "receipt_revision": True, "previous_revision_hash": None,
+            "content_hash": {"algorithm": "SHA-256", "value": "a" * 64},
+        }
+        with self.assertRaises(ValueError):
+            validate_receipt_revision_chain([receipt])
+
+    def test_first_revision_requires_null_previous_hash(self):
+        receipt = {
+            "receipt_id": "receipt-1", "payment_id": "ccp1_" + "1" * 64,
+            "receipt_revision": 1, "previous_revision_hash": "",
+            "content_hash": {"algorithm": "SHA-256", "value": "a" * 64},
+        }
+        with self.assertRaises(ValueError):
+            validate_receipt_revision_chain([receipt])
+
 
 if __name__ == "__main__":
     unittest.main()

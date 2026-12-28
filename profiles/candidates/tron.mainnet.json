@@ -3,36 +3,36 @@
   "profile_version": "0.1.0",
   "status": "candidate",
   "network_name": "TRON Mainnet",
-  "chain_ref": null,
+  "chain_ref": "tron:728126428",
   "network_identity": {
-    "namespace": null,
-    "chain_id": null,
+    "namespace": "tron",
+    "chain_id": 728126428,
     "genesis_hash": null,
-    "identity_verification": "unverified"
+    "identity_verification": "partially_verified"
   },
   "transaction_format": {
-    "display_encoding": null,
-    "raw_length_bytes": null,
-    "prefix": null,
-    "execution_status_source": null
+    "display_encoding": "64 hexadecimal characters, optional 0x prefix in API input",
+    "raw_length_bytes": 32,
+    "prefix": "optional 0x display prefix; canonical bytes are 32 decoded bytes",
+    "execution_status_source": "GetTransactionInfoById execution receipt; transaction-body lookup alone is insufficient"
   },
   "address_format": {
-    "display_encoding": null,
-    "canonical_form": null,
-    "checksum_rule": null,
-    "raw_length_bytes": null,
-    "network_prefix": null
+    "display_encoding": "Base58Check user-facing form or 42-character hex form beginning 41",
+    "canonical_form": "21 decoded bytes: 0x41 network prefix followed by 20 address bytes",
+    "checksum_rule": "Base58Check checksum must be validated when decoding; protocol canonical comparison uses the decoded 21-byte value",
+    "raw_length_bytes": 21,
+    "network_prefix": "0x41"
   },
   "event_model": {
-    "model": "account-model transaction receipt logs (details unresolved)",
-    "canonical_collection": null,
-    "event_index_semantics": "zero-based transaction-local ordinal per CP-TL-1; exact source collection and provider-field mapping unresolved",
-    "failed_execution_event_handling": null
+    "model": "TRON TransactionInfo execution receipt logs",
+    "canonical_collection": "TransactionInfo log collection; exact ordering and provider-to-canonical mapping require profile test vectors",
+    "event_index_semantics": "zero-based transaction-local ordinal in the canonicalized receipt log collection; provider-specific index fields MUST NOT be assumed equivalent without verification",
+    "failed_execution_event_handling": "failed execution MUST NOT satisfy payment; contract-call success requires top-level result not FAILED and receipt.result SUCCESS"
   },
   "finality_profile": {
-    "mechanism": null,
+    "mechanism": "TRON solidified receipt / Super Representative confirmation semantics",
     "acceptance_rule": null,
-    "reorg_handling": null,
+    "reorg_handling": "receipt from non-solidified endpoint is provisional; verifier must use solidified receipt evidence and define post-solidification reassessment",
     "status": "research_required"
   },
   "evidence_requirements": {
@@ -47,11 +47,9 @@
     ]
   },
   "open_items": [
-    "Verify canonical ChainRef namespace and mainnet identity anchors.",
-    "Verify transaction ID display encoding and raw byte length.",
-    "Freeze TRON address Base58Check and binary normalization rules.",
-    "Specify receipt log collection, ordering, and provider-field conversion for event_index.",
-    "Select and justify finality/solidification evidence and reorganization handling.",
+    "Independently verify the TRON Mainnet genesis block ID and confirm that its final four bytes derive decimal chain ID 728126428.",
+    "Verify exact TransactionInfo log ordering and stable event-index mapping across independent full-node implementations and publish known-answer vectors.",
+    "Specify solidified-receipt acquisition, endpoint trust assumptions, and post-solidification reassessment policy.",
     "Freeze TRC-20 Asset Profiles, exact contract addresses, decimals, and Transfer decoding.",
     "Define source-independence thresholds and required evidence artifacts."
   ]

@@ -540,3 +540,17 @@ Identity Record versions MUST form a monotonically ordered history. A later reco
 These constraints prevent a later signed record from silently backdating key introduction or revocation across the immediately preceding record boundary. They do not turn issued_at, valid_from, or status_effective_at into trusted timestamps. Those values remain signed assertions. A verifier MUST use authenticated, canonical Registry event/block history or another explicitly accepted time-evidence mechanism to establish the actual order in which identity versions and key transitions became effective. If that order cannot be established, historical key authorization MUST remain INDETERMINATE.
 
 The reference implementation reference/merchant_identity.py enforces non-decreasing record issuance assertions and the non-backdating constraints for new keys and key-status transitions. Negative tests cover backdated new-key validity, backdated key revocation, and backwards record issuance time.
+
+
+## 18. Normative Reconciliation Addendum — Registry Identity Event Type
+
+The verifier MUST bind the final signed Identity Record version to the exact Registry event type that represents its transition:
+
+- Identity version 1 MUST match MerchantAuthorityRegistered.
+- A transition to a new Registry Authority address with the corresponding authority-epoch increment MUST match MerchantAuthorityRotated.
+- A non-rotating active identity-record update MUST match MerchantIdentityRecordUpdated.
+- A terminal Registry Authority revocation MUST match MerchantAuthorityRevoked.
+
+A verifier MUST NOT accept any event from this set merely because the final address and version fields happen to match. It MUST derive the expected transition from the ordered signed Identity Record history and compare the exact event type against the authenticated Registry log and transaction context.
+
+An ACTIVE Merchant Signing Key MUST NOT carry status_effective_at or reason_code. SUPERSEDED and REVOKED keys MUST carry both fields. Historical key status and public-key bindings MUST remain immutable after the transition.

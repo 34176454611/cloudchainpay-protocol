@@ -67,8 +67,11 @@ def _validate_options(options):
         if (not isinstance(amount, str) or not amount.isascii()
                 or not amount.isdigit() or amount.startswith("0")):
             raise ValueError("amount_base_units must be a positive canonical integer string")
+        amount_value = int(amount)
+        if amount_value >= 2**256:
+            raise ValueError("amount_base_units exceeds the v0.1 account-event uint256 bound")
         normalized.append((option_id, chain_ref, _asset_identity(option.get("asset_ref")),
-                           recipient, int(amount)))
+                           recipient, amount_value))
     return normalized
 
 
@@ -107,7 +110,7 @@ def evaluate_payment_option_candidates(payment_options: list,
             transfer["asset_profile_id"], transfer["asset_profile_version"],
             transfer["asset_profile_hash"], transfer["decimals"],
         )
-        if isinstance(transfer["amount_base_units"], bool) or not isinstance(transfer["amount_base_units"], int) or transfer["amount_base_units"] <= 0:
+        if isinstance(transfer["amount_base_units"], bool) or not isinstance(transfer["amount_base_units"], int) or not 1 <= transfer["amount_base_units"] < 2**256:
             raise ValueError("transfer amount must be a positive integer")
         if isinstance(transfer["event_index"], bool) or not isinstance(transfer["event_index"], int) or not 0 <= transfer["event_index"] < 2**32:
             raise ValueError("event_index must be a uint32")

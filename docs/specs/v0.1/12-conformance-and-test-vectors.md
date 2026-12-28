@@ -604,7 +604,6 @@ The conformance suite MUST execute `CP-RECEIPT-CRYPTO-001` from `tests/vectors/r
 
 The vector's private seed is intentionally public test material and MUST NOT be used outside tests. The Python reference implementation is not a production Receipt Issuer or verifier. At least one independent implementation in another language MUST reproduce the vector before cross-language Receipt interoperability can be claimed.
 
-
 ---
 
 ## 20. Normative Reconciliation Addendum — Registry State-Machine Conformance Cases

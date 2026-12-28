@@ -20,18 +20,19 @@
         "recipient": "0x2222222222222222222222222222222222222222",
         "amount_base_units": "1250000",
         "binding_profile": "address-binding/0.1",
-        "finality_profile": "ethereum-mainnet-finality/0.1"
+        "finality_profile": "ethereum-mainnet-finality/0.1",
+        "recipient_commitment": "5ddb215f00b957d48d5f15582af06580d5ba1cdfbab758295e8285ec5468730c"
       }
     ],
     "issued_at": "2026-12-28T00:00:00Z",
     "expires_at": "2026-12-29T00:00:00Z"
   },
-  "canonical_intent_utf8": "{\"expires_at\":\"2026-12-29T00:00:00Z\",\"issued_at\":\"2026-12-28T00:00:00Z\",\"merchant_id\":\"dns:merchant.example\",\"order_nonce\":\"000102030405060708090a0b0c0d0e0f\",\"order_reference\":\"order-123\",\"payment_id\":\"ccp1_64129b0ee8958e9f0e1ff793f5cfece21f3f8649ef61469a3930d3012b81fbe8\",\"payment_nonce\":\"101112131415161718191a1b1c1d1e1f\",\"payment_options\":[{\"amount_base_units\":\"1250000\",\"asset_ref\":{\"decimals\":6,\"identifier\":\"0x1111111111111111111111111111111111111111\",\"standard\":\"ERC-20\"},\"binding_profile\":\"address-binding/0.1\",\"chain_ref\":\"eip155:1\",\"finality_profile\":\"ethereum-mainnet-finality/0.1\",\"option_id\":\"eth-usdc\",\"recipient\":\"0x2222222222222222222222222222222222222222\"}],\"protocol_version\":\"0.1\"}",
-  "intent_hash": "f290198d350ae2663bea91b9f9dc7f2ce226b05bb00cc377bd61f18961ca10ba",
+  "canonical_intent_utf8": "{\"expires_at\":\"2026-12-29T00:00:00Z\",\"issued_at\":\"2026-12-28T00:00:00Z\",\"merchant_id\":\"dns:merchant.example\",\"order_nonce\":\"000102030405060708090a0b0c0d0e0f\",\"order_reference\":\"order-123\",\"payment_id\":\"ccp1_64129b0ee8958e9f0e1ff793f5cfece21f3f8649ef61469a3930d3012b81fbe8\",\"payment_nonce\":\"101112131415161718191a1b1c1d1e1f\",\"payment_options\":[{\"amount_base_units\":\"1250000\",\"asset_ref\":{\"decimals\":6,\"identifier\":\"0x1111111111111111111111111111111111111111\",\"standard\":\"ERC-20\"},\"binding_profile\":\"address-binding/0.1\",\"chain_ref\":\"eip155:1\",\"finality_profile\":\"ethereum-mainnet-finality/0.1\",\"option_id\":\"eth-usdc\",\"recipient\":\"0x2222222222222222222222222222222222222222\",\"recipient_commitment\":\"5ddb215f00b957d48d5f15582af06580d5ba1cdfbab758295e8285ec5468730c\"}],\"protocol_version\":\"0.1\"}",
+  "intent_hash": "efc835eac5a61266ff2137ea6f74a6918cf9bb0886f209ab8963e2b4573659e0",
   "signature_key_id": "merchant-key-1",
-  "signature_input_hex": "4343502d494e54454e542d5349474e2d563100f290198d350ae2663bea91b9f9dc7f2ce226b05bb00cc377bd61f18961ca10ba000e6d65726368616e742d6b65792d31",
+  "signature_input_hex": "4343502d494e54454e542d5349474e2d563100efc835eac5a61266ff2137ea6f74a6918cf9bb0886f209ab8963e2b4573659e0000e6d65726368616e742d6b65792d31",
   "test_only_private_seed_hex": "000102030405060708090a0b0c0d0e0f101112131415161718191a1b1c1d1e1f",
   "public_key_hex": "03a107bff3ce10be1d70dd18e74bc09967e4d6309ba50d5f1ddc8664125531b8",
-  "signature_base64": "OKDbn6Nu3C8EkfmOK535UXvOYeQpEBQ4GRBwK7aIUSK20FXQ3hrRg9+P+np2jYvWo416AGSpMG28HUNXRASwAA==",
+  "signature_base64": "19nHn0LKtmj/ZVFkWdxXB2DuTAV+L9YnzlbLWCYDPlsP9tg5mXt1Q6ogVqhs9HMgweoJ2TOY3oAUrv2BsspKBA==",
   "warning": "The private seed is published solely to make this deterministic test vector reproducible. It MUST NOT be used for any real merchant identity or payment."
 }

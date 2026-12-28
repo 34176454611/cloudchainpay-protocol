@@ -70,6 +70,7 @@ jobs:
           python -m json.tool schemas/payment-intent.schema.json > /dev/null
           python -m json.tool schemas/payment-receipt.schema.json > /dev/null
           python -m json.tool schemas/evidence-source-record.schema.json > /dev/null
+          python -m json.tool schemas/rpc-observation.schema.json > /dev/null
           python -m json.tool schemas/transfer-locator.schema.json > /dev/null
           python -m json.tool schemas/chain-profile.schema.json > /dev/null
           python -m json.tool schemas/asset-profile.schema.json > /dev/null

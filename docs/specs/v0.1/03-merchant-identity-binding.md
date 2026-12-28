@@ -460,3 +460,73 @@ A future or deployment-specific identity profile MAY define a Merchant ID that d
 ### 15.5 Historical Verification
 
 A verifier MUST resolve the identity record and authorized signing-key history applicable to the signed Intent. It MUST NOT require the current domain or current signing key to be identical to the historical values. If historical authorization cannot be established, the result MUST be indeterminate rather than inferred from the current identity document alone.
+
+## 16. Normative Reconciliation Addendum — v0.1 Identity Record and Registry Binding
+
+This section controls over earlier statements in this document that identify a TRON Registry Authority, describe an unversioned identity statement, or leave identity-record hashing unspecified.
+
+### 16.1 Canonical Merchant ID and CP-MID-1
+
+The v0.1 Merchant ID is a lowercase ASCII DNS A-label hostname prefixed by `dns:`. It MUST contain at least two DNS labels, MUST NOT contain a URL scheme, path, port, query, fragment, user information, wildcard, IP literal, or terminal root dot, and MUST NOT use uppercase characters. Unicode domain input MUST be converted to its canonical IDNA A-label form before the Merchant ID is created. Public-suffix eligibility and registrable-domain control remain verifier policy checks and MUST NOT be inferred from syntax alone.
+
+The Registry's `merchantIdHash` is derived using CP-MID-1:
+
+```text
+Encode(tag, value) = tag || uint32_be(length(value)) || value
+
+M = Encode(0x01, ASCII("CLOUDCHAINPAY-MERCHANT-ID-V1"))
+ || Encode(0x02, ASCII(canonical_merchant_id))
+
+MerchantIDHash = SHA256(M)
+```
+
+The known-answer vector is `tests/vectors/merchant-id-cp-mid-1.json`. The hash identifies the canonical Merchant ID; it does not prove domain control or legal identity.
+
+### 16.2 Merchant Identity Record
+
+The normative structural shape is `schemas/merchant-identity-record.schema.json`. An Identity Record MUST bind the stable Merchant ID, contiguous identity version, predecessor hash, Ed25519 Identity Anchor, Ethereum Mainnet Registry Namespace and deployment address, current Registry Authority address/epoch/status, time-bounded domain challenge evidence references, and the complete Merchant Signing Key status history.
+
+v0.1 requires both HTTPS and DNS TXT challenge methods to use the same unique 256-bit challenge value. The record MUST retain observation and expiry times and evidence-manifest item identifiers for both methods. The challenge demonstrates control at an observation time; it is not a trusted timestamp, permanent domain ownership proof, or legal-entity attestation. A verifier MUST independently inspect the preserved HTTPS/TLS and DNS evidence and its acquisition provenance. The reference helper does not perform those network checks.
+
+### 16.3 Identity Record Hash and Signature
+
+The Identity Record Hash excludes only the top-level `signature` envelope:
+
+```text
+IdentityRecordHash = SHA256(
+    ASCII("CCP-MERCHANT-IDENTITY-RECORD-HASH-V1") || 0x00
+ || JCS(identity_record_without_signature)
+)
+```
+
+The Identity Anchor signature message is:
+
+```text
+ASCII("CCP-MERCHANT-IDENTITY-SIGN-V1") || 0x00
+|| IdentityRecordHash_raw_32
+|| uint16_be(length(key_id_ascii))
+|| key_id_ascii
+```
+
+The signature is Ed25519 with canonical padded Base64 encoding of exactly 64 raw signature bytes. The signature key ID MUST equal the Identity Anchor key ID in the record. The Identity Anchor is distinct from every Merchant Signing Key and the Registry Authority account.
+
+### 16.4 Identity and Signing-Key History
+
+Identity versions MUST be contiguous, start at 1, preserve the same Merchant ID and Identity Anchor, and link each version to the prior Identity Record Hash. v0.1 does not define Identity Anchor rotation or recovery; loss or compromise of the anchor is an unresolved identity-continuity risk.
+
+Each record MUST preserve all previously introduced Merchant Signing Key IDs and public keys. Key IDs MUST never be rebound to different public keys. Key lifecycle transitions are ACTIVE to SUPERSEDED or REVOKED; a superseded or revoked key MUST NOT be reactivated. Historical status metadata MUST NOT be rewritten. A verifier MUST evaluate the key authorization record applicable to the signed Intent and MUST NOT infer historical authorization from the latest key status alone.
+
+The record's `issued_at` and domain observation timestamps are signed assertions, not trusted timestamps. Historical key authorization that depends on ordering MUST be anchored to independently verified Registry event/block history or another explicitly accepted time-evidence mechanism. If the ordering cannot be established, the verifier MUST return INDETERMINATE.
+
+### 16.5 Registry Authority and Registry Event Binding
+
+The Registry Host is Ethereum Mainnet (`eip155:1`). The identity record's Registry Authority address MUST be a lowercase canonical 20-byte EVM address authorized by the exact Registry Namespace. It is not a TRON address and is not the Merchant Signing Key.
+
+The CP-MID-1 MerchantIDHash, IdentityRecordHash, Registry Namespace, Authority address, and authority epoch MUST be compared with the independently authenticated Registry event history. The initial `MerchantAuthorityRegistered` event and `MerchantAuthorityRotated` event carry the identity record hash. The contract's `MerchantAuthorityRevoked` event does not currently carry a new Identity Record Hash; revocation status therefore requires the event plus the signed identity history and must not be inferred from the latest well-known document alone.
+
+The current immutable Registry draft is first-come-first-served for initial Merchant ID registration. It cannot validate the HTTPS/DNS evidence itself. An invalid first registration can squat the Merchant ID and deny service to the legitimate domain owner. This is a deployment blocker under the no-admin/no-recovery governance model.
+
+### 16.6 Reference Implementation Boundary
+
+`reference/merchant_identity.py` implements CP-MID-1, Identity Record JCS hashing, Identity Anchor signature verification, contiguous record-history validation, key lifecycle checks, authority-epoch checks, and comparison against a caller-supplied normalized Registry event. It does not fetch DNS/HTTPS evidence, authenticate TLS/DNS responses, authenticate Registry logs or finality, validate public-suffix status, or establish legal identity. Those remain Independent Verifier responsibilities.
+

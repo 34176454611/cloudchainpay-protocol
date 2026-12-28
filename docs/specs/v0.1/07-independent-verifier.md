@@ -1367,3 +1367,10 @@ The helper `reference/rpc_corroboration.py` compares caller-assembled evidence s
 Source independence is assessed separately using the existing S0/S1/S2/S3 rules and the supplied Evidence Source Records. Different URLs alone do not establish different operators. Missing or unverified operator identity remains UNKNOWN; a common verified operator remains S1; distinct verified direct-node operators without documented infrastructure separation are at most S2. S3 still requires independently documented infrastructure and completed dependency review.
 
 This is deliberately a comparison primitive, not an evidence-assurance promotion mechanism. Even when payloads match and caller-supplied records classify as S2 or S3, output assurance remains E1, `evidence_assurance_upgrade=false`, `promotion_eligible=false`, and `finality_satisfied=false`. The source records are provenance assertions, not authenticated operator attestations. Production E2 requires a separately reviewed provenance-authentication mechanism and a frozen policy; a matching response hash alone is insufficient.
+
+
+## 25. Merchant Intent signing-key history binding
+
+`reference/merchant_identity.py::authorize_intent_signature` now joins the Payment Intent signature check to the complete anchor-signed Merchant Identity Record history. It chooses the latest identity record issued no later than the Intent's declared `issued_at`, checks key validity and any supersession/revocation effective boundary, then verifies the Ed25519 signature against that historical key.
+
+This closes the gap where a caller could supply an arbitrary public key to the offline preflight and obtain a cryptographically valid Intent signature without demonstrating that the key appeared in the Merchant's signed identity history. The helper is a separate primitive; it does not independently establish domain control, trusted issuance time, identity-anchor initial enrollment, or canonical Registry event inclusion/finality. A successful result therefore cannot by itself set the complete `merchant_identity` predicate to PASS.

@@ -774,7 +774,6 @@ Failure at any step MUST prevent a successful commitment-verification result. Mi
 
 The reference helper and vector establish a reproducible Python test target for this draft profile. They do not prove independent cross-language interoperability, key lifecycle correctness, Registry state, blockchain payment, finality, or production security. Cross-language execution of the vector and integration with historical identity verification remain conformance gates.
 
-
 ---
 
 ## 19. Normative Reconciliation Addendum — CP-RC-1 Recipient Commitment

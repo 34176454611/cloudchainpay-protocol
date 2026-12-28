@@ -222,3 +222,7 @@ Added the CP-MID-1 Merchant ID commitment and vector, Merchant Identity Record J
 ## P1 — Offline TRON TRC-20 transfer decoding
 
 Added `reference/tron_transfer.py` and tests for TransactionInfo log decoding, including Base58Check address decoding, the 0x41 network prefix, exact Transfer event/contract/recipient/amount binding, execution-success checks, and preservation of the supplied log ordinal. This is an offline decoder only. TRON provider-to-canonical log mapping, solidified receipt acquisition, source independence, and finality remain unresolved; the TRON Chain Profile remains a candidate.
+
+## P1 — On-chain Merchant Identity Record history anchoring
+
+Extended the Registry interface and immutable draft implementation to store the current Identity Record Hash and monotonic identity version per Merchant ID. Initial registration anchors version 1; `updateMerchantIdentityRecord` anchors key/domain evidence updates against the exact predecessor; authority rotation atomically advances the identity version and authority epoch; terminal revocation atomically anchors a final signed record before disabling the authority. Added getters and versioned events, plus static governance checks. The contract still cannot parse or verify the signed record or domain challenge evidence; the Independent Verifier must validate those against the event history. Initial Merchant ID squatting remains unresolved.

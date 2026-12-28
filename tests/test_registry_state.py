@@ -107,6 +107,15 @@ class RegistryStateTests(unittest.TestCase):
         self.assertEqual(model.registrations[PAYMENT_A]["status"], "CANCELLED")
         self.assertEqual(model.recipient_owners[RECIPIENT_A], PAYMENT_A)
 
+    def test_registration_invalidation_requires_active_state_and_authority(self):
+        model = RegistryStateModel()
+        register(model)
+        with self.assertRaises(ValueError):
+            model.invalidate_registration(PAYMENT_A, "attacker", "bad", now=150)
+        model.invalidate_registration(PAYMENT_A, AUTHORITY, "merchant-correction", now=150)
+        self.assertEqual(model.registrations[PAYMENT_A]["status"], "INVALIDATED")
+        self.assertEqual(model.recipient_owners[RECIPIENT_A], PAYMENT_A)
+
     def test_claim_invalidation_does_not_release_payment_or_locator(self):
         model = RegistryStateModel()
         register(model)

@@ -34,6 +34,14 @@ class VerifierModelTests(unittest.TestCase):
         self.assertEqual(evaluate_options([self.option], [self.transfer, t2]).status,
                          "AMBIGUOUS")
 
+    def test_unresolved_matching_candidate_prevents_unique_match(self):
+        pending = Transfer("tron:mainnet", "trc20:TOKEN", "TRecipient", 1000,
+                           "tx-2", 1, False, "E2", "S2")
+        self.assertEqual(
+            evaluate_options([self.option], [self.transfer, pending]).status,
+            "INDETERMINATE",
+        )
+
     def test_source_independence_below_threshold(self):
         t = Transfer("tron:mainnet", "trc20:TOKEN", "TRecipient", 1000,
                      "tx-1", 2, True, "E3", "S1")

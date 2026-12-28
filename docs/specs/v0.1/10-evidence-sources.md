@@ -1179,7 +1179,6 @@ If provenance or independence is missing, the Verifier MUST disclose that limita
 
 Source independence is an assessment for a particular observation and policy context. Operators may change ownership, infrastructure, upstream providers, or operating practices. Historical source records MUST be retained and MUST NOT be treated as proof that the source remains independent in later observations.
 
-
 ---
 
 ## 18. Normative Reconciliation Addendum — Operational Source-Independence Assessment

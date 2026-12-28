@@ -139,6 +139,11 @@ def preflight_receipt_archive(
         raise ValueError("Receipt archive root document must be a JSON object")
     manifest = receipt_document.get("evidence_manifest")
     if isinstance(manifest, dict) and isinstance(manifest.get("entries"), list):
+        if any(
+            isinstance(entry, dict) and entry.get("path") == "receipt.json"
+            for entry in manifest["entries"]
+        ):
+            raise ValueError("root receipt.json MUST NOT be an Evidence Manifest item")
         expected_embedded_paths = {
             entry.get("path")
             for entry in manifest["entries"]

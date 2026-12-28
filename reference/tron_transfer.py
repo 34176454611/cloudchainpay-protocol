@@ -70,8 +70,8 @@ def decode_trc20_transfer_candidates(transaction_info, chain_ref,
     """Return every exact TRC-20 Transfer log match with original log ordinal."""
     if not isinstance(transaction_info, dict):
         raise ValueError("TransactionInfo must be an object")
-    if not isinstance(chain_ref, str) or not chain_ref:
-        raise ValueError("chain_ref must be explicit")
+    if not isinstance(chain_ref, str) or not re.fullmatch(r"tron:[1-9][0-9]*", chain_ref):
+        raise ValueError("chain_ref must be a canonical TRON ChainRef")
     if transaction_info.get("result") == "FAILED":
         raise ValueError("TRON transaction execution result is FAILED")
     receipt = transaction_info.get("receipt")
@@ -80,8 +80,12 @@ def decode_trc20_transfer_candidates(transaction_info, chain_ref,
     txid = _raw_hex(transaction_info.get("id"), HEX_32, "TransactionInfo.id")
     contract = _tron_address_bytes(asset_identifier, "asset_identifier")
     recipient = _tron_address_bytes(expected_recipient, "expected_recipient")
-    if isinstance(expected_amount, bool) or not isinstance(expected_amount, int) or expected_amount <= 0:
-        raise ValueError("expected_amount must be a positive integer")
+    if (
+        isinstance(expected_amount, bool)
+        or not isinstance(expected_amount, int)
+        or not 1 <= expected_amount < 2**256
+    ):
+        raise ValueError("expected_amount must be a positive uint256")
     logs = transaction_info.get("log")
     if not isinstance(logs, list):
         raise ValueError("TransactionInfo.log must be an array")

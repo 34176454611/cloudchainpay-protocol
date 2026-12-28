@@ -99,4 +99,4 @@ GitHub Actions validates Python unit/schema tests, JSON syntax, JavaScript known
 
 ## Registry Contract Test Status
 
-The first executable Foundry test suite is now present and run in CI. It covers baseline state transitions and atomic replacement rollback. Fuzz/invariant expansion, malicious-call/reentrancy analysis, gas review, formal verification, and independent security audit remain release gates.
+The first executable Foundry test suite is now present and run in CI. It covers baseline state transitions and atomic replacement rollback. Broader invariant expansion, malicious-call/reentrancy analysis, gas review, formal verification, and independent security audit remain release gates. Current fuzz tests cover only selected uniqueness and Namespace properties.

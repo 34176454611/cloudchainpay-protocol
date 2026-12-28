@@ -3,7 +3,7 @@ import re
 
 
 PROFILE_ID = re.compile(r"^[a-z0-9][a-z0-9._-]{2,95}$")
-PROFILE_VERSION = re.compile(r"^[0-9]+\\.[0-9]+\\.[0-9]+$")
+PROFILE_VERSION = re.compile(r"^[0-9]+\.[0-9]+\.[0-9]+$")
 
 
 class ProfileResolutionError(ValueError):

@@ -101,3 +101,67 @@ def evaluate_source_policy(records, minimum_level="S0", minimum_distinct_operato
         if record.get("operator_identity_verified") is True
     }
     return len(operators) >= minimum_distinct_operators
+
+
+def assess_source_set(records, evidence_item_id, verification_policy_id,
+                      minimum_level, minimum_distinct_operators,
+                      assessed_at, verifier_implementation_id):
+    """Build the portable assessment object defined by the Receipt schema."""
+    records = list(records)
+    if not isinstance(evidence_item_id, str) or not evidence_item_id:
+        raise ValueError("evidence_item_id is required")
+    if not isinstance(verification_policy_id, str) or not verification_policy_id:
+        raise ValueError("verification_policy_id is required")
+    if not isinstance(assessed_at, str) or not assessed_at:
+        raise ValueError("assessed_at is required")
+    if not isinstance(verifier_implementation_id, str) or not verifier_implementation_id:
+        raise ValueError("verifier_implementation_id is required")
+    record_ids = [_known_id(record, "source_record_id") for record in records]
+    if any(record_id is None for record_id in record_ids):
+        raise ValueError("each source record must have a stable source_record_id")
+    if len(record_ids) != len(set(record_ids)):
+        raise ValueError("source_record_id values must be unique")
+
+    pairwise = []
+    shared_dependencies = set()
+    limitations = []
+    for left, right in combinations(records, 2):
+        level, basis = classify_source_pair(left, right)
+        pairwise.append({
+            "source_record_id_a": left["source_record_id"],
+            "source_record_id_b": right["source_record_id"],
+            "level": level,
+            "basis": basis,
+        })
+        shared_dependencies.update(
+            set(left.get("dependency_ids") or []).intersection(
+                set(right.get("dependency_ids") or [])
+            )
+        )
+        if level in ("S0", "S1", "S2", "UNKNOWN"):
+            limitations.append(basis)
+
+    aggregate = classify_source_set(records)
+    operators = {
+        _known_id(record, "operator_id")
+        for record in records
+        if record.get("operator_identity_verified") is True
+    }
+    return {
+        "assessment_version": "0.1",
+        "evidence_item_id": evidence_item_id,
+        "verification_policy_id": verification_policy_id,
+        "source_record_ids": record_ids,
+        "aggregate_level": aggregate,
+        "pairwise_assessments": pairwise,
+        "distinct_verified_operator_count": len(operators),
+        "minimum_source_independence_level": minimum_level,
+        "minimum_distinct_verified_operator_count": minimum_distinct_operators,
+        "thresholds_satisfied": evaluate_source_policy(
+            records, minimum_level, minimum_distinct_operators
+        ),
+        "assessed_at": assessed_at,
+        "verifier_implementation_id": verifier_implementation_id,
+        "known_shared_dependencies": sorted(shared_dependencies),
+        "known_limitations": sorted(set(limitations)),
+    }

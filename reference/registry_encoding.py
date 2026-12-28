@@ -184,3 +184,48 @@ def options_commitment_preimage(options):
 def derive_options_commitment(options):
     """Return the ordered CP-REG-1 options commitment as 32 raw bytes."""
     return keccak256(options_commitment_preimage(options))
+
+
+_NAMESPACE_DOMAIN = b"CLOUDCHAINPAY-REGISTRY-NAMESPACE-V1"
+
+
+def registry_namespace_preimage(chain_id, registry_address, schema_version=1, protocol_version="0.1"):
+    """Return the exact ABI-encoded Registry Namespace derivation preimage."""
+    if isinstance(chain_id, bool) or not isinstance(chain_id, int) or not 1 <= chain_id < 2**256:
+        raise ValueError("chain_id must be a positive uint256")
+    if isinstance(registry_address, str):
+        if not re.fullmatch(r"0x[0-9a-f]{40}", registry_address):
+            raise ValueError("registry_address must be a lowercase 20-byte EVM address")
+        address_raw = bytes.fromhex(registry_address[2:])
+    elif isinstance(registry_address, bytes) and len(registry_address) == 20:
+        address_raw = registry_address
+    else:
+        raise ValueError("registry_address must be 20 raw bytes or canonical lowercase hex")
+    if (
+        isinstance(schema_version, bool)
+        or not isinstance(schema_version, int)
+        or not 1 <= schema_version <= 0xFFFFFFFF
+    ):
+        raise ValueError("schema_version must be a positive uint32")
+    if not isinstance(protocol_version, str) or not protocol_version:
+        raise ValueError("protocol_version must be a non-empty ASCII string")
+    try:
+        protocol_bytes = protocol_version.encode("ascii")
+    except UnicodeEncodeError as exc:
+        raise ValueError("protocol_version must be ASCII") from exc
+
+    namespace_domain_hash = keccak256(_NAMESPACE_DOMAIN)
+    return b"".join((
+        namespace_domain_hash,
+        chain_id.to_bytes(32, "big"),
+        b"\x00" * 12 + address_raw,
+        schema_version.to_bytes(32, "big"),
+        keccak256(protocol_bytes),
+    ))
+
+
+def derive_registry_namespace_id(chain_id, registry_address, schema_version=1, protocol_version="0.1"):
+    """Return the deployment- and chain-scoped Registry Namespace identifier."""
+    return keccak256(
+        registry_namespace_preimage(chain_id, registry_address, schema_version, protocol_version)
+    )

@@ -49,6 +49,13 @@ jobs:
           node interop/javascript/verify-transfer-locator-vector.mjs
           node interop/javascript/verify-registry-encoding-vector.mjs
 
+      - name: Set up Go for independent interoperability vectors
+        uses: actions/setup-go@v5
+        with:
+          go-version: '1.24.x'
+      - name: Run independent Go cryptographic vectors
+        run: go test ./...
+        working-directory: interop/go
       - name: Validate JSON syntax
         run: |
           python -m json.tool schemas/payment-intent.schema.json > /dev/null

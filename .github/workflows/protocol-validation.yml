@@ -44,6 +44,7 @@ jobs:
           python -m json.tool schemas/chain-profile.schema.json > /dev/null
           python -m json.tool schemas/asset-profile.schema.json > /dev/null
           python -m json.tool schemas/verification-report.schema.json > /dev/null
+          python -m json.tool schemas/merchant-identity-record.schema.json > /dev/null
           python -m json.tool profiles/candidates/eip155.ethereum-mainnet.json > /dev/null
           python -m json.tool profiles/candidates/eip155.bnb-smart-chain-mainnet.json > /dev/null
           python -m json.tool profiles/candidates/tron.mainnet.json > /dev/null

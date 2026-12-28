@@ -57,6 +57,9 @@ export function computeIntentHash(intent) {
 }
 
 export function signatureMessage(intentHash, keyId) {
+  if (typeof intentHash === "string" && !/^[0-9a-f]{64}$/.test(intentHash)) {
+    throw new TypeError("Intent Hash hex must be 64 lowercase hexadecimal characters");
+  }
   const digest = Buffer.isBuffer(intentHash) ? intentHash : Buffer.from(intentHash, "hex");
   if (digest.length !== 32) throw new TypeError("Intent Hash must be 32 bytes");
   if (typeof keyId !== "string" || !KEY_ID_PATTERN.test(keyId)) {

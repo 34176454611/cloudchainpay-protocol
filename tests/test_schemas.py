@@ -131,7 +131,7 @@ class SchemaTests(unittest.TestCase):
                 "issuer_id": "issuer-1",
                 "key_id": "issuer-key-1",
                 "algorithm": "Ed25519",
-                "signature": "AQID"
+                "signature": "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA=="
             },
             "evidence_manifest": {
                 "manifest_version": "0.1",
@@ -162,6 +162,11 @@ class SchemaTests(unittest.TestCase):
             "issued_at": "2026-12-28T00:00:00Z"
         }
         Draft202012Validator(RECEIPT_SCHEMA, format_checker=FormatChecker()).validate(sample)
+        invalid = dict(sample)
+        invalid["issuer_signature"] = dict(sample["issuer_signature"])
+        invalid["issuer_signature"]["signature"] = "AQID"
+        with self.assertRaises(Exception):
+            Draft202012Validator(RECEIPT_SCHEMA, format_checker=FormatChecker()).validate(invalid)
 
 
 if __name__ == "__main__":

@@ -303,9 +303,9 @@ These sources support candidate identification and general standard references. 
 
 ## 12. Payment Intent Reference Binding
 
-The Payment Intent's per-option `asset_ref` MUST bind the exact Asset Profile version using `profile_id` and `profile_version`, alongside `standard`, `identifier`, and `decimals`. The option's signed `chain_ref` MUST equal the profile's `chain_ref`. The standard, identifier, and decimals MUST equal the corresponding profile values.
+The Payment Intent's per-option `asset_ref` MUST bind the exact Asset Profile version using `profile_id`, `profile_version`, and `profile_hash`, alongside `standard`, `identifier`, and `decimals`. `profile_hash` is the domain-separated SHA-256 hash of the complete profile artifact after RFC 8785 JCS canonicalization. The option's signed `chain_ref` MUST equal the profile's `chain_ref`. The standard, identifier, and decimals MUST equal the corresponding profile values.
 
-A verifier MUST resolve the exact version and MUST NOT replace it with a newer profile. Frozen profile artifacts are immutable; any material change requires a new profile version. The Intent Hash and merchant signature cover the complete AssetRef. Candidate profiles remain ineligible for production verification until all Section 8 freeze gates pass.
+A verifier MUST recompute and compare the signed profile content hash, resolve the exact version, and MUST NOT replace it with a newer profile. Frozen profile artifacts are immutable; any material change requires a new profile version. The Intent Hash and merchant signature cover the complete AssetRef. Candidate profiles remain ineligible for production verification until all Section 8 freeze gates pass.
 
 The JSON Schema, semantic reference helper, and cryptographic known-answer vector are maintained together. The helper validates AssetRef shape and canonical field encodings but does not fetch or certify profile artifacts; that is a separate verifier responsibility.
 

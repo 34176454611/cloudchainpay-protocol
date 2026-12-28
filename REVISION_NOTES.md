@@ -245,3 +245,14 @@ Expanded Foundry tests to reject unauthorized mutation and claims, duplicate opt
 ## P1 — Repository documentation reconciliation
 
 Reconciled the root README, Registry implementation guide, and test guide with the current repository contents and validation boundaries. In particular, the docs now distinguish the Solidity interface from the first-pass implementation and identify the non-recoverable Merchant ID bootstrap squatting risk as a deployment blocker.
+
+
+## P1 — Strict input parsing and evidence-record hardening
+
+Fixed the Payment Intent parser's UTF-8 BOM check and added negative tests for BOM and unpaired-surrogate input. Added preflight_receipt_document as a byte/text entry point that applies the strict JSON parser before Receipt schema, cryptographic, profile, and manifest preflight; duplicate JSON member names and UTF-8 BOMs are rejected before processing. Hardened Asset decimals evidence validation to enforce ChainRef-family/standard agreement, safe-integer block heights, unique read IDs and source-record IDs, valid expected decimals, and non-empty profile identity arguments. These helpers validate caller-supplied evidence; they do not acquire or authenticate live RPC responses.
+
+GitHub Actions run [52313628141](https://github.com/34176454611/cloudchainpay-protocol/actions/runs/52313628141) passed with 176 Python tests, JavaScript known-answer vectors, Solidity compilation, 17 Foundry EVM tests, 1,536 fuzz cases, and Markdown lint. This validates the deterministic test suite only; live chain verification, identity bootstrap, frozen production profiles, independent audit, and deployment remain open.
+
+## P1 — Architecture baseline reconciliation
+
+Updated the architecture document to identify Ethereum Mainnet as the selected Registry Host, separate from the candidate payment networks, and to remove the stale TRON-only Registry-host claim from the architecture diagram and initial deployment description. Added a normative precedence section identifying historical TRON-only text as superseded and restating the candidate-only profile, immutable governance, Registry declaration, and Independent Verifier boundaries. The README specification inventory now includes CCP-SPEC-013. No Registry deployment or payment-network production support is implied.

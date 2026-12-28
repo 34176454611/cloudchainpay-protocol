@@ -24,7 +24,7 @@ Before this interface can become normative, the project must specify and test:
 - Implement the permanent CP-RC-1 reservation map: key by the chain-scoped canonical recipient commitment (AssetRef excluded), allow repeated commitments only for the same Payment ID, and reject cross-Payment-ID reuse atomically.
 - The Registry cannot independently prove that a supplied recipient commitment matches the signed recipient string; an Independent Verifier MUST recompute CP-RC-1 before VERIFIED.
 - Implement the normative registration, exclusive expiration cutoff, cancellation, invalidation, atomic replacement, claim, and historical uniqueness semantics in CCP-SPEC-006 Section 19.
-- Whether invalidated claims continue to consume Transfer Locator uniqueness; the current protocol design says yes.
+- Implement and test that invalidated claims continue to consume Payment ID and Transfer Locator uniqueness.
 - Merchant authority recovery behavior; no recovery is implied by this interface.
 - Deployment, administrative, protocol-governance, pause, upgrade, and emergency powers.
 - Event versioning, storage layout, ABI compatibility, gas bounds, and reorganization handling on the Registry Host.
@@ -32,7 +32,7 @@ Before this interface can become normative, the project must specify and test:
 
 ## Important limitation
 
-The draft interface uses hash commitments for option and locator values. It does not define their canonical preimages. A caller cannot safely invent these hashes; a future normative Registry Encoding Profile and cross-language test vectors must define them.
+The draft interface uses hash commitments for option and Transfer Locator values. Their canonical preimages remain unresolved. A caller cannot safely invent these hashes; a future normative Registry Encoding Profile and cross-language test vectors must define them. CP-RC-1 recipient and CP-OR-1 order-reference commitments are defined separately in the protocol specifications.
 
 The interface MUST NOT be deployed or advertised as a production Registry.
 

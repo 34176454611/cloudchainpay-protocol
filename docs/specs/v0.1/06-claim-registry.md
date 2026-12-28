@@ -1182,3 +1182,7 @@ The first successful `registerMerchant(merchantIdHash, identityRecordHash)` call
 The contract stores merchant-declared registration and claim commitments. It does not verify Payment Intent signatures, external-chain transfers, token event semantics, finality, or source independence. A claim means only that the merchant authority submitted a claim and the Registry accepted it under local uniqueness/state rules. The independent verifier remains mandatory.
 
 This implementation is draft code, not audited or deployed. CP-REG-1 and its contract behavior require independent Solidity tests, fuzzing, invariant testing, gas review, reproducible compilation, and security audit before any deployment decision.
+
+## 22. Independent JavaScript CP-OR-1 Reproduction
+
+The repository includes `interop/javascript/order-reference.mjs` and a known-answer runner at `interop/javascript/verify-order-reference-vector.mjs`. It reproduces the CP-OR-1 tagged preimage and SHA-256 commitment and rejects non-NFC input. CI executes it alongside the Python implementation.

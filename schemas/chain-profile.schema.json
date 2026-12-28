@@ -109,7 +109,9 @@
                 "enum": [
                   "client_implementation_constant",
                   "namespace_registry",
-                  "explorer_metadata"
+                  "explorer_metadata",
+                  "protocol_specification",
+                  "node_software_log"
                 ]
               },
               "observed_hash": {

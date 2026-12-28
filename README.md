@@ -115,3 +115,7 @@ The project license has not yet been selected. No open-source license is implied
 CloudChainPay aims to define an open standard for proving and independently verifying payments.
 
 **Your payment is more than a transaction. It is verifiable evidence.**
+
+## Current engineering status
+
+This repository is a protocol-design and reference-engineering project, not a production payment service. Candidate Chain and Asset Profiles remain unfrozen; the Independent Verifier and Registry contract are not production-ready or audited. See [v0.1 Completion and Release Gates](docs/RELEASE-GATES.md) for the current blockers and release criteria.

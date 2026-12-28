@@ -174,6 +174,25 @@ class RPCClientTests(unittest.TestCase):
         with self.assertRaises(RPCProtocolError):
             transport.post_json("https://rpc.example", {})
 
+    def test_rpc_transport_preserves_large_exact_integer_fields(self):
+        raw = b'{"balance":9007199254740993}'
+        opener = FakeOpener(FakeResponse(raw))
+        transport = HTTPJSONTransport(opener=opener)
+        _, parsed = transport.post_json("https://rpc.example", {})
+        self.assertEqual(parsed["balance"], 9007199254740993)
+
+    def test_rpc_transport_rejects_duplicate_keys_floats_and_bom(self):
+        for raw in (
+            b'{"x":1,"x":2}',
+            b'{"x":1.5}',
+            b"\xef\xbb\xbf{}",
+        ):
+            opener = FakeOpener(FakeResponse(raw))
+            transport = HTTPJSONTransport(opener=opener)
+            with self.subTest(raw=raw):
+                with self.assertRaises(RPCProtocolError):
+                    transport.post_json("https://rpc.example", {})
+
     def test_transport_rejects_redirects(self):
         opener = FakeOpener(error=urllib.error.HTTPError(
             "https://rpc.example", 302, "redirect", {}, None

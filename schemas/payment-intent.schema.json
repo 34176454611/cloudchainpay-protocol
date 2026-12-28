@@ -136,7 +136,8 @@
           "additionalProperties": false,
           "required": [
             "profile_id",
-            "profile_version"
+            "profile_version",
+            "profile_hash"
           ],
           "properties": {
             "profile_id": {
@@ -146,6 +147,10 @@
             "profile_version": {
               "type": "string",
               "pattern": "^[0-9]+\\.[0-9]+\\.[0-9]+$"
+            },
+            "profile_hash": {
+              "type": "string",
+              "pattern": "^[0-9a-f]{64}$"
             }
           }
         }
@@ -157,6 +162,7 @@
       "required": [
         "profile_id",
         "profile_version",
+        "profile_hash",
         "standard",
         "identifier",
         "decimals"
@@ -186,6 +192,10 @@
         "profile_version": {
           "type": "string",
           "pattern": "^[0-9]+\\.[0-9]+\\.[0-9]+$"
+        },
+        "profile_hash": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
         }
       }
     },

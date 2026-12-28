@@ -256,3 +256,8 @@ GitHub Actions run [52313628141](https://github.com/34176454611/cloudchainpay-pr
 ## P1 — Architecture baseline reconciliation
 
 Updated the architecture document to identify Ethereum Mainnet as the selected Registry Host, separate from the candidate payment networks, and to remove the stale TRON-only Registry-host claim from the architecture diagram and initial deployment description. Added a normative precedence section identifying historical TRON-only text as superseded and restating the candidate-only profile, immutable governance, Registry declaration, and Independent Verifier boundaries. The README specification inventory now includes CCP-SPEC-013. No Registry deployment or payment-network production support is implied.
+
+
+## P1 — CP-REG-1 Python EVM encoding reference
+
+Added `reference/registry_encoding.py` with a pure-Python Ethereum Keccak-256 implementation, fixed-word Solidity `abi.encode` option commitment, and dynamic ordered `bytes32[]` options commitment. Added `CP-REGISTRY-ENCODING-001` with intermediate hashes and exact ABI preimages, plus tests for Keccak-vs-SHA3 correctness, option order, profile/AssetRef/recipient binding, duplicate IDs, and the 16-option bound. CI now validates the vector JSON. This provides an independent reference check of the Solidity encoding; it is not proof of deployed contract behavior.

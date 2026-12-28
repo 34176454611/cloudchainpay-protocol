@@ -92,6 +92,14 @@ class TronTransferDecoderTests(unittest.TestCase):
             bytes.fromhex("41a614f803b6fd780986a42c78ec9c7f77e6ded13c"),
         )
 
+    def test_rejects_non_tron_chain_ref_and_out_of_range_amount(self):
+        with self.assertRaises(ValueError):
+            decode_trc20_transfer_candidates(
+                info(), "eip155:1", CONTRACT, RECIPIENT, 1250000
+            )
+        with self.assertRaises(ValueError):
+            self.decode(amount=2**256)
+
     def test_invalid_base58check_checksum_is_rejected(self):
         from reference.tron_transfer import _tron_address_bytes
         with self.assertRaises(ValueError):

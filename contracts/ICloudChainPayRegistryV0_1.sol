@@ -148,9 +148,9 @@ interface ICloudChainPayRegistryV0_1 {
     ) external;
     function revokeMerchantAuthority(bytes32 merchantIdHash, bytes32 reasonCodeHash) external;
 
+    /// @notice Initial registration requires replacesPaymentIdHash == bytes32(0).
     function registerPayment(PaymentRegistrationInput calldata input) external;
 
-    /// @notice registerPayment requires replacesPaymentIdHash == bytes32(0).
     /// @notice Permissionless state transition after the exclusive expiresAt cutoff.
     function expirePayment(bytes32 paymentIdHash) external;
     function cancelPayment(bytes32 paymentIdHash, bytes32 reasonCodeHash) external;

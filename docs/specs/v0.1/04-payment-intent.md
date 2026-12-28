@@ -814,3 +814,29 @@ OrderReferenceCommitment = SHA256(M)
 The `order_reference` MUST already be NFC as required by Section 18.2. The commitment is 32 bytes and MUST be supplied to the Registry as a bytes32 value. It is a deterministic derivative of the signed Intent field; it is not an additional Payment Intent field and MUST NOT replace the original `order_reference`.
 
 A verifier MUST recompute CP-OR-1 from the signed Intent and compare it with the Registry's stored `order_reference_hash` before accepting a Replacement Link Record. The Registry compares commitments but does not independently prove that a supplied commitment corresponds to the signed Intent. A mismatch MUST invalidate the replacement-link assessment.
+
+## 19. Normative Reconciliation Addendum — Versioned AssetRef Binding
+
+This section controls over inconsistent earlier single-asset field proposals in this document. The machine-readable v0.1 Payment Intent schema and the cryptographic known-answer vector define the normative object shape.
+
+Each entry in `payment_options[]` MUST contain an `asset_ref` object with exactly these fields:
+
+| Field | Requirement |
+|---|---|
+| `profile_id` | Canonical Asset Profile identifier |
+| `profile_version` | Exact MAJOR.MINOR.PATCH profile version |
+| `standard` | One of `erc20`, `trc20`, or `native` |
+| `identifier` | Exact canonical asset identifier defined by that profile |
+| `decimals` | Verified integer precision from 0 through 255 |
+
+The containing payment option's `chain_ref` is part of the same signed Intent and MUST equal the `chain_ref` declared by the referenced Asset Profile. The Asset Profile's `asset_standard` and `asset_identifier` MUST equal `asset_ref.standard` and `asset_ref.identifier`. A verifier MUST reject any mismatch. The `decimals` value MUST equal the frozen profile value and MUST be independently established under the profile's evidence requirements; ticker metadata or a third-party token list is insufficient.
+
+The `profile_id` and `profile_version` are signed by the merchant because they are inside the JCS Intent object. A verifier MUST resolve that exact immutable profile version and MUST NOT silently substitute the latest profile. A profile artifact promoted to frozen MUST be immutable. A changed profile requires a new version. The verifier MUST retain or obtain the exact profile artifact used for historical verification.
+
+An Asset Profile reference identifies verification rules; it does not by itself prove that the asset is supported. Candidate, draft, deprecated, unresolved, or otherwise policy-ineligible profiles MUST NOT satisfy a production verification policy. The initial candidate profiles in CCP-SPEC-013 remain non-production candidates.
+
+The AssetRef is an alternative-option property. Each option may reference a different chain-scoped asset profile. Options remain alternatives and MUST NOT be added together. The selected option's AssetRef, ChainRef, recipient, base-unit amount, Binding Profile, and Finality Profile MUST all be evaluated as one indivisible payment choice.
+
+Because AssetRef is part of the Intent object, every AssetRef field is covered by RFC 8785 JCS, Intent Hash, and the merchant Ed25519 signature. Changing the profile identifier, version, standard, identifier, or decimals changes the Intent Hash and invalidates the existing signature.
+
+The updated schema, reference validation, and deterministic cryptographic vector provide structural and byte-level checks. They do not perform live profile resolution, on-chain decimals reads, contract review, or production asset support certification.

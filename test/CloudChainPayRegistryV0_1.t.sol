@@ -7,6 +7,7 @@ interface Vm {
     function warp(uint256) external;
     function prank(address) external;
     function expectRevert() external;
+    function assume(bool condition) external;
 }
 
 contract CloudChainPayRegistryV0_1Test {
@@ -285,6 +286,66 @@ contract CloudChainPayRegistryV0_1Test {
             registry.getPaymentRegistration(replacement).status ==
                 ICloudChainPayRegistryV0_1.PaymentStatus.NONE,
             "failed replacement registered new payment"
+        );
+    }
+
+    function testFuzzRecipientReservationCannotBeReused(bytes32 recipient) public {
+        vm.assume(recipient != bytes32(0));
+        bytes32 payment1 = keccak256(abi.encodePacked("recipient-owner", recipient));
+        bytes32 payment2 = keccak256(abi.encodePacked("recipient-attacker", recipient));
+        uint64 expiry = uint64(block.timestamp + 1000);
+        _register(payment1, recipient, expiry);
+        vm.prank(merchantAuthority);
+        registry.cancelPayment(payment1, keccak256("cancelled"));
+        vm.expectRevert();
+        _register(payment2, recipient, expiry);
+        require(registry.getRecipientReservationOwner(recipient) == payment1, "recipient owner changed");
+    }
+
+    function testFuzzTransferLocatorReservationCannotBeReused(bytes32 locator) public {
+        vm.assume(locator != bytes32(0));
+        bytes32 payment1 = keccak256(abi.encodePacked("locator-owner", locator));
+        bytes32 payment2 = keccak256(abi.encodePacked("locator-attacker", locator));
+        uint64 expiry = uint64(block.timestamp + 1000);
+        _register(payment1, keccak256(abi.encodePacked("recipient-a", locator)), expiry);
+        _register(payment2, keccak256(abi.encodePacked("recipient-b", locator)), expiry);
+        bytes32 optionIdHash = keccak256(abi.encodePacked("option-1"));
+        vm.prank(merchantAuthority);
+        registry.claimSettlement(
+            payment1,
+            keccak256(abi.encodePacked("intent", payment1)),
+            optionIdHash,
+            locator
+        );
+        vm.expectRevert();
+        vm.prank(merchantAuthority);
+        registry.claimSettlement(
+            payment2,
+            keccak256(abi.encodePacked("intent", payment2)),
+            optionIdHash,
+            locator
+        );
+        require(registry.getTransferLocatorOwner(locator) == payment1, "locator owner changed");
+    }
+
+    function testFuzzPaymentIdCannotBeRegisteredTwice(bytes32 paymentId) public {
+        vm.assume(paymentId != bytes32(0));
+        uint64 expiry = uint64(block.timestamp + 1000);
+        _register(paymentId, keccak256(abi.encodePacked("first-recipient", paymentId)), expiry);
+        vm.expectRevert();
+        _register(paymentId, keccak256(abi.encodePacked("second-recipient", paymentId)), expiry);
+        require(
+            registry.getPaymentRegistration(paymentId).status ==
+                ICloudChainPayRegistryV0_1.PaymentStatus.REGISTERED,
+            "original payment registration changed"
+        );
+    }
+
+    function testDifferentRegistryDeploymentsHaveDifferentNamespaces() public {
+        CloudChainPayRegistryV0_1 another = new CloudChainPayRegistryV0_1();
+        require(
+            registry.registryNamespaceId() != another.registryNamespaceId(),
+            "Registry Namespace must include deployment address"
         );
     }
 }

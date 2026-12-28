@@ -18,6 +18,9 @@ class AssetProfileResolutionTests(unittest.TestCase):
             "asset_standard": "erc20",
             "asset_identifier": "0x" + "11" * 20,
             "decimals": 6,
+            "open_items": [],
+            "transfer_event": {"event_name": "Transfer"},
+            "transfer_semantics": {"fee_on_transfer": "reject", "rebasing": "reject"},
         }
         self.asset_ref = {
             "profile_id": "asset.usdc.ethereum",

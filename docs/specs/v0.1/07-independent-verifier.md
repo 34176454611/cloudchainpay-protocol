@@ -1203,3 +1203,55 @@ A VERIFIED result is a bounded conclusion under an explicitly identified protoco
 Independent implementations and portable evidence are essential to the protocol's long-term credibility.
 
 ---
+
+
+**Document governance:** Status: Draft. Version: 0.1. Last Updated: 2026-12-28. Implementation Status: Specification draft; not production-ready.
+
+
+---
+
+## 17. Normative Reconciliation Addendum — Verification Boundaries and Ambiguity
+
+**Status:** Draft normative clarification. This section controls over any inconsistent earlier proposal.
+
+### 17.1 Multi-Option Evaluation
+
+A Payment Intent MAY contain multiple alternative `payment_options[]`. The verifier MUST evaluate each candidate transfer against a specific option, including that option's ChainRef, exact AssetRef, recipient, base-unit amount, Binding Profile, and Finality Profile. Options are alternatives and MUST NOT be added together.
+
+The verifier MUST bind its result to the selected `option_id`. A successful claim for the Payment ID consumes the one settlement opportunity across all options in the Registry Namespace.
+
+### 17.2 Multiple Candidate Transfers
+
+If more than one candidate transfer satisfies the matching predicates, and the protocol rules do not deterministically establish a unique eligible transfer, the verifier MUST return AMBIGUOUS or CONFLICT as appropriate. It MUST NOT choose the first result returned by an RPC endpoint, the earliest indexed result, or a merchant-preferred result.
+
+If two alternative payment options were both paid, the verifier MUST report the duplicate-payment condition. It MUST NOT merge the transfers into one settlement or infer an automatic refund.
+
+### 17.3 Bounded VERIFIED Predicate
+
+A verifier MAY return VERIFIED only when all mandatory predicates pass for one uniquely identified payment option and one specific Transfer Locator:
+- Payment Intent structure, Payment ID derivation, canonical commitment, and merchant signature are valid under the frozen applicable profile.
+- Merchant identity and signing-key authorization are established under the relevant historical identity rules.
+- The selected option's exact chain, asset, recipient, and amount match the underlying transfer event.
+- The transaction succeeded and the event is valid under the chain-specific execution semantics.
+- The Registry registration and claim are valid and final under the Registry's applicable profile.
+- Payment ID and Transfer Locator uniqueness are established within the exact Registry Namespace.
+- The applicable Finality Profile is satisfied.
+- Evidence assurance and source-independence thresholds are met.
+- No unresolved ambiguity, material conflict, or required evidence gap remains.
+
+The report MUST state the protocol, policy, Chain Profile, Asset Profile, Finality Profile, Registry Namespace, evidence assurance level, source-independence assessment, and observation context. VERIFIED is not a permanent truth claim.
+
+### 17.4 Evidence Levels and Source Independence
+
+E1/E2/E3 describe evidence assurance. S0/S1/S2/S3/UNKNOWN describe source independence. They are independent dimensions. A verifier MUST NOT infer one from the other. If a required source-independence threshold is UNKNOWN or unmet, VERIFIED MUST NOT be returned.
+
+### 17.5 Indeterminate Versus Rejected
+
+The verifier SHOULD distinguish:
+- **REJECTED:** A required predicate is demonstrably false, such as a wrong amount, wrong recipient, invalid signature, or failed transaction.
+- **INDETERMINATE:** Required evidence is unavailable, source independence is unknown where required, or the verifier cannot establish the relevant chain/Registry state.
+- **AMBIGUOUS:** More than one candidate remains eligible and no deterministic rule uniquely resolves it.
+- **CONFLICT:** Material evidence or Registry observations are mutually inconsistent.
+- **UNSUPPORTED:** The chain, asset, profile, or protocol feature is not supported by the implementation.
+
+An unavailable RPC endpoint alone MUST NOT be interpreted as proof that a transaction does not exist.

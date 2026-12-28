@@ -180,3 +180,7 @@ Added a dependency-free Node.js implementation of the restricted v0.1 JCS/Intent
 ## P1 — Independent JavaScript CP-ENC-1 implementation
 
 Added `interop/javascript/payment-id.mjs` and a Node.js known-answer runner for CP-ENC-1. CI now checks the exact tagged preimage and Payment ID in both Python and JavaScript, extending the cross-language checks beyond Intent hashing and signatures.
+
+## P1 — Completion and release gate register
+
+Added `docs/RELEASE-GATES.md` to distinguish completed deterministic reference artifacts from profile, verifier, Registry bootstrap, audit, interoperability, licensing, and deployment gates. It explicitly records that current CI does not validate live chain truth, finality, provider independence, EVM state transitions, or production security.

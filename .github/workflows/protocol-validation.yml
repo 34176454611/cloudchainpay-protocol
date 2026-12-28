@@ -57,6 +57,14 @@ jobs:
       - name: Compile draft Registry interface and implementation
         run: npx --yes solc@0.8.24 --base-path . --bin contracts/ICloudChainPayRegistryV0_1.sol contracts/CloudChainPayRegistryV0_1.sol -o /tmp/cloudchainpay-solc-output
 
+      - name: Install Foundry
+        uses: foundry-rs/foundry-toolchain@v1
+        with:
+          version: stable
+
+      - name: Run Registry EVM tests
+        run: forge test --config-path foundry.toml -vv
+
       - name: Markdown lint
         run: |
           npx --yes markdownlint-cli2 README.md REVISION_NOTES.md LICENSE-STATUS.md "docs/*.md" "docs/specs/v0.1/*.md" "docs/adr/*.md" "tests/*.md" "interop/javascript/*.md"

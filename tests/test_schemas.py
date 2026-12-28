@@ -162,6 +162,8 @@ class SchemaTests(unittest.TestCase):
             "issued_at": "2026-12-28T00:00:00Z"
         }
         Draft202012Validator(RECEIPT_SCHEMA, format_checker=FormatChecker()).validate(sample)
+        receipt_vector = json.loads((ROOT / "tests/vectors/receipt-crypto-v0.1.json").read_text())
+        Draft202012Validator(RECEIPT_SCHEMA, format_checker=FormatChecker()).validate(receipt_vector["receipt"])
         invalid = dict(sample)
         invalid["issuer_signature"] = dict(sample["issuer_signature"])
         invalid["issuer_signature"]["signature"] = "AQID"

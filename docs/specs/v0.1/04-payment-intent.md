@@ -729,7 +729,7 @@ Let `JCS_BYTES` be the UTF-8 bytes returned by RFC 8785 for the inner intent obj
 
 ```text
 ASCII("CCP-INTENT-HASH-V1") || 0x00 || JCS_BYTES
-```text
+```
 
 The Intent Hash is SHA-256 over that byte sequence. Its binary form is exactly 32 bytes. Its envelope representation is exactly 64 lowercase hexadecimal characters. The NUL byte is mandatory and MUST NOT be omitted.
 
@@ -743,7 +743,7 @@ ASCII("CCP-INTENT-SIGN-V1")
 || INTENT_HASH_RAW_32
 || uint16_be(length(KEY_ID_ASCII))
 || KEY_ID_ASCII
-```text
+```
 
 `key_id` MUST match `[A-Za-z0-9._:-]{1,128}` and is encoded as ASCII. The two-byte length is unsigned big-endian and MUST equal the number of key identifier bytes. The signature MUST be exactly 64 raw Ed25519 signature bytes, represented in the envelope using canonical RFC 4648 standard Base64 with required padding (88 characters for a 64-byte signature). A verifier MUST reject non-canonical Base64 encodings.
 

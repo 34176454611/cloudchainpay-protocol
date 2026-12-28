@@ -17,6 +17,14 @@
         "observed_hash": "00000000000000001ebf88508a03865c71d452e25f4d51194196a1d22b6653dc",
         "retrieved_at": "2026-12-28",
         "notes": "The draft TRON namespace proposal publishes this mainnet genesis block ID. The final four bytes are 0x2b6653dc, matching the documented eth_chainId value; the namespace proposal remains draft and live node corroboration is outstanding."
+      },
+      {
+        "source": "TRON Protocol TIP-474",
+        "source_url": "https://github.com/tronprotocol/tips/blob/master/tip-474.md",
+        "evidence_class": "protocol_specification",
+        "observed_hash": "00000000000000001ebf88508a03865c71d452e25f4d51194196a1d22b6653dc",
+        "retrieved_at": "2026-12-28",
+        "notes": "Final TIP-474 publishes the full TRON Mainnet genesis block ID and the corresponding eth_chainId derivation. This is a protocol specification, not a live node response."
       }
     ]
   },

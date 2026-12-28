@@ -179,9 +179,7 @@ The Registry contract and its authorization state machine must undergo implement
 
 ---
 
-
 **Document governance:** Status: Draft. Version: 0.1. Last Updated: 2026-12-28. Implementation Status: Specification draft; not production-ready.
-
 
 ---
 
@@ -198,6 +196,7 @@ Payment networks are independent of the Registry Host. A merchant may accept a p
 ### 14.2 Distinct Key Roles
 
 The protocol distinguishes at least:
+
 - **Merchant Identity Anchor:** Establishes continuity of the merchant identity record.
 - **Merchant Signing Key:** Ed25519 key used to sign Payment Intents and merchant statements.
 - **Registry Authority Account:** Ethereum account authorized by the Registry to submit registration, claim, and other permitted Registry operations.

@@ -1271,7 +1271,6 @@ The aggregate and pairwise assessments MUST be reproducible from the retained so
 
 The Receipt MUST distinguish source-provider responses from chain-originated evidence and cryptographic proofs. A source-independence snapshot MUST NOT be presented as proof that the sources returned truthful data. If source records or independence evidence are unavailable, the Receipt MUST mark the corresponding provenance or assessment as unavailable/UNKNOWN; it MUST NOT silently infer S2 or S3.
 
-
 ---
 
 ## 20. Normative Reconciliation Addendum — Frozen Draft v0.1 Receipt Cryptographic Profile
@@ -1294,9 +1293,7 @@ The `issued_at` value MUST use the v0.1 UTC whole-second form `YYYY-MM-DDTHH:MM:
 
 The exact digest preimage is:
 
-```text
-ASCII("CCP-RECEIPT-CONTENT-HASH-V1") || 0x00 || JCS_RECEIPT_CONTENT_BYTES
-```
+    ASCII("CCP-RECEIPT-CONTENT-HASH-V1") || 0x00 || JCS_RECEIPT_CONTENT_BYTES
 
 The Receipt Content Hash is SHA-256 over this preimage. Its binary form is exactly 32 bytes and its JSON representation is exactly 64 lowercase hexadecimal characters. The NUL separator is mandatory.
 
@@ -1304,15 +1301,13 @@ The Receipt Content Hash is SHA-256 over this preimage. Its binary form is exact
 
 The v0.1 Receipt Issuer signature uses pure Ed25519 as defined by RFC 8032. Ed25519ph and Ed25519ctx MUST NOT be substituted. The exact message supplied to Ed25519 is:
 
-```text
-ASCII("CCP-RECEIPT-ISSUER-SIGN-V1")
-|| 0x00
-|| RECEIPT_CONTENT_HASH_RAW_32
-|| uint16_be(length(ISSUER_ID_ASCII))
-|| ISSUER_ID_ASCII
-|| uint16_be(length(KEY_ID_ASCII))
-|| KEY_ID_ASCII
-```
+    ASCII("CCP-RECEIPT-ISSUER-SIGN-V1")
+    || 0x00
+    || RECEIPT_CONTENT_HASH_RAW_32
+    || uint16_be(length(ISSUER_ID_ASCII))
+    || ISSUER_ID_ASCII
+    || uint16_be(length(KEY_ID_ASCII))
+    || KEY_ID_ASCII
 
 Both `issuer_id` and `key_id` MUST match `[A-Za-z0-9._:-]{1,128}` and MUST be encoded as ASCII. Each two-byte length is unsigned big-endian and MUST equal the number of corresponding identifier bytes. The signature MUST be exactly 64 raw Ed25519 bytes represented as canonical RFC 4648 standard Base64 with required padding (88 characters). Non-canonical Base64 MUST be rejected.
 

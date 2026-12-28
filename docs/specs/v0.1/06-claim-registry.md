@@ -1114,11 +1114,11 @@ The Registry MUST emit versioned events for registration, recipient reservation,
 
 ---
 
-## 20. Proposed Registry Administrative-Control Boundary — Pending ADR-0004 Approval
+## 20. Accepted Registry Administrative-Control Boundary — ADR-0004
 
-**Status:** Proposed, not yet normative.
+**Status:** Accepted and normative for the v0.1 initial Registry profile.
 
-The recommended v0.1 initial deployment has no global Administrative Authority, no upgrade function, no proxy, no global pause, and no recovery administrator. Deployment Authority is deploy-only. Protocol Authority has no on-chain privileges. Merchant Registry Authority remains scoped to its own Merchant ID and the explicit state transitions in Section 19.
+The accepted v0.1 initial deployment has no global Administrative Authority, no upgrade function, no proxy, no global pause, and no recovery administrator. Deployment Authority is deploy-only. Protocol Authority has no on-chain privileges. Merchant Registry Authority remains scoped to its own Merchant ID and the explicit state transitions in Section 19.
 
 If accepted, a contract implementation MUST NOT include hidden owner/guardian roles, mutable implementation slots, arbitrary storage mutation, privileged reservation release, or admin override of claim uniqueness. Any later upgradeable or pausable Registry model requires a new ADR and a versioned deployment profile with explicit authority identities and security consequences.
 

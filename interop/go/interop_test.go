@@ -8,7 +8,6 @@ import (
 	"encoding/binary"
 	"encoding/hex"
 	"encoding/json"
-	"fmt"
 	"os"
 	"testing"
 
@@ -57,16 +56,15 @@ func jcsBytes(t *testing.T, raw []byte) []byte {
 	return canonical
 }
 
-func signatureMessage(domain string, digest []byte, firstID, secondID string) []byte {
+func signatureMessage(domain string, digest []byte, identifiers ...string) []byte {
 	out := append([]byte(domain), 0)
 	out = append(out, digest...)
 	var length [2]byte
-	binary.BigEndian.PutUint16(length[:], uint16(len(firstID)))
-	out = append(out, length[:]...)
-	out = append(out, []byte(firstID)...)
-	binary.BigEndian.PutUint16(length[:], uint16(len(secondID)))
-	out = append(out, length[:]...)
-	out = append(out, []byte(secondID)...)
+	for _, identifier := range identifiers {
+		binary.BigEndian.PutUint16(length[:], uint16(len(identifier)))
+		out = append(out, length[:]...)
+		out = append(out, []byte(identifier)...)
+	}
 	return out
 }
 
@@ -165,7 +163,7 @@ func TestPaymentIntentJCSHashAndEd25519(t *testing.T) {
 	if hex.EncodeToString(digest[:]) != v.IntentHash {
 		t.Fatal("Payment Intent Hash mismatch")
 	}
-	message := signatureMessage("CCP-INTENT-SIGN-V1", digest[:], v.KeyID, "")
+	message := signatureMessage("CCP-INTENT-SIGN-V1", digest[:], v.KeyID)
 	if hex.EncodeToString(message) != v.SignatureInput {
 		t.Fatal("Payment Intent signature message mismatch")
 	}
@@ -230,7 +228,3 @@ func TestReceiptContentHashAndIssuerSignature(t *testing.T) {
 	}
 }
 
-func ExampleInterop() {
-	fmt.Println("CloudChainPay cross-language vectors")
-	// Output: CloudChainPay cross-language vectors
-}

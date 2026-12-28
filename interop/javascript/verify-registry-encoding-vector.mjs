@@ -5,6 +5,8 @@ import {
   deriveOptionCommitment,
   optionsCommitmentPreimage,
   deriveOptionsCommitment,
+  deriveRegistryNamespaceId,
+  registryNamespacePreimage,
   toHex
 } from "./registry-encoding.mjs";
 
@@ -16,6 +18,8 @@ if(toHex(optionCommitmentPreimage(option))!==expected.option_abi_preimage) throw
 if(toHex(deriveOptionCommitment(option))!==expected.option_commitment_hash) throw new Error("CP-REG-1 option commitment mismatch");
 if(toHex(optionsCommitmentPreimage([option]))!==expected.options_abi_preimage) throw new Error("CP-REG-1 options ABI preimage mismatch");
 if(toHex(deriveOptionsCommitment([option]))!==expected.options_commitment) throw new Error("CP-REG-1 options commitment mismatch");
+if(toHex(registryNamespacePreimage(vector.namespace))!==expected.namespace_abi_preimage) throw new Error("Registry Namespace ABI preimage mismatch");
+if(toHex(deriveRegistryNamespaceId(vector.namespace))!==expected.registry_namespace_id) throw new Error("Registry Namespace ID mismatch");
 const changed={...option,asset_ref:{...option.asset_ref,decimals:18}};
 if(toHex(deriveOptionCommitment(changed))===expected.option_commitment_hash) throw new Error("AssetRef mutation was not committed");
 console.log("CP-REG-1 JavaScript known-answer vector: OK");

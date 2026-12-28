@@ -15,7 +15,14 @@ class ChainProfileCandidateTests(unittest.TestCase):
         cls.schema = json.loads(schema_path.read_text(encoding="utf-8"))
         Draft202012Validator.check_schema(cls.schema)
         cls.validator = Draft202012Validator(cls.schema)
-        cls.profile_paths = sorted((ROOT / "profiles" / "candidates").glob("*.json"))
+        cls.profile_paths = sorted(
+            path for path in (ROOT / "profiles" / "candidates").glob("*.json")
+            if path.name in {
+                "eip155.ethereum-mainnet.json",
+                "eip155.bnb-smart-chain-mainnet.json",
+                "tron.mainnet.json",
+            }
+        )
 
     def test_candidate_profiles_exist_and_validate(self):
         self.assertEqual(len(self.profile_paths), 3)

@@ -696,3 +696,81 @@ A transaction included before expiry but finalized afterward MUST be evaluated u
 For the v0.1 third-revision data model, the normative top-level field names are `protocol_version`, `merchant_id`, `payment_id`, `order_reference`, `order_nonce`, `payment_nonce`, `payment_options`, `issued_at`, `expires_at`, and the signature envelope. Each `payment_options[]` entry MUST contain `option_id`, `chain_ref`, `asset_ref`, `recipient`, `amount_base_units`, `binding_profile`, and `finality_profile`. Earlier single-chain fields such as top-level `chain_ref`, `asset_id`, `amount`, and `binding_mode` are superseded by the option structure.
 
 **Document governance:** Status: Draft. Version: 0.1. Last Updated: 2026-12-28. Dependencies: CCP-SPEC-001 through CCP-SPEC-012 as applicable. Implementation Status: Specification draft; not production-ready.
+
+
+---
+
+## 18. Normative Reconciliation Addendum — Frozen Draft v0.1 Intent Cryptographic Profile
+
+**Status:** Draft normative clarification for the third-revision branch. This addendum supersedes conflicting illustrative or unresolved cryptographic wording in Sections 4 and 6. It freezes the byte-level profile for this work branch; it does not by itself establish production readiness or cross-language conformance.
+
+### 18.1 Signed Object and Envelope Boundary
+
+The signed object is the inner JSON object at the top-level `intent` member of the Payment Intent envelope. The sibling top-level `signature` object is not part of the JCS input and MUST NOT be included in the Intent Hash. The envelope MUST contain exactly the fields defined by the Payment Intent schema. The `key_id` is carried in the signature envelope and is cryptographically bound by the signature message defined in Section 18.5.
+
+The v0.1 intent object MUST use the field names and multi-chain `payment_options[]` structure in Section 17.7. Earlier single-chain fields and the earlier proposed placement of `key_id` or `identity_version` inside the intent object are superseded. The signature envelope MUST contain `signature_version`, `signature_algorithm`, `key_id`, `intent_hash`, and `signature`.
+
+### 18.2 Nonce and Payment ID Validation
+
+`order_nonce` and `payment_nonce` MUST each be exactly 16 raw bytes represented in JSON as 32 lowercase hexadecimal characters. A verifier MUST reject uppercase hex, prefixes, whitespace, padding, or any other representation. Both values MUST be decoded to raw bytes before cryptographic use.
+
+`order_reference` MUST already be Unicode NFC in the signed intent. It MUST be UTF-8 encodable and no longer than 256 bytes. A verifier MUST reject a non-NFC value; it MUST NOT silently normalize the signed object. CP-ENC-1 Payment ID derivation uses the 16 raw bytes decoded from `order_nonce`, the canonical ASCII Merchant ID, and the NFC UTF-8 Order Reference. `payment_nonce` MUST NOT participate in Payment ID derivation.
+
+The `payment_id` MUST equal the exact CP-ENC-1 result. Implementations MUST compare all 64 lowercase hexadecimal digest characters and the `ccp1_` prefix.
+
+### 18.3 JSON Input and RFC 8785 JCS
+
+The input MUST be valid UTF-8 JSON without a byte-order mark. Duplicate object member names MUST be rejected before conversion to an in-memory object. Invalid UTF-8, unpaired surrogate code points, non-finite numeric constants, and floating-point values MUST be rejected. JSON integers MUST remain within the I-JSON safe integer range (absolute value no greater than 9007199254740991). The v0.1 schema uses an integer only for `asset_ref.decimals`; monetary quantities MUST remain decimal integer strings.
+
+The canonical byte sequence MUST be produced by RFC 8785 JSON Canonicalization Scheme over the complete inner `intent` object. Implementations MUST follow RFC 8785 property ordering and string escaping; they MUST NOT use a language's default JSON serializer as a substitute unless it is proven byte-for-byte equivalent for the permitted data model. JCS does not normalize Unicode. The NFC requirement for `order_reference` is a separate semantic validation rule.
+
+### 18.4 Intent Hash
+
+Let `JCS_BYTES` be the UTF-8 bytes returned by RFC 8785 for the inner intent object. The exact digest preimage is:
+
+```
+ASCII("CCP-INTENT-HASH-V1") || 0x00 || JCS_BYTES
+```
+
+The Intent Hash is SHA-256 over that byte sequence. Its binary form is exactly 32 bytes. Its envelope representation is exactly 64 lowercase hexadecimal characters. The NUL byte is mandatory and MUST NOT be omitted.
+
+### 18.5 Ed25519 Signature Input
+
+The v0.1 signature algorithm is pure Ed25519 as defined by RFC 8032; Ed25519ph and Ed25519ctx MUST NOT be substituted. The exact message supplied to Ed25519 is:
+
+```
+ASCII("CCP-INTENT-SIGN-V1")
+|| 0x00
+|| INTENT_HASH_RAW_32
+|| uint16_be(length(KEY_ID_ASCII))
+|| KEY_ID_ASCII
+```
+
+`key_id` MUST match `[A-Za-z0-9._:-]{1,128}` and is encoded as ASCII. The two-byte length is unsigned big-endian and MUST equal the number of key identifier bytes. The signature MUST be exactly 64 raw Ed25519 signature bytes, represented in the envelope using canonical RFC 4648 standard Base64 with required padding (88 characters for a 64-byte signature). A verifier MUST reject non-canonical Base64 encodings.
+
+The `key_id` MUST resolve to the historical Merchant Signing Key record applicable to the Intent. Signature verification MUST be followed by authorization/status evaluation under CCP-SPEC-003. A valid Ed25519 signature alone does not establish that the key was authorized.
+
+### 18.6 Timestamp Representation
+
+`issued_at` and `expires_at` MUST use UTC timestamps with whole-second precision in the exact form `YYYY-MM-DDTHH:MM:SSZ`. Lowercase separators, numeric offsets, fractional seconds, omitted seconds, and leap-second notation are not accepted in v0.1. Both values MUST be valid Gregorian calendar timestamps, and `expires_at` MUST be later than `issued_at`. These are merchant-declared values, not trusted timestamps; chain inclusion and finality interpretation remain governed by the selected Finality Profile.
+
+### 18.7 Reference Vector and Verification Order
+
+The normative draft vector is `CP-INTENT-CRYPTO-001` in `tests/vectors/payment-intent-crypto-v0.1.json`. It fixes the inner intent object, canonical JCS bytes, Intent Hash, signature message, test public key, and signature. The vector's private seed is public test material and MUST NEVER be used outside test execution.
+
+A conforming verifier MUST, at minimum, perform these operations in order:
+
+1. Strictly parse UTF-8 JSON and reject duplicate keys and disallowed numeric values.
+2. Validate the envelope and intent structural schema.
+3. Validate nonce encoding, NFC Order Reference, canonical Merchant ID, timestamps, and Payment ID derivation.
+4. Canonicalize the inner intent object using RFC 8785 JCS.
+5. Recompute and compare the Intent Hash.
+6. Resolve `key_id` against the applicable historical merchant identity/key record.
+7. Reconstruct the exact signature message and verify the Ed25519 signature.
+8. Evaluate whether the resolved key was authorized and not disqualified under the applicable historical identity policy.
+
+Failure at any step MUST prevent a successful commitment-verification result. Missing historical identity evidence MUST produce an indeterminate/unsupported outcome, not an assumed authorization.
+
+### 18.8 Implementation Boundary
+
+The reference helper and vector establish a reproducible Python test target for this draft profile. They do not prove independent cross-language interoperability, key lifecycle correctness, Registry state, blockchain payment, finality, or production security. Cross-language execution of the vector and integration with historical identity verification remain conformance gates.

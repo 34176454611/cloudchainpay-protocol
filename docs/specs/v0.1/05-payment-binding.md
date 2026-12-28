@@ -521,9 +521,7 @@ No production-ready Payment Binding implementation is claimed.
 
 ---
 
-
 **Document governance:** Status: Draft. Version: 0.1. Last Updated: 2026-12-28. Implementation Status: Specification draft; not production-ready.
-
 
 ---
 
@@ -546,6 +544,7 @@ Where one Payment Intent contains alternative options on different chains, each 
 ### 16.3 Binding Profile Lifecycle
 
 A Binding Profile MUST define:
+
 - Profile identifier and immutable version.
 - Supported ChainRef and AssetRef formats.
 - Recipient canonicalization and validation.

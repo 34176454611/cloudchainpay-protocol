@@ -47,10 +47,12 @@ The addenda clarify multi-chain options, Ethereum Registry hosting, Namespace-sc
 - `reference/verifier.py`: Minimal in-memory deterministic matching and uniqueness model.
 - `tests/test_reference_verifier.py`: Unit tests for the reference model.
 - `tests/README.md`: Test scope and invocation.
+- `tests/test_schemas.py`: Draft 2020-12 schema meta-validation and sample structural tests.
+- `.github/workflows/protocol-validation.yml`: CI workflow for unit/schema tests, JSON syntax, and Markdown lint.
 
 The schemas do not enforce all cross-field or chain-specific semantic rules. Examples include Payment ID recomputation, JCS canonicalization, nonce randomness, unique `option_id` values, signature verification, chain-specific recipient validation, Receipt Content Hash calculation, and historical key authorization. These require semantic validators and frozen profiles.
 
-The Python reference model does not perform cryptographic signature verification, RPC queries, chain finality verification, source-independence discovery, Registry contract calls, or concurrency-safe on-chain atomicity. It is not a production verifier.
+The Python reference model does not perform cryptographic signature verification, RPC queries, chain finality verification, source-independence discovery, Registry contract calls, or concurrency-safe on-chain atomicity. It is not a production verifier. The schema tests validate schema structure and sample payload shape only; they do not implement the omitted semantic checks.
 
 ## Open implementation blockers
 

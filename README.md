@@ -77,7 +77,7 @@ The repository includes deterministic reference implementations, draft schemas, 
 
 **Status: Protocol specification and reference engineering; not a production release.**
 
-Completed work includes core cryptographic vectors, signed versioned AssetRef and Chain Profile references, Receipt integrity helpers, offline EVM/TRON event decoders, an in-memory Registry state model, a strict offline EVM Registry event decoder, a first-pass immutable Solidity Registry implementation with Foundry tests, and Python/JavaScript/Go interoperability checks.
+Completed work includes core cryptographic vectors, signed versioned AssetRef and Chain Profile references, Receipt integrity helpers, offline EVM/TRON event decoders, an in-memory Registry state model, a strict offline EVM Registry event decoder, bounded EVM/TRON RPC evidence acquisition adapters, a first-pass immutable Solidity Registry implementation with Foundry tests, and Python/JavaScript/Go interoperability checks.
 
 Material release blockers remain:
 

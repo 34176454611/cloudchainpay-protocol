@@ -1,0 +1,90 @@
+"""Deterministic Verification Report outcome selection.
+
+This decision helper evaluates supplied predicate snapshots. It does not
+perform the underlying cryptographic, chain, Registry, or identity checks.
+"""
+from collections.abc import Mapping
+
+
+REQUIRED_PREDICATES = frozenset({
+    "intent_structure",
+    "payment_id",
+    "intent_hash",
+    "merchant_signature",
+    "merchant_identity",
+    "registry_registration",
+    "transfer_execution",
+    "transfer_event",
+    "asset_profile",
+    "payment_binding",
+    "settlement_claim",
+    "uniqueness",
+    "finality",
+    "evidence_assurance",
+    "source_independence",
+    "receipt_integrity",
+})
+
+PREDICATE_STATES = frozenset({
+    "PASS", "FAIL", "PENDING", "INDETERMINATE",
+    "AMBIGUOUS", "CONFLICT", "UNSUPPORTED",
+})
+
+
+def derive_final_status(predicates, required_predicates=REQUIRED_PREDICATES):
+    """Derive a bounded report status using the normative precedence order."""
+    if not isinstance(predicates, Mapping):
+        raise TypeError("predicates must be a mapping of predicate ID to state")
+    normalized = {}
+    for predicate_id, state in predicates.items():
+        if not isinstance(predicate_id, str) or not predicate_id:
+            raise ValueError("predicate IDs must be non-empty strings")
+        if state not in PREDICATE_STATES:
+            raise ValueError("unknown predicate state: " + str(state))
+        normalized[predicate_id] = state
+
+    required = set(required_predicates)
+    if not required.issubset(normalized):
+        return "INDETERMINATE"
+
+    states = [normalized[key] for key in required]
+    if "FAIL" in states:
+        return "REJECTED"
+    if "CONFLICT" in states:
+        return "CONFLICT"
+    if "AMBIGUOUS" in states:
+        return "AMBIGUOUS"
+    if "UNSUPPORTED" in states:
+        return "UNSUPPORTED"
+    if "PENDING" in states:
+        return "PENDING"
+    if "INDETERMINATE" in states:
+        return "INDETERMINATE"
+    return "VERIFIED"
+
+
+def build_predicate_snapshot(results):
+    """Validate and normalize predicate records for portable report creation."""
+    if not isinstance(results, list) or not results:
+        raise ValueError("predicate results must be a non-empty list")
+    seen = set()
+    normalized = []
+    for item in results:
+        if not isinstance(item, dict):
+            raise ValueError("each predicate result must be an object")
+        predicate_id = item.get("predicate_id")
+        state = item.get("status")
+        if not isinstance(predicate_id, str) or not predicate_id:
+            raise ValueError("predicate_id must be a non-empty string")
+        if predicate_id in seen:
+            raise ValueError("duplicate predicate_id")
+        if state not in PREDICATE_STATES:
+            raise ValueError("unknown predicate state")
+        seen.add(predicate_id)
+        normalized.append({
+            "predicate_id": predicate_id,
+            "status": state,
+            "evidence_item_ids": sorted(set(item.get("evidence_item_ids", []))),
+            "reason_codes": sorted(set(item.get("reason_codes", []))),
+        })
+    return normalized

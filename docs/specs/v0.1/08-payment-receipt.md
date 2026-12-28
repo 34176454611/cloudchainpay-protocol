@@ -1247,7 +1247,6 @@ A verifier MUST distinguish:
 
 An issuer signature MUST NOT override an invalid merchant signature, invalid Registry proof, mismatched transfer, insufficient finality, or unresolved evidence conflict.
 
-
 ---
 
 ## 19. Normative Reconciliation Addendum — Receipt Source-Independence Snapshot

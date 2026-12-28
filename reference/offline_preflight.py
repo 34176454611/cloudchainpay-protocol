@@ -1,10 +1,15 @@
 """Offline Receipt package preflight.
 
 This is not a complete Independent Verifier. It verifies locally available
-cryptographic commitments, signed profile artifacts, receipt integrity, and
-manifest bytes. It deliberately leaves identity, live chain, Registry,
-settlement, finality, and source-independence predicates unresolved.
+cryptographic commitments, signed profile artifacts, receipt structure and
+integrity, and manifest bytes. It deliberately leaves identity, live chain,
+Registry, settlement, finality, and source-independence predicates unresolved.
 """
+import json
+from pathlib import Path
+
+from jsonschema import Draft202012Validator, FormatChecker
+
 from reference.intent_crypto import (
     canonicalize_intent,
     intent_hash_hex,
@@ -21,6 +26,26 @@ from reference.receipt_validation import (
     verify_manifest_files,
 )
 from reference.verification_report import REQUIRED_PREDICATES, derive_final_status
+
+
+SCHEMA_PATH = Path(__file__).resolve().parents[1] / "schemas" / "payment-receipt.schema.json"
+
+
+def validate_receipt_structure(receipt):
+    """Validate the complete Receipt envelope against the repository schema."""
+    if not isinstance(receipt, dict):
+        raise ValueError("receipt must be an object")
+    schema = json.loads(SCHEMA_PATH.read_text(encoding="utf-8"))
+    validator = Draft202012Validator(schema, format_checker=FormatChecker())
+    errors = sorted(
+        validator.iter_errors(receipt),
+        key=lambda error: (tuple(str(part) for part in error.absolute_path), error.message),
+    )
+    if errors:
+        error = errors[0]
+        location = ".".join(str(part) for part in error.absolute_path) or "$"
+        raise ValueError("Receipt schema violation at " + location + ": " + error.message)
+    return True
 
 
 EXTERNAL_PREDICATES = (
@@ -57,8 +82,7 @@ def preflight_receipt_package(
         reasons.append({"predicate_id": predicate, "reason_code": code, "detail": detail})
 
     try:
-        if not isinstance(receipt, dict):
-            raise ValueError("receipt must be an object")
+        validate_receipt_structure(receipt)
         intent = receipt.get("intent")
         canonicalize_intent(intent)
         predicates["intent_structure"] = "PASS"

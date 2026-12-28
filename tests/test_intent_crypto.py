@@ -92,6 +92,20 @@ class IntentCryptoTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             canonicalize_intent(changed)
 
+    def test_asset_profile_reference_is_signed_and_versioned(self):
+        asset_ref = VECTOR["intent"]["payment_options"][0]["asset_ref"]
+        self.assertEqual(asset_ref["profile_id"], "asset.usdc.ethereum")
+        self.assertEqual(asset_ref["profile_version"], "0.1.0")
+        changed = copy.deepcopy(VECTOR["intent"])
+        changed["payment_options"][0]["asset_ref"]["profile_version"] = "0.1.1"
+        self.assertNotEqual(compute_intent_hash(changed), compute_intent_hash(VECTOR["intent"]))
+
+    def test_malformed_asset_profile_reference_is_rejected(self):
+        changed = copy.deepcopy(VECTOR["intent"])
+        changed["payment_options"][0]["asset_ref"]["profile_version"] = "latest"
+        with self.assertRaises(ValueError):
+            canonicalize_intent(changed)
+
     def test_replaces_payment_id_cannot_reference_itself(self):
         changed = copy.deepcopy(VECTOR["intent"])
         changed["replaces_payment_id"] = changed["payment_id"]

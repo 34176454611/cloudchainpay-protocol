@@ -145,9 +145,9 @@
       "properties": {
         "standard": {
           "enum": [
-            "ERC-20",
-            "TRC-20",
-            "NATIVE"
+            "erc20",
+            "trc20",
+            "native"
           ]
         },
         "identifier": {

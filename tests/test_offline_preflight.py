@@ -325,5 +325,38 @@ class OfflinePreflightTests(unittest.TestCase):
         self.assertEqual(result["predicates"]["evidence_manifest"], "PASS")
 
 
+    def test_zip_archive_rejects_receipt_json_as_manifest_item(self):
+        changed = copy.deepcopy(self.receipt)
+        changed["evidence_manifest"]["entries"][0]["path"] = "receipt.json"
+        output = io.BytesIO()
+        with zipfile.ZipFile(output, "w", compression=zipfile.ZIP_DEFLATED) as archive:
+            archive.writestr("receipt.json", json.dumps(changed).encode("utf-8"))
+            archive.writestr("evidence/fixture.bin", self.raw_file)
+        with self.assertRaises(ValueError):
+            preflight_receipt_archive(
+                output.getvalue(),
+                raw_public_key(self.merchant_seed),
+                raw_public_key(self.issuer_seed),
+                [self.chain_profile],
+                [self.asset_profile],
+            )
+
+    def test_zip_archive_rejects_unmanifested_files(self):
+        output = io.BytesIO()
+        raw_receipt = json.dumps(self.receipt, separators=(",", ":")).encode("utf-8")
+        with zipfile.ZipFile(output, "w", compression=zipfile.ZIP_DEFLATED) as archive:
+            archive.writestr("receipt.json", raw_receipt)
+            archive.writestr("evidence/fixture.bin", self.raw_file)
+            archive.writestr("evidence/unreferenced.bin", b"not covered by manifest")
+        with self.assertRaises(ValueError):
+            preflight_receipt_archive(
+                output.getvalue(),
+                raw_public_key(self.merchant_seed),
+                raw_public_key(self.issuer_seed),
+                [self.chain_profile],
+                [self.asset_profile],
+            )
+
+
 if __name__ == "__main__":
     unittest.main()

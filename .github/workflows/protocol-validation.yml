@@ -63,7 +63,7 @@ jobs:
           version: stable
 
       - name: Run Registry EVM tests
-        run: forge test --config-path foundry.toml -vv
+        run: forge test --config-path foundry.toml --fuzz-runs 512 -vv
 
       - name: Markdown lint
         run: |

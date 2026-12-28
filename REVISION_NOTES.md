@@ -302,3 +302,14 @@ Added `schemas/rpc-observation.schema.json` and `reference/rpc_observation.py`. 
 ## P1 — Slither static-analysis gate
 
 Pinned Slither 0.11.6 in CI with `--fail-high` and uploaded the JSON detector report with the commit-addressed Registry build artifacts. The latest run analyzed two contracts with 102 detectors and emitted 12 non-high results: exact enum sentinel equality, `block.timestamp` expiry-cutoff comparisons, and versioned contract naming. An `uninitialized-local` warning was removed by explicitly initializing the replacement state sentinel. The remaining findings are documented and intentionally visible; the static-analysis pass is not an independent audit.
+
+
+## P1 — EVM/TRON RPC-bound transfer evidence assembly
+
+Added `reference/chain_evidence.py` to bind portable RPC Observation records to the offline transfer decoders. EVM assembly validates Chain ID, transaction receipt identity, receipt-to-block hash/height consistency, and unique transaction membership in the containing block. TRON assembly binds the transaction-body `txID` to the same-ID solidified TransactionInfo, checks the block number and successful execution receipt, then preserves canonical log ordinals. Malformed RPC hash fields fail closed. The adapter emits E1 and UNKNOWN source independence and never marks finality satisfied.
+
+## P1 — Ethereum finalized-tag signal
+
+The EVM evidence adapter can optionally consume an `eth_getBlockByNumber("finalized")` observation plus a canonical block-at-receipt-height observation. It checks that the receipt block is canonical at its height and is not above the returned finalized height. This is explicitly a single-provider finalized-tag signal, not an authenticated consensus proof or a finality PASS. The current Ethereum Chain Profile remains a candidate, so the output remains `finality_satisfied=false`. TRON solidified TransactionInfo is likewise retained as a provider signal only.
+
+CI run [52326394091](https://github.com/34176454611/cloudchainpay-protocol/actions/runs/52326394091) passed the Python/schema suite, JavaScript and Go cryptographic vector runners, JSON validation, Solidity compilation, Foundry EVM tests and fuzz properties, Slither high-severity gate, reproducible Registry artifact upload, and Markdown lint (zero issues). This run validates repository behavior only; it does not establish live RPC truth, provider independence, frozen finality profiles, or production verification.

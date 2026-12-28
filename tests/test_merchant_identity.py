@@ -1,9 +1,17 @@
 import base64
 import copy
 import unittest
+import json
+from pathlib import Path
+
+from jsonschema import Draft202012Validator
 
 from cryptography.hazmat.primitives import serialization
 from cryptography.hazmat.primitives.asymmetric.ed25519 import Ed25519PrivateKey
+
+ROOT = Path(__file__).resolve().parents[1]
+IDENTITY_SCHEMA = json.loads((ROOT / "schemas/merchant-identity-record.schema.json").read_text())
+
 
 from reference.merchant_identity import (
     compute_identity_record_hash,
@@ -99,6 +107,7 @@ class MerchantIdentityTests(unittest.TestCase):
                     derive_merchant_id_hash(value)
 
     def test_single_signed_identity_record_validates(self):
+        Draft202012Validator(IDENTITY_SCHEMA).validate(self.record1)
         result = validate_identity_record(self.record1)
         self.assertEqual(result["merchant_id"], "dns:merchant.example")
         self.assertEqual(result["identity_version"], 1)

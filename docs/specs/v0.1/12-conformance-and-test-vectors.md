@@ -634,3 +634,7 @@ The repository now includes `schemas/verification-report.schema.json` and `refer
 ## 22. Cross-Language Intent Cryptography
 
 The published Payment Intent known-answer vector is now checked by both the Python reference implementation and an independent Node.js implementation. CI requires both to reproduce the canonical Intent bytes, Intent Hash, signature-message bytes, and Ed25519 verification result. This is a two-language cryptographic interoperability check for the current vector, not proof of broad implementation interoperability or full protocol conformance.
+
+## 23. Cross-Language Payment ID Vector
+
+The CP-ENC-1 known-answer vector is now checked by both the Python and JavaScript reference implementations. CI compares the exact encoded preimage and derived Payment ID. This is a deterministic interoperability check for the published vector only.

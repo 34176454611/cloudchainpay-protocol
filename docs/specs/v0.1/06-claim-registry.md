@@ -1111,3 +1111,16 @@ The Replacement Link Record MUST preserve `previous_payment_id`, `replacement_pa
 Payment ID, RecipientCommitment, and Transfer Locator reservations MUST remain queryable for the lifetime of the Registry Namespace. Expiration, cancellation, supersession, invalidation, and claim invalidation MUST NOT delete or release them.
 
 The Registry MUST emit versioned events for registration, recipient reservation, expiration, cancellation, invalidation, replacement linking, claim acceptance, and claim invalidation. Events and state reads MUST be sufficient to reconstruct the registration and claim history. The Registry's state MUST never be interpreted as external-chain verification or as a Receipt Issuer signature.
+
+
+---
+
+## 20. Proposed Registry Administrative-Control Boundary — Pending ADR-0004 Approval
+
+**Status:** Proposed, not yet normative.
+
+The recommended v0.1 initial deployment has no global Administrative Authority, no upgrade function, no proxy, no global pause, and no recovery administrator. Deployment Authority is deploy-only. Protocol Authority has no on-chain privileges. Merchant Registry Authority remains scoped to its own Merchant ID and the explicit state transitions in Section 19.
+
+If accepted, a contract implementation MUST NOT include hidden owner/guardian roles, mutable implementation slots, arbitrary storage mutation, privileged reservation release, or admin override of claim uniqueness. Any later upgradeable or pausable Registry model requires a new ADR and a versioned deployment profile with explicit authority identities and security consequences.
+
+A new deployment is a new Registry Namespace. It MUST NOT claim inherited uniqueness from the prior Namespace. The no-pause/no-upgrade proposal creates a material residual risk: a critical defect cannot be patched in place and users must cease interaction and migrate through a separately identified Namespace.

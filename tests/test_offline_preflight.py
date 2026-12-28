@@ -8,7 +8,7 @@ from cryptography.hazmat.primitives import serialization
 from cryptography.hazmat.primitives.asymmetric.ed25519 import Ed25519PrivateKey
 
 from reference.intent_crypto import create_signature_envelope
-from reference.offline_preflight import preflight_receipt_package
+from reference.offline_preflight import preflight_receipt_document, preflight_receipt_package
 from reference.profile_resolution import (
     compute_asset_profile_hash,
     compute_chain_profile_hash,
@@ -167,6 +167,40 @@ class OfflinePreflightTests(unittest.TestCase):
         result = self.preflight(receipt=changed)
         self.assertEqual(result["final_status"], "REJECTED")
         self.assertEqual(result["predicates"]["intent_hash"], "FAIL")
+
+    def test_raw_receipt_document_uses_strict_parser(self):
+        raw = json.dumps(self.receipt, separators=(",", ":")).encode("utf-8")
+        result = preflight_receipt_document(
+            raw,
+            {"evidence/fixture.bin": self.raw_file},
+            raw_public_key(self.merchant_seed),
+            raw_public_key(self.issuer_seed),
+            [self.chain_profile],
+            [self.asset_profile],
+        )
+        self.assertEqual(result["final_status"], "INDETERMINATE")
+
+    def test_raw_receipt_document_rejects_duplicate_json_keys(self):
+        with self.assertRaises(ValueError):
+            preflight_receipt_document(
+                b'{"receipt_version":"0.1","receipt_version":"0.1"}',
+                {},
+                raw_public_key(self.merchant_seed),
+                raw_public_key(self.issuer_seed),
+                [],
+                [],
+            )
+
+    def test_raw_receipt_document_rejects_utf8_bom(self):
+        with self.assertRaises(ValueError):
+            preflight_receipt_document(
+                b"\xef\xbb\xbf{}",
+                {},
+                raw_public_key(self.merchant_seed),
+                raw_public_key(self.issuer_seed),
+                [],
+                [],
+            )
 
     def test_offline_preflight_never_claims_verified(self):
         result = self.preflight()

@@ -233,7 +233,8 @@ contract CloudChainPayRegistryV0_1 is ICloudChainPayRegistryV0_1 {
             "ALREADY_REPLACED");
         require(_claims[previousPaymentIdHash].status == ClaimStatus.NONE, "OLD_PAYMENT_CLAIMED");
 
-        PaymentStatus previousState;
+        // Initialize the replacement-state sentinel explicitly; all valid branches below overwrite it.
+        PaymentStatus previousState = PaymentStatus.NONE;
         if (previous.status == PaymentStatus.REGISTERED) {
             if (block.timestamp < previous.expiresAt) {
                 previousState = PaymentStatus.REGISTERED;
@@ -406,6 +407,7 @@ contract CloudChainPayRegistryV0_1 is ICloudChainPayRegistryV0_1 {
 
     function _registerPayment(PaymentRegistrationInput calldata input) internal {
         require(input.paymentIdHash != bytes32(0), "ZERO_PAYMENT_ID");
+        // Exact equality against the NONE enum sentinel is the registration uniqueness guard.
         require(_payments[input.paymentIdHash].status == PaymentStatus.NONE, "PAYMENT_EXISTS");
         require(input.intentHash != bytes32(0), "ZERO_INTENT_HASH");
         require(input.merchantIdHash != bytes32(0), "ZERO_MERCHANT");

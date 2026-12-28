@@ -25,6 +25,7 @@ This branch is a controlled revision of the protocol-design repository. It is no
 ## Specification reconciliation performed
 
 The following specification files received third-revision reconciliation addenda:
+
 - 01 Architecture
 - 02 Merchant Authority
 - 03 Merchant Identity Binding

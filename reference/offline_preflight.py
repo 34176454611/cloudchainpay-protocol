@@ -181,8 +181,22 @@ def preflight_receipt_package(
         predicates["receipt_integrity"] = "PASS"
 
         manifest = receipt.get("evidence_manifest")
-        manifest_results = verify_manifest_files(manifest, files)
+        try:
+            manifest_results = verify_manifest_files(manifest, files)
+        except ValueError as exc:
+            fail("evidence_manifest", "EVIDENCE_MANIFEST_INVALID", str(exc))
+            raise
         states = {item["status"] for item in manifest_results}
+        allowed_manifest_states = {
+            "PRESENT", "MISSING", "EXTERNAL_UNAVAILABLE", "INTEGRITY_MISMATCH"
+        }
+        if not states.issubset(allowed_manifest_states):
+            fail(
+                "evidence_manifest",
+                "EVIDENCE_MANIFEST_STATUS_INVALID",
+                "Manifest verifier returned an unknown evidence status",
+            )
+            raise ValueError("Evidence Manifest contains an unknown evidence status")
         if "INTEGRITY_MISMATCH" in states:
             fail("evidence_manifest", "EVIDENCE_INTEGRITY_FAILURE", "An embedded manifest item failed length/hash verification")
             raise ValueError("Evidence Manifest integrity check failed")

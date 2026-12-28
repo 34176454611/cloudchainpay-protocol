@@ -1,4 +1,8 @@
+import json
 import unittest
+from pathlib import Path
+
+from jsonschema import Draft202012Validator
 
 from reference.transfer_locator import (
     derive_transfer_locator_hash,
@@ -7,6 +11,38 @@ from reference.transfer_locator import (
 
 
 class TransferLocatorTests(unittest.TestCase):
+    def test_json_schema_accepts_account_event_and_rejects_ambiguous_locator(self):
+        root = Path(__file__).resolve().parents[1]
+        schema = json.loads((root / "schemas/transfer-locator.schema.json").read_text())
+        validator = Draft202012Validator(schema)
+        valid = {
+            "chain_ref": "eip155:1",
+            "locator_type": "account_event",
+            "transaction_id": "11" * 32,
+            "event_index": 0,
+        }
+        self.assertTrue(validator.is_valid(valid))
+        self.assertFalse(validator.is_valid({**valid, "output_index": 0}))
+        self.assertFalse(validator.is_valid({**valid, "event_index": -1}))
+        self.assertFalse(validator.is_valid({**valid, "transaction_id": "0xGG"}))
+
+    def test_published_json_vector_matches_reference_implementation(self):
+        root = Path(__file__).resolve().parents[1]
+        vector = json.loads(
+            (root / "tests/vectors/transfer-locator-v0.1.json").read_text()
+        )
+        txid = bytes.fromhex(vector["transaction_id_hex"])
+        preimage = encode_transfer_locator_preimage(
+            vector["chain_ref"], vector["locator_type"], txid, vector["event_index"]
+        )
+        self.assertEqual(preimage.hex(), vector["preimage_hex"])
+        self.assertEqual(
+            derive_transfer_locator_hash(
+                vector["chain_ref"], vector["locator_type"], txid, vector["event_index"]
+            ),
+            vector["transfer_locator_hash"],
+        )
+
     def test_cp_tl_1_reference_vector(self):
         txid = bytes.fromhex("11" * 32)
         preimage = encode_transfer_locator_preimage(

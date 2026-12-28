@@ -33,16 +33,20 @@ def decode_erc20_transfer_candidates(receipt, chain_ref, asset_identifier,
     """Return exact matching Transfer logs, preserving receipt log ordinals."""
     if not isinstance(receipt, dict):
         raise ValueError("transaction receipt must be an object")
-    if not isinstance(chain_ref, str) or not chain_ref:
-        raise ValueError("chain_ref must be explicit")
+    if not isinstance(chain_ref, str) or not re.fullmatch(r"eip155:[1-9][0-9]*", chain_ref):
+        raise ValueError("chain_ref must be a canonical EVM eip155 ChainRef")
     status = receipt.get("status")
     if status not in ("0x1", "0x01"):
         raise ValueError("transaction receipt is not explicitly successful")
     tx_hash = _hex_bytes(receipt.get("transactionHash"), HEX_32, "transactionHash")
     contract = _address_bytes(asset_identifier, "asset_identifier")
     recipient = _address_bytes(expected_recipient, "expected_recipient")
-    if isinstance(expected_amount, bool) or not isinstance(expected_amount, int) or expected_amount <= 0:
-        raise ValueError("expected_amount must be a positive integer")
+    if (
+        isinstance(expected_amount, bool)
+        or not isinstance(expected_amount, int)
+        or not 1 <= expected_amount < 2**256
+    ):
+        raise ValueError("expected_amount must be a positive uint256")
     logs = receipt.get("logs")
     if not isinstance(logs, list):
         raise ValueError("receipt logs must be an array")

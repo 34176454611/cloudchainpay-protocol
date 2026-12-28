@@ -6,11 +6,11 @@ pragma solidity ^0.8.24;
 /// @dev Function signatures and storage semantics are provisional and require security review.
 interface ICloudChainPayRegistryV0_1 {
     enum PaymentStatus {
-        NONE, REGISTERED, EXPIRED, CANCELLED, SUPERSEDED, INVALIDATED, SETTLED
+        NONE, REGISTERED, EXPIRED, CANCELLED, SUPERSEDED, INVALIDATED, SETTLED // SETTLED means claim recorded, not VERIFIED
     }
 
     enum ClaimStatus {
-        NONE, CLAIMED, INVALIDATED, SUPERSEDED
+        NONE, CLAIMED, INVALIDATED
     }
 
     struct PaymentOptionCommitment {
@@ -27,6 +27,8 @@ interface ICloudChainPayRegistryV0_1 {
         bytes32 paymentIdHash;
         bytes32 intentHash;
         bytes32 merchantIdHash;
+        bytes32 orderReferenceHash;
+        bytes32 replacesPaymentIdHash;
         bytes32 optionsCommitment;
         uint64 expiresAt;
         PaymentOptionCommitment[] options;
@@ -35,6 +37,8 @@ interface ICloudChainPayRegistryV0_1 {
     struct PaymentRegistrationView {
         bytes32 intentHash;
         bytes32 merchantIdHash;
+        bytes32 orderReferenceHash;
+        bytes32 replacesPaymentIdHash;
         bytes32 optionsCommitment;
         uint64 registeredAt;
         uint64 expiresAt;
@@ -50,6 +54,7 @@ interface ICloudChainPayRegistryV0_1 {
         address claimant;
         uint32 authorityEpoch;
         ClaimStatus status;
+        bytes32 reasonCodeHash;
     }
 
     event MerchantAuthorityRegistered(
@@ -89,6 +94,20 @@ interface ICloudChainPayRegistryV0_1 {
         uint32 authorityEpoch
     );
 
+    event PaymentExpired(bytes32 indexed paymentIdHash);
+    event PaymentCancelled(bytes32 indexed paymentIdHash, bytes32 reasonCodeHash);
+    event PaymentSuperseded(bytes32 indexed previousPaymentIdHash, bytes32 indexed replacementPaymentIdHash);
+    event PaymentInvalidated(bytes32 indexed paymentIdHash, bytes32 reasonCodeHash);
+
+    event PaymentIntentReplacementLinked(
+        bytes32 indexed previousPaymentIdHash,
+        bytes32 indexed replacementPaymentIdHash,
+        bytes32 indexed merchantIdHash,
+        bytes32 orderReferenceHash,
+        bytes32 replacementReasonCodeHash,
+        PaymentStatus previousRegistrationState
+    );
+
     event SettlementClaimed(
         bytes32 indexed paymentIdHash,
         bytes32 indexed transferLocatorHash,
@@ -115,6 +134,18 @@ interface ICloudChainPayRegistryV0_1 {
 
     function registerPayment(PaymentRegistrationInput calldata input) external;
 
+    /// @notice Permissionless state transition after the exclusive expiresAt cutoff.
+    function expirePayment(bytes32 paymentIdHash) external;
+    function cancelPayment(bytes32 paymentIdHash, bytes32 reasonCodeHash) external;
+    function invalidatePaymentRegistration(bytes32 paymentIdHash, bytes32 reasonCodeHash) external;
+
+    /// @notice Atomically registers replacementInput and appends the replacement link.
+    function replacePayment(
+        bytes32 previousPaymentIdHash,
+        PaymentRegistrationInput calldata replacementInput,
+        bytes32 replacementReasonCodeHash
+    ) external;
+
     function claimSettlement(
         bytes32 paymentIdHash,
         bytes32 intentHash,
@@ -131,6 +162,14 @@ interface ICloudChainPayRegistryV0_1 {
     function getSettlementClaim(
         bytes32 paymentIdHash
     ) external view returns (SettlementClaimView memory);
+
+    function getRecipientReservationOwner(
+        bytes32 recipientCommitment
+    ) external view returns (bytes32 paymentIdHash);
+
+    function getTransferLocatorOwner(
+        bytes32 transferLocatorHash
+    ) external view returns (bytes32 paymentIdHash);
 
     function getMerchantAuthority(
         bytes32 merchantIdHash

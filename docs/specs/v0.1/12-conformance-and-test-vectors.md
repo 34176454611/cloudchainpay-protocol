@@ -566,3 +566,14 @@ Parsing an old receipt is not equivalent to verifying it.
 ### 16.4 No Silent Semantic Migration
 
 A migration MUST preserve the original bytes, original hashes, original signatures, and original verification reports. Any re-encoding, new signature, or re-verification MUST be represented as a new versioned artifact linked to the original. A migrated artifact MUST NOT be represented as the original historical object.
+
+
+---
+
+## 17. Normative Reconciliation Addendum — Payment Intent Cryptographic Vector
+
+The third-revision branch freezes the draft v0.1 Payment Intent cryptographic byte profile in CCP-SPEC-004 Section 18. The machine-readable vector is `tests/vectors/payment-intent-crypto-v0.1.json` (`CP-INTENT-CRYPTO-001`). It contains the inner intent object, expected RFC 8785 canonical UTF-8 representation, Intent Hash, Ed25519 message bytes, test public key, and signature.
+
+The reference tests MUST verify the canonical bytes, hash, signature message, signature generation, and signature verification against this vector. Negative tests MUST reject duplicate JSON keys, floating-point values, non-NFC Order Reference values, Payment ID mismatch, altered signed fields, malformed signatures, and non-canonical encodings.
+
+The deterministic private seed included in the vector is intentionally public test material. It MUST NOT be used for any merchant identity or real payment. The vector is a Python reference target; at least one independent implementation in another language MUST reproduce the same canonical bytes, hash, and Ed25519 verification result before cross-language interoperability can be claimed.

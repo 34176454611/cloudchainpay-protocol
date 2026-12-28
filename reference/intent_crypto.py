@@ -129,6 +129,12 @@ def validate_intent_crypto_fields(intent):
         raise ValueError("payment_id has an invalid representation")
     if intent["payment_id"] != expected_payment_id:
         raise ValueError("payment_id does not match CP-ENC-1 derivation")
+    if "replaces_payment_id" in intent:
+        replacement_source = intent["replaces_payment_id"]
+        if not isinstance(replacement_source, str) or not PAYMENT_ID_RE.fullmatch(replacement_source):
+            raise ValueError("replaces_payment_id has an invalid representation")
+        if replacement_source == intent["payment_id"]:
+            raise ValueError("replacement Payment ID must differ from replaces_payment_id")
     options = intent["payment_options"]
     if not isinstance(options, list) or not options:
         raise ValueError("payment_options must be a non-empty array")

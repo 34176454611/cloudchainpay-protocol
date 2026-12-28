@@ -186,3 +186,7 @@ Added `interop/javascript/payment-id.mjs` and a Node.js known-answer runner for 
 Added `docs/RELEASE-GATES.md` to distinguish completed deterministic reference artifacts from profile, verifier, Registry bootstrap, audit, interoperability, licensing, and deployment gates. It explicitly records that current CI does not validate live chain truth, finality, provider independence, EVM state transitions, or production security.
 
 The Intent cryptographic known-answer vector now uses an explicitly synthetic `asset.test.ethereum` profile identifier rather than reusing the real USDC candidate profile ID with a placeholder contract address. This avoids implying that the candidate Asset Profile has been frozen or that the test vector's placeholder contract is issuer-authorized.
+
+## P1 — Signed Chain Profile references and enforceable profile freeze gates
+
+Payment Intent options now include a signed exact-version `chain_profile_ref` in addition to ChainRef and AssetRef. The crypto helper, JSON Schema, test fixture, and known-answer vector cover it. Added exact-version frozen Chain Profile resolution and tightened Chain/Asset Profile schemas so frozen profiles must have no open items and satisfy required identity, finality, evidence, and asset-decoding gates. All current network and asset artifacts remain candidates and are rejected by production resolution until their evidence gates are completed.

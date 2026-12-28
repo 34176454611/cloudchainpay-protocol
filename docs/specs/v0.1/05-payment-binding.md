@@ -627,3 +627,7 @@ The v0.1 baseline is account-model only. UTXO output reservation, output-index a
 ## 18. Independent JavaScript CP-TL-1 Reproduction
 
 The repository includes `interop/javascript/transfer-locator.mjs` and a known-answer runner at `interop/javascript/verify-transfer-locator-vector.mjs`. The runner reproduces the published EVM account-event preimage and SHA-256 Transfer Locator hash. CI executes this vector alongside the Python implementation. This confirms the published account-event vector across two languages; the UTXO locator type remains reserved and is not enabled in the v0.1 supported-network baseline.
+
+## 19. Independent JavaScript CP-RC-1 Reproduction
+
+The repository includes `interop/javascript/recipient-commitment.mjs` and a known-answer runner at `interop/javascript/verify-recipient-commitment-vector.mjs`. The runner reproduces the published chain-scoped recipient commitment preimage and SHA-256 digest, including a cross-chain separation check. CI executes it alongside the Python vector.

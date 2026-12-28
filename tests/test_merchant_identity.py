@@ -374,7 +374,7 @@ class MerchantIdentityTests(unittest.TestCase):
         from reference.intent_crypto import create_signature_envelope
         from reference.merchant_identity import authorize_intent_signature
         from reference.payment_id import derive_payment_id
-        from tests.test_intent_crypto import VECTOR
+        VECTOR = json.loads((ROOT / "tests/vectors/payment-intent-crypto-v0.1.json").read_text())
 
         intent = copy.deepcopy(VECTOR["intent"])
         intent["issued_at"] = "2026-12-28T00:06:00Z"
@@ -394,7 +394,7 @@ class MerchantIdentityTests(unittest.TestCase):
         from reference.intent_crypto import create_signature_envelope
         from reference.merchant_identity import authorize_intent_signature
         from reference.payment_id import derive_payment_id
-        from tests.test_intent_crypto import VECTOR
+        VECTOR = json.loads((ROOT / "tests/vectors/payment-intent-crypto-v0.1.json").read_text())
 
         intent = copy.deepcopy(VECTOR["intent"])
         intent["issued_at"] = "2026-12-28T00:06:00Z"
@@ -411,7 +411,7 @@ class MerchantIdentityTests(unittest.TestCase):
         from reference.intent_crypto import create_signature_envelope
         from reference.merchant_identity import authorize_intent_signature
         from reference.payment_id import derive_payment_id
-        from tests.test_intent_crypto import VECTOR
+        VECTOR = json.loads((ROOT / "tests/vectors/payment-intent-crypto-v0.1.json").read_text())
 
         key = copy.deepcopy(self.key1)
         key["valid_from"] = "2026-12-28T00:07:00Z"
@@ -436,7 +436,7 @@ class MerchantIdentityTests(unittest.TestCase):
         from reference.intent_crypto import create_signature_envelope
         from reference.merchant_identity import authorize_intent_signature
         from reference.payment_id import derive_payment_id
-        from tests.test_intent_crypto import VECTOR
+        VECTOR = json.loads((ROOT / "tests/vectors/payment-intent-crypto-v0.1.json").read_text())
 
         old_key = copy.deepcopy(self.key1)
         old_key.update({

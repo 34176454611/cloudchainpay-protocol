@@ -22,17 +22,25 @@ An Asset Profile is separate from a Chain Profile. A Chain Profile describes the
 An Asset Profile does not:
 
 - Establish that an issuer is solvent or that a token is redeemable.
+
 - Guarantee a token's market value or economic equivalence to another token.
+
 - Guarantee that a token contract is safe, immutable, or free of privileged controls.
+
 - Authorize a token merely because it uses a familiar ticker or standard.
+
 - Replace independent chain verification, finality assessment, or merchant due diligence.
+
 - Establish cross-chain fungibility or authorize bridging, swapping, or settlement across networks.
 
 ## 1.3 Initial Candidate Scope
 
 The repository contains non-production candidate Asset Profiles for:
+
 - Tether USD₮ on Ethereum Mainnet.
+
 - Tether USD₮ on TRON Mainnet.
+
 - Circle native USDC on Ethereum Mainnet.
 
 These candidates are not frozen and do not establish production support. No BNB Smart Chain USD₮ or USDC candidate is included. Tether's current supported-protocol page lists XAU₮, but not USD₮, for BNB Smart Chain; Circle's current CCTP supported-blockchain documentation excludes BNB Smart Chain from its USDC CCTP domains. These issuer sources are evidence for candidate selection only, not proof that no third-party or bridged token with the same ticker exists.
@@ -44,8 +52,11 @@ These candidates are not frozen and do not establish production support. No BNB 
 A ticker, display name, logo, or decimal count MUST NOT identify an asset.
 
 An AssetRef MUST bind at least:
+
 - Exact Chain Reference.
+
 - Asset Standard.
+
 - Exact Asset Identifier.
 
 For contract assets, Asset Identifier MUST be the canonical contract identifier defined by the relevant Chain Profile. For native assets, the identifier MUST use a Chain Profile-defined reserved native-asset identifier.
@@ -63,9 +74,13 @@ The same ticker or issuer name on two chains represents two distinct AssetRefs. 
 ## 2.3 Profile Lifecycle
 
 An Asset Profile has one of the statuses:
+
 - candidate
+
 - draft
+
 - frozen
+
 - deprecated
 
 Only a frozen Asset Profile that satisfies all protocol promotion gates may be selected by a production policy. A candidate or draft profile MUST NOT be treated as production-supported.
@@ -81,9 +96,13 @@ For EVM contract assets, the Asset Identifier is the 20-byte contract address re
 For TRON contract assets, the Asset Identifier is the canonical 21-byte address value after Base58Check decoding and validation under the TRON Chain Profile. User-facing Base58Check and hex forms MUST normalize to the same canonical bytes.
 
 The verifier MUST reject:
+
 - A contract address that cannot be decoded or normalized.
+
 - A contract address whose canonical bytes differ from the frozen Asset Identifier.
+
 - A contract address supplied only by a symbol or token-list lookup.
+
 - A bridged or wrapped contract where the Asset Profile identifies an issuer-native asset.
 
 ## 3.2 Native Assets
@@ -105,9 +124,13 @@ The human-readable amount is a presentation value only. It MUST be converted to 
 Decimals MUST be verified against the deployed asset contract or authoritative native-asset specification and independently corroborated before an Asset Profile is frozen.
 
 A verifier MUST NOT infer decimals from:
+
 - Ticker or asset name.
+
 - Another chain's deployment of the same issuer token.
+
 - A third-party token list alone.
+
 - Wallet or explorer display formatting alone.
 
 If decimals are unresolved, the profile MUST remain candidate/draft and MUST NOT be used for production payment amount conversion.
@@ -121,13 +144,21 @@ The verifier MUST compare raw integer amounts exactly. It MUST NOT use floating-
 ## 5.1 Required Binding
 
 A token transfer candidate MUST bind all of the following:
+
 1. Exact Chain Reference.
+
 2. Exact Asset Identifier / emitting contract.
+
 3. Expected transfer event signature and ABI layout.
+
 4. Canonical recipient.
+
 5. Exact raw amount.
+
 6. Transaction execution success.
+
 7. Profile-defined event index and Transfer Locator.
+
 8. Required finality and evidence-source policy.
 
 A matching recipient and amount emitted by a different contract MUST NOT satisfy the Payment Binding.
@@ -143,11 +174,17 @@ A verifier MUST validate the raw event evidence. A provider's parsed token-trans
 ## 5.3 Event-Based Payment Evidence
 
 For event-based token profiles, the verifier MUST establish that:
+
 - The event was emitted by the exact asset contract.
+
 - The event signature and parameter layout match the profile.
+
 - The recipient decodes to the Payment Binding recipient.
+
 - The amount equals the Payment Intent raw amount.
+
 - The event belongs to the transaction and canonical receipt collection identified by the Transfer Locator.
+
 - The transaction execution succeeded and satisfies the Chain Profile finality policy.
 
 A transaction may contain multiple transfers. If more than one candidate event remains valid and the protocol cannot uniquely identify the intended event, the result MUST be AMBIGUOUS.
@@ -183,10 +220,15 @@ Historical receipts MUST retain the asset contract and profile version actually 
 # 7. AssetRef Binding
 
 The Payment Intent MUST bind an AssetRef that includes:
+
 - chain_ref
+
 - asset_standard
+
 - asset_identifier
+
 - asset_profile_id
+
 - asset_profile_version or immutable asset_profile_hash
 
 The AssetRef MUST be covered by the merchant's Intent Hash and signature.
@@ -198,14 +240,23 @@ A verifier MUST reject profile substitution, ticker-only matching, chain mismatc
 # 8. Profile Promotion Gates
 
 A candidate Asset Profile MUST NOT be promoted to frozen until all applicable gates are satisfied:
+
 1. Issuer or authoritative network source confirms the exact asset identifier.
+
 2. Chain Profile identity and address normalization are frozen.
+
 3. On-chain decimals are read and independently corroborated.
+
 4. Event signature, parameter layout, and canonical event index mapping have known-answer vectors.
+
 5. Contract bytecode, proxy/implementation status, and privileged controls are reviewed.
+
 6. Fee-on-transfer, rebasing, mint/burn, blacklist, pause, and other material semantics are explicitly classified.
+
 7. Independent verifier implementations reproduce the same transfer interpretation.
+
 8. Finality and evidence requirements are defined by the referenced Chain Profile.
+
 9. Profile source references, checked date, version, and hash are published.
 
 Passing JSON Schema validation or unit tests alone MUST NOT satisfy these gates.
@@ -238,10 +289,14 @@ An Asset Profile MUST be treated as a versioned verification policy input, not a
 
 # 11. Normative References and Research Sources
 
-- Tether, Supported Protocols and Integration Guidelines: https://tether.to/en/supported-protocols/
-- Circle, USDC on Ethereum: https://www.circle.com/multi-chain-usdc/ethereum
-- Circle, Supported blockchains and domains: https://developers.circle.com/crosschain-transfers/supported-blockchains
-- Ethereum ERC-20 standard: https://eips.ethereum.org/EIPS/eip-20
-- TRON TRC-20 documentation: https://developers.tron.network/docs/trc20
+- Tether, Supported Protocols and Integration Guidelines: <https://tether.to/en/supported-protocols/>
+
+- Circle, USDC on Ethereum: <https://www.circle.com/multi-chain-usdc/ethereum>
+
+- Circle, Supported blockchains and domains: <https://developers.circle.com/crosschain-transfers/supported-blockchains>
+
+- Ethereum ERC-20 standard: <https://eips.ethereum.org/EIPS/eip-20>
+
+- TRON TRC-20 documentation: <https://developers.tron.network/docs/trc20>
 
 These sources support candidate identification and general standard references. They do not replace direct on-chain verification, contract review, or frozen profile test vectors.

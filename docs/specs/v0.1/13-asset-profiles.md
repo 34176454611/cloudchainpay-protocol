@@ -339,11 +339,12 @@ The three current candidate artifacts now record an observed decimals value of `
 - Ethereum native USDC: Etherscan token page reports 6 decimals; Circle's official Ethereum page confirms the native USDC contract address.
 
 Sources:
-- Tether Supported Protocols: https://tether.to/en/supported-protocols/
-- Etherscan Ethereum USD₮: https://etherscan.io/token/0xdac17f958d2ee523a2206206994597c13d831ec7
-- TRONSCAN Contract Detail API: https://docs.tronscan.org/en/api/contract/contract-detail
-- TRONSCAN TRC-20 Token Details API: https://docs.tronscan.org/en/api/tokens/token-trc20
-- Etherscan Ethereum USDC: https://etherscan.io/token/0xa0b86991c6218b36c1d19d4a2e9eb0ce3606eb48
-- Circle USDC on Ethereum: https://www.circle.com/multi-chain-usdc/ethereum
+
+- [Tether Supported Protocols](https://tether.to/en/supported-protocols/)
+- [Etherscan Ethereum USD₮](https://etherscan.io/token/0xdac17f958d2ee523a2206206994597c13d831ec7)
+- [TRONSCAN Contract Detail API](https://docs.tronscan.org/en/api/contract/contract-detail)
+- [TRONSCAN TRC-20 Token Details API](https://docs.tronscan.org/en/api/tokens/token-trc20)
+- [Etherscan Ethereum USDC](https://etherscan.io/token/0xa0b86991c6218b36c1d19d4a2e9eb0ce3606eb48)
+- [Circle USDC on Ethereum](https://www.circle.com/multi-chain-usdc/ethereum)
 
 The observations are not sufficient to freeze any Asset Profile. Before promotion, the verifier team MUST perform direct `decimals()` reads against the exact deployed contract at an identified block, corroborate the result through an independently operated node/provider, preserve raw call results and block identity, and review proxy/implementation and privileged-control state. The `decimals_observations` field is informational and MUST NOT satisfy the production freeze gate by itself.

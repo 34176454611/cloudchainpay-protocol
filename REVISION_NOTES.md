@@ -162,3 +162,9 @@ Added `reference/evm_transfer.py` and adversarial tests for EVM receipt-log Tran
 ## P1 — Exact-version Asset Profile resolver
 
 Added `reference/profile_resolution.py` and tests requiring exactly one matching Asset Profile ID/version, frozen status for production policy, and exact ChainRef, standard, identifier, and decimals equality with the signed Payment Intent. Candidate profiles and unresolved decimals are rejected for production resolution. Artifact authenticity and immutability remain caller/verifier responsibilities.
+
+## P1 — First-pass immutable Registry contract implementation
+
+Added `contracts/CloudChainPayRegistryV0_1.sol`, implementing the draft interface with deployment-scoped Namespace ID, merchant-scoped authority registration/rotation/terminal revocation, CP-REG-1 option commitment recomputation, permanent chain-scoped recipient reservations, Payment ID and Transfer Locator claim uniqueness, exclusive expiration, cancellation/invalidation, and atomic replacement. CI now compiles both interface and implementation and static governance checks inspect both files.
+
+Critical boundaries remain: the contract does not verify merchant Ed25519 signatures, DNS identity, external payment-chain transfers, token events, finality, or evidence-source independence. First-come-first-served Merchant ID bootstrap is vulnerable to authority-slot squatting/denial of service because the contract cannot validate the off-chain identity record; this is a production blocker requiring a reviewed identity bootstrap design. The implementation has not received EVM unit/fuzz/invariant tests, formal verification, independent security audit, deployment bytecode review, or deployment authorization.

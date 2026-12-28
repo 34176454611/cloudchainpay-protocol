@@ -1117,3 +1117,66 @@ The accepted v0.1 initial deployment has no global Administrative Authority, no 
 If accepted, a contract implementation MUST NOT include hidden owner/guardian roles, mutable implementation slots, arbitrary storage mutation, privileged reservation release, or admin override of claim uniqueness. Any later upgradeable or pausable Registry model requires a new ADR and a versioned deployment profile with explicit authority identities and security consequences.
 
 A new deployment is a new Registry Namespace. It MUST NOT claim inherited uniqueness from the prior Namespace. The no-pause/no-upgrade proposal creates a material residual risk: a critical defect cannot be patched in place and users must cease interaction and migrate through a separately identified Namespace.
+
+## 20. Normative Reconciliation Addendum — CP-REG-1 EVM Commitment Encoding
+
+This section defines the draft EVM Registry commitment encoding used by `CloudChainPayRegistryV0_1.sol`. It controls over earlier unresolved statements about option-hash preimages. All identifiers below are exact byte strings; callers MUST apply the relevant Payment Intent, Chain Profile, Asset Profile, and Binding Profile canonicalization rules before hashing.
+
+For each payment option:
+
+- `optionIdHash = keccak256(UTF8(option_id))`.
+- `chainRefHash = keccak256(ASCII(chain_ref))`.
+- `assetRefHash = keccak256(JCS(asset_ref))`, where `asset_ref` is the exact signed AssetRef object and contains no fields outside its schema.
+- `recipientCommitment` is the 32-byte CP-RC-1 SHA-256 digest.
+- `bindingProfileHash = keccak256(ASCII(binding_profile))`.
+- `finalityProfileHash = keccak256(ASCII(finality_profile))`.
+
+The option commitment is:
+
+```text
+OPTION_DOMAIN = keccak256(ASCII("CLOUDCHAINPAY-REGISTRY-OPTION-V1"))
+
+optionCommitmentHash = keccak256(abi.encode(
+    OPTION_DOMAIN,
+    optionIdHash,
+    chainRefHash,
+    assetRefHash,
+    recipientCommitment,
+    bindingProfileHash,
+    finalityProfileHash
+))
+```
+
+The array commitment preserves the exact order of `payment_options[]` in the signed Intent:
+
+```text
+OPTIONS_DOMAIN = keccak256(ASCII("CLOUDCHAINPAY-REGISTRY-OPTIONS-V1"))
+optionsCommitment = keccak256(abi.encode(OPTIONS_DOMAIN, bytes32[] optionCommitmentHashes))
+```
+
+The Registry recomputes each option commitment and the ordered array commitment. It rejects a mismatch, duplicate option identifier hash, empty required commitment, or more than 16 options. The option cap is a contract-level v0.1 bound.
+
+The Registry Namespace identifier is:
+
+```text
+NAMESPACE_DOMAIN = keccak256(ASCII("CLOUDCHAINPAY-REGISTRY-NAMESPACE-V1"))
+registryNamespaceId = keccak256(abi.encode(
+    NAMESPACE_DOMAIN,
+    block.chainid,
+    address(this),
+    uint32(1),
+    keccak256(UTF8("0.1"))
+))
+```
+
+Payment ID Hash, Intent Hash, Order Reference Hash, Recipient Commitment, and Transfer Locator Hash are passed as their respective 32-byte protocol digests. The Registry does not reinterpret their external preimages. Transfer Locator Hash uniqueness is enforced only inside this deployment's Namespace.
+
+## 21. Registry Implementation Boundary and Merchant Bootstrap Risk
+
+`contracts/CloudChainPayRegistryV0_1.sol` is a first draft implementation of the interface. It is immutable and has no owner, global administrator, pause, upgrade, or recovery function. The constructor grants no continuing deployer privilege. Merchant authority registration, rotation, and revocation are scoped to one Merchant ID. Revocation is terminal in this draft; there is no recovery authority.
+
+The first successful `registerMerchant(merchantIdHash, identityRecordHash)` call claims the on-chain Merchant ID authority slot. The contract treats `identityRecordHash` as an opaque evidence reference and does not prove that the caller controls the corresponding DNS/domain identity. A verifier MUST independently validate the merchant identity evidence and its binding to the authority address before trusting the registration event. First-registration squatting can cause denial of service and remains a production blocker; the immutable contract cannot provide an administrator override.
+
+The contract stores merchant-declared registration and claim commitments. It does not verify Payment Intent signatures, external-chain transfers, token event semantics, finality, or source independence. A claim means only that the merchant authority submitted a claim and the Registry accepted it under local uniqueness/state rules. The independent verifier remains mandatory.
+
+This implementation is draft code, not audited or deployed. CP-REG-1 and its contract behavior require independent Solidity tests, fuzzing, invariant testing, gas review, reproducible compilation, and security audit before any deployment decision.

@@ -174,5 +174,24 @@ class OfflinePreflightTests(unittest.TestCase):
         self.assertTrue(any("No live RPC" in item for item in result["limitations"]))
 
 
+    def test_receipt_schema_rejects_unknown_top_level_fields(self):
+        changed = copy.deepcopy(self.receipt)
+        changed["unrecognized_field"] = "must not be ignored"
+        result = self.preflight(receipt=changed)
+        self.assertEqual(result["final_status"], "REJECTED")
+        self.assertEqual(result["predicates"]["receipt_integrity"], "FAIL")
+        self.assertTrue(any(
+            item["reason_code"] == "RECEIPT_SCHEMA_INVALID"
+            for item in result["reason_details"]
+        ))
+
+    def test_receipt_schema_rejects_invalid_timestamp(self):
+        changed = copy.deepcopy(self.receipt)
+        changed["issued_at"] = "not-a-timestamp"
+        result = self.preflight(receipt=changed)
+        self.assertEqual(result["final_status"], "REJECTED")
+        self.assertEqual(result["predicates"]["receipt_integrity"], "FAIL")
+
+
 if __name__ == "__main__":
     unittest.main()

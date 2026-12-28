@@ -200,8 +200,12 @@ class EVMJSONRPCClient:
         self._request_ids = itertools.count(1)
 
     def call(self, method, params):
-        if not isinstance(method, str) or not re.fullmatch(r"[a-zA-Z][a-zA-Z0-9_]*", method):
-            raise ValueError("JSON-RPC method name is invalid")
+        if (
+            not isinstance(method, str)
+            or not re.fullmatch(r"[a-zA-Z][a-zA-Z0-9_]*", method)
+            or not method.startswith(("eth_", "net_", "web3_"))
+        ):
+            raise ValueError("JSON-RPC method name is outside the supported EVM namespaces")
         if not isinstance(params, list):
             raise ValueError("JSON-RPC params must be an array")
         request_id = next(self._request_ids)

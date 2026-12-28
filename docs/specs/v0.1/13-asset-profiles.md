@@ -308,3 +308,9 @@ The Payment Intent's per-option `asset_ref` MUST bind the exact Asset Profile ve
 A verifier MUST resolve the exact version and MUST NOT replace it with a newer profile. Frozen profile artifacts are immutable; any material change requires a new profile version. The Intent Hash and merchant signature cover the complete AssetRef. Candidate profiles remain ineligible for production verification until all Section 8 freeze gates pass.
 
 The JSON Schema, semantic reference helper, and cryptographic known-answer vector are maintained together. The helper validates AssetRef shape and canonical field encodings but does not fetch or certify profile artifacts; that is a separate verifier responsibility.
+
+## 13. Exact-Version Resolver Behavior
+
+A verifier MUST resolve the exact `profile_id` and `profile_version` carried by the signed Payment Intent. Resolution MUST return exactly one artifact. Zero matches or duplicate artifacts are an error. The resolved artifact's status MUST be `frozen` for production verification. Its ChainRef, standard, identifier, and verified decimals MUST exactly equal the signed payment option and AssetRef. Null or otherwise unresolved decimals MUST prevent production resolution.
+
+The reference helper `reference/profile_resolution.py` implements these exact-version and field-equality gates over caller-supplied profile documents. It does not authenticate the source repository, prove artifact immutability, or fetch chain data. Implementations MUST pin and integrity-protect the actual profile artifact, not merely trust a profile identifier string.

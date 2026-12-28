@@ -105,6 +105,12 @@ jobs:
       - name: Run Registry EVM tests
         run: forge test --config-path foundry.toml --fuzz-runs 512 -vv
 
+      - name: Install Slither static analyzer
+        run: python -m pip install "slither-analyzer==0.11.6"
+
+      - name: Run Slither high-severity static analysis
+        run: slither . --compile-force-framework foundry --exclude-dependencies --fail-high --json slither-report.json
+
       - name: Upload Registry build artifacts
         uses: actions/upload-artifact@v4
         with:
@@ -114,6 +120,7 @@ jobs:
             out/ICloudChainPayRegistryV0_1.sol/ICloudChainPayRegistryV0_1.json
             out/registry-artifacts.sha256
             out/build-tool-versions.txt
+            slither-report.json
           if-no-files-found: error
 
       - name: Markdown lint

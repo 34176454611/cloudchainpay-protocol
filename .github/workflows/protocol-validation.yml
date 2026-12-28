@@ -1,0 +1,36 @@
+name: Protocol Draft Validation
+
+on:
+  push:
+    branches:
+      - protocol/v0.1-third-revision
+  pull_request:
+    branches:
+      - main
+
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Install schema validator
+        run: python -m pip install "jsonschema[format]>=4.25,<5"
+
+      - name: Run unit and schema tests
+        run: python -m unittest discover -s tests -v
+
+      - name: Validate JSON syntax
+        run: |
+          python -m json.tool schemas/payment-intent.schema.json > /dev/null
+          python -m json.tool schemas/payment-receipt.schema.json > /dev/null
+
+      - name: Markdown lint
+        run: |
+          npx --yes markdownlint-cli2 README.md REVISION_NOTES.md LICENSE-STATUS.md "docs/specs/v0.1/*.md" "docs/adr/*.md" "tests/*.md"

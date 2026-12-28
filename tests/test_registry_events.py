@@ -87,6 +87,15 @@ class RegistryEventDecoderTests(unittest.TestCase):
         self.assertEqual(result["authority_address"], "0x" + "bb" * 20)
         self.assertEqual(result["identity_version"], 4)
 
+    def test_rejects_zero_registry_address_and_invalid_chain_id(self):
+        log = make_log("PaymentExpired(bytes32)", indexed=("0x" + "11" * 32,))
+        with self.assertRaises(ValueError):
+            decode_registry_log(log, "0x" + "00" * 20, 1)
+        with self.assertRaises(ValueError):
+            decode_registry_log(log, REGISTRY, 0)
+        with self.assertRaises(ValueError):
+            decode_registry_log(log, REGISTRY, 2**256)
+
     def test_wrong_registry_address_is_rejected(self):
         log = make_log("PaymentExpired(bytes32)", indexed=("0x" + "11" * 32,))
         with self.assertRaises(ValueError):

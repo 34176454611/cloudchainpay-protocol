@@ -1183,7 +1183,6 @@ A Payment Intent option, verifier policy, and Receipt MUST identify the exact Ch
 
 CI validation of the JSON Schema and candidate JSON files establishes syntax and structural conformance only. It does not validate network identity, genesis anchors, live RPC behavior, consensus finality, token legitimacy, or production readiness. These remain profile-freeze gates.
 
-
 ## 19. Network Identity and Encoding Research Snapshot
 
 This section records researched candidate facts. It does not freeze a complete Chain Profile or establish production support. The linked upstream specifications and APIs may evolve; each frozen profile version MUST pin reviewed source snapshots and test vectors.
@@ -1205,3 +1204,24 @@ TRON addresses are represented as a 21-byte value with leading `0x41`; APIs expo
 ### 19.4 Finality Boundary
 
 TRON documentation distinguishes ordinary execution receipts from solidified receipts and states that a receipt from the ordinary endpoint may precede solidification. A candidate verifier therefore MUST NOT treat mere receipt availability as finality. The exact solidification evidence, source independence, and reassessment policy remain open and MUST be resolved before profile freeze. See [GetTransactionInfoById](https://developers.tron.network/reference/gettransactioninfobyid) and [TRON architecture overview](https://developers.tron.network/docs/architecture-overview).
+
+
+## 20. Finality Mechanism Research Snapshot
+
+The following mechanisms are documented by their respective networks. They are not interchangeable and do not justify a shared confirmation-count rule. Candidate profiles MUST preserve network-specific finality semantics. The acceptance rules below remain proposals pending verifier threat modeling, evidence-source policy, and test vectors.
+
+### 20.1 Ethereum Mainnet
+
+Ethereum Proof-of-Stake uses Gasper, combining LMD-GHOST fork choice with Casper-FFG checkpoint finality. A block is finalized through supermajority checkpoint links; a verifier should distinguish a finalized checkpoint from a merely canonical head. The candidate profile records this mechanism but does not yet freeze the trusted source/API acquisition strategy, weak-subjectivity handling, or behavior during consensus-layer failure. See [Ethereum Proof-of-Stake](https://ethereum.org/developers/docs/consensus-mechanisms/pos/) and [Gasper](https://ethereum.org/developers/docs/consensus-mechanisms/pos/gasper/).
+
+### 20.2 BNB Smart Chain Mainnet
+
+BNB Smart Chain documents Parlia PoSA and BEP-126 fast/economic finality, together with probabilistic fallback when fast-finality votes are insufficient. Its documentation exposes finalized-block and finality-oriented APIs. A verifier MUST NOT replace this model with Ethereum's Casper-FFG semantics or assume a universal fixed block count. The exact RPC methods, proof/evidence interpretation, validator-set context, fallback policy, and source corroboration remain open. See [BNB Smart Chain introduction and Fast Finality](https://docs.bnbchain.org/bnb-smart-chain/introduction/) and [BSC Finality API](https://docs.bnbchain.org/bnb-smart-chain/developers/json_rpc/bsc-api-list/).
+
+### 20.3 TRON Mainnet
+
+TRON distinguishes transaction execution information from a solidified execution receipt. Its API documentation explicitly warns that the ordinary TransactionInfo endpoint can return a receipt before solidification and identifies the solidified-receipt endpoint for confirmation. A verifier MUST NOT equate receipt availability with finality. Exact endpoint trust, independent corroboration, and handling of inconsistent solidified views remain open. See [GetTransactionInfoById](https://developers.tron.network/reference/gettransactioninfobyid) and [TRON architecture overview](https://developers.tron.network/docs/architecture-overview).
+
+### 20.4 Cross-Network Constraint
+
+A Finality Profile is a versioned policy object, not a scalar confirmation count. It MUST identify the network-native finality mechanism, evidence acquisition method, acceptance condition, fallback behavior, reorganization/catastrophic-failure handling, and reassessment rules. If required finality evidence is unavailable, contradictory, or below policy, the verifier MUST return INDETERMINATE (or a stricter failure state defined by the verifier policy); it MUST NOT silently downgrade to an unreviewed confirmation heuristic.

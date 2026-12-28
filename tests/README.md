@@ -25,3 +25,6 @@ The Intent cryptographic helper depends on `rfc8785` and `cryptography`. It impl
 - Receipt Content Hash, RFC 8785 canonical content, detached issuer-signature message, Ed25519 known-answer verification, and tampering/identifier-substitution rejection using `CP-RECEIPT-CRYPTO-001`.
 
 - CP-RC-1 recipient commitment known-answer vector and an in-memory atomic reservation model covering permanent, chain-scoped, asset-independent uniqueness.
+
+- CP-OR-1 Merchant Order Reference commitment known-answer vector for Registry replacement equality.
+- In-memory Registry state-machine tests for registration/recipient reservation atomicity, exclusive expiry, cancellation, invalidation, one-claim/one-locator rules, and atomic replacement linking.

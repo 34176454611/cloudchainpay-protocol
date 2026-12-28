@@ -147,6 +147,9 @@ contract CloudChainPayRegistryV0_1 is ICloudChainPayRegistryV0_1 {
             payment.status == PaymentStatus.SETTLED,
             "INVALID_PAYMENT_STATE"
         );
+        if (payment.status == PaymentStatus.REGISTERED) {
+            require(block.timestamp < payment.expiresAt, "PAYMENT_EXPIRED");
+        }
         SettlementClaimView storage claim = _claims[paymentIdHash];
         if (claim.status == ClaimStatus.CLAIMED) {
             claim.status = ClaimStatus.INVALIDATED;
@@ -191,6 +194,7 @@ contract CloudChainPayRegistryV0_1 is ICloudChainPayRegistryV0_1 {
             } else {
                 previousState = PaymentStatus.EXPIRED;
                 previous.status = PaymentStatus.EXPIRED;
+                emit PaymentExpired(previousPaymentIdHash);
             }
         } else if (previous.status == PaymentStatus.EXPIRED) {
             previousState = PaymentStatus.EXPIRED;

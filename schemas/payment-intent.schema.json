@@ -136,15 +136,19 @@
       "type": "object",
       "additionalProperties": false,
       "required": [
+        "profile_id",
+        "profile_version",
         "standard",
         "identifier",
         "decimals"
       ],
       "properties": {
         "standard": {
-          "type": "string",
-          "minLength": 1,
-          "maxLength": 128
+          "enum": [
+            "ERC-20",
+            "TRC-20",
+            "NATIVE"
+          ]
         },
         "identifier": {
           "type": "string",
@@ -155,6 +159,14 @@
           "type": "integer",
           "minimum": 0,
           "maximum": 255
+        },
+        "profile_id": {
+          "type": "string",
+          "pattern": "^[a-z0-9][a-z0-9._-]{2,95}$"
+        },
+        "profile_version": {
+          "type": "string",
+          "pattern": "^[0-9]+\\.[0-9]+\\.[0-9]+$"
         }
       }
     },

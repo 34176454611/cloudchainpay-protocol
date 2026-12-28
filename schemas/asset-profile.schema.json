@@ -233,6 +233,47 @@
         "type": "string",
         "minLength": 1
       }
+    },
+    "decimals_observations": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "source",
+          "source_url",
+          "evidence_class",
+          "observed_decimals",
+          "retrieved_at",
+          "notes"
+        ],
+        "properties": {
+          "source": {
+            "type": "string",
+            "minLength": 1
+          },
+          "source_url": {
+            "type": "string",
+            "format": "uri"
+          },
+          "evidence_class": {
+            "const": "explorer_metadata"
+          },
+          "observed_decimals": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 255
+          },
+          "retrieved_at": {
+            "type": "string",
+            "format": "date"
+          },
+          "notes": {
+            "type": "string",
+            "minLength": 1
+          }
+        }
+      }
     }
   },
   "allOf": [

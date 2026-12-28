@@ -77,6 +77,7 @@ interface ICloudChainPayRegistryV0_1 {
         bytes32 indexed merchantIdHash,
         address indexed authority,
         uint32 authorityEpoch,
+        uint64 identityVersion,
         bytes32 identityRecordHash
     );
 
@@ -85,13 +86,24 @@ interface ICloudChainPayRegistryV0_1 {
         address indexed previousAuthority,
         address indexed newAuthority,
         uint32 newAuthorityEpoch,
+        uint64 identityVersion,
         bytes32 identityRecordHash
+    );
+
+    event MerchantIdentityRecordUpdated(
+        bytes32 indexed merchantIdHash,
+        bytes32 previousIdentityRecordHash,
+        bytes32 newIdentityRecordHash,
+        uint64 identityVersion,
+        uint32 authorityEpoch
     );
 
     event MerchantAuthorityRevoked(
         bytes32 indexed merchantIdHash,
         address indexed previousAuthority,
         uint32 authorityEpoch,
+        uint64 identityVersion,
+        bytes32 identityRecordHash,
         bytes32 reasonCodeHash
     );
 
@@ -145,7 +157,17 @@ interface ICloudChainPayRegistryV0_1 {
 
     function registerMerchant(bytes32 merchantIdHash, bytes32 identityRecordHash) external;
     function rotateMerchantAuthority(
-        bytes32 merchantIdHash, address newAuthority, bytes32 identityRecordHash
+        bytes32 merchantIdHash,
+        address newAuthority,
+        bytes32 previousIdentityRecordHash,
+        bytes32 newIdentityRecordHash,
+        uint64 newIdentityVersion
+    ) external;
+    function updateMerchantIdentityRecord(
+        bytes32 merchantIdHash,
+        bytes32 previousIdentityRecordHash,
+        bytes32 newIdentityRecordHash,
+        uint64 newIdentityVersion
     ) external;
     function revokeMerchantAuthority(bytes32 merchantIdHash, bytes32 reasonCodeHash) external;
 
@@ -196,4 +218,8 @@ interface ICloudChainPayRegistryV0_1 {
     function getMerchantAuthority(
         bytes32 merchantIdHash
     ) external view returns (address authority, uint32 authorityEpoch, bool active);
+
+    function getMerchantIdentityRecord(
+        bytes32 merchantIdHash
+    ) external view returns (bytes32 identityRecordHash, uint64 identityVersion);
 }

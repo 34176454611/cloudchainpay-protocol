@@ -2,59 +2,58 @@
 
 **Open Payment Verification Protocol**
 
-An open standard for verifiable, portable, and long-term payment evidence.
+An open, non-custodial protocol design for portable and independently verifiable on-chain payment evidence.
 
 ## 1. Overview
 
-CloudChainPay is an open, non-custodial payment verification protocol designed to enable independent verification of on-chain payments without relying on a single payment service provider.
+CloudChainPay specifies an evidence chain connecting:
 
-The protocol defines a standardized evidence chain connecting:
+1. A merchant-authorized Payment Intent;
+2. A payment transfer on a supported blockchain;
+3. A deterministic Payment Binding;
+4. A Registry claim;
+5. A portable Payment Receipt; and
+6. Independent verification against the applicable protocol and chain profiles.
 
-- Merchant-signed Payment Intents
-- On-chain asset transfers
-- Deterministic Payment Binding
-- Claim Registry records
-- Portable Payment Receipts
-- Independent Payment Verification
+The Registry records merchant-authorized claims. It does not prove that an external-chain transfer occurred. An Independent Verifier must independently inspect the relevant payment-chain evidence.
 
-CloudChainPay does not custody payment funds, require merchants to disclose private keys, issue a native token, operate its own blockchain, or replace existing payment gateways.
+CloudChainPay does not custody funds, request private keys, issue a native token, operate a blockchain, provide a bridge or exchange, or replace payment gateways.
 
 ## 2. Design Principles
 
-1. **Open Verification** — Payment evidence should be independently verifiable.
-2. **Non-Custodial Architecture** — The protocol does not take custody or control of payment funds.
-3. **No Mandatory Centralized Verification** — Independent verification must not depend exclusively on a proprietary service.
-4. **Evidence Portability** — Payment evidence should be exportable and independently examinable.
-5. **Registry Transparency** — Registry claims and their historical changes should remain verifiable.
-6. **Cryptographic Agility** — The protocol should support future cryptographic algorithm migration.
-7. **Explicit Trust Boundaries** — Merchant declarations, Registry records, and blockchain evidence must remain distinguishable.
+- **Independent verification:** verification should not depend exclusively on one proprietary service.
+- **Non-custodial operation:** the protocol does not take custody or control of payment funds.
+- **Evidence portability:** evidence should be exportable and independently examinable.
+- **Explicit trust boundaries:** merchant declarations, Registry records, evidence-source observations, and verifier conclusions remain distinct.
+- **Scoped uniqueness:** uniqueness is guaranteed only within a specifically identified Registry Namespace.
+- **Bounded conclusions:** a verification result is tied to its protocol version, evidence, source quality, and applicable Finality Profile.
 
-Non-custodial architecture does not, by itself, imply complete decentralization or eliminate all infrastructure trust assumptions.
+Non-custodial architecture does not, by itself, imply complete decentralization or eliminate infrastructure trust assumptions.
 
-## 3. Initial Technical Scope — v0.1
+## 3. Initial Architecture — v0.1
 
-The proposed v0.1 specification focuses on the following configuration:
-
-| Component | Proposed Configuration |
+| Component | Initial design |
 |---|---|
-| Blockchain Network | TRON Mainnet |
-| Payment Asset | USDT (TRC-20) |
-| Payment Binding | Address Binding |
-| Claim Registry | One public Registry deployment |
-| Merchant Signature | Ed25519 |
-| Hash Function | SHA-256 |
-| JSON Canonicalization | RFC 8785 (JCS) |
+| Registry host network | Ethereum Mainnet (selected target network) |
+| Payment networks | TRON Mainnet, Ethereum Mainnet, and BNB Smart Chain Mainnet are initial candidates; exact profiles remain subject to validation |
+| Payment model | Account-based profiles in v0.1 |
+| Binding | Address Binding |
+| Merchant Intent signature | Ed25519 (profile details must be frozen) |
+| Hash function | SHA-256 |
+| JSON canonicalization | RFC 8785 JCS (profile restrictions must be frozen) |
+| Registry uniqueness | One initial Registry Namespace; no cross-Registry global uniqueness |
 | Verification | Independent Verifier |
-| Evidence Format | Portable Payment Receipt |
+| Evidence format | Portable Payment Receipt |
 
-These items describe the proposed protocol scope. They do not imply that the corresponding components have been implemented, deployed, or audited.
+The Registry host chain is independent of the payment chain. The Ethereum-hosted Registry does not verify transfers on TRON, Ethereum, BNB Smart Chain, or any other payment network. Verifiers must evaluate payment-chain evidence independently.
 
-Multi-Registry and multi-chain support are potential future extensions and are not guaranteed by the v0.1 specification.
+The listed payment networks are not a claim that every network, token, or finality parameter has been frozen, implemented, audited, or deployed. Asset identifiers must be chain-specific; a ticker alone is insufficient. UTXO support is reserved for a future profile and is not v0.1 support.
 
 ## 4. Core Architecture
 
-The protocol specification defines the following components:
+The protocol specifications cover:
 
+- Architecture
 - Merchant Authority
 - Merchant Identity Binding
 - Payment Intent
@@ -65,100 +64,54 @@ The protocol specification defines the following components:
 - Chain Profiles
 - Evidence Sources
 - Security Considerations
-- Conformance Requirements and Test Vectors
+- Conformance and Test Vectors
 
-The evidence model separates merchant-authorized payment commitments, blockchain transfer evidence, Registry claims, and independent verification results.
-
-A Registry claim is a record of a merchant declaration. It is not, by itself, proof that an external blockchain transfer occurred.
-
-The Independent Verifier is responsible for evaluating the supplied evidence against the applicable protocol rules and verification policy.
+A Payment ID identifies a commercial payment obligation, not a blockchain transaction. Alternative payment options are alternatives, not additive installments. A Payment ID may have at most one successful settlement claim within its Registry Namespace.
 
 ## 5. Repository Structure
-
-Current repository contents:
 
 ```text
 cloudchainpay-protocol/
 ├── README.md
-├── .gitignore
-├── .markdownlint-cli2.jsonc
-└── docs/
-    └── specs/
-        └── v0.1/
-            ├── 01-architecture.md
-            ├── 02-merchant-authority.md
-            ├── 03-merchant-identity-binding.md
-            ├── 04-payment-intent.md
-            ├── 05-payment-binding.md
-            ├── 06-claim-registry.md
-            ├── 07-independent-verifier.md
-            ├── 08-payment-receipt.md
-            ├── 09-chain-profiles.md
-            ├── 10-evidence-sources.md
-            ├── 11-security-considerations.md
-            └── 12-conformance-and-test-vectors.md
-```
-
-Potential future implementation structure:
-
-```text
-cloudchainpay-protocol/
-├── contracts/
-├── packages/
-│   ├── protocol/
-│   ├── verifier/
-│   └── sdk/
+├── docs/
+│   ├── adr/
+│   └── specs/v0.1/
+├── schemas/
+├── reference/
 └── tests/
 ```
 
-The future implementation directories are planned and are not part of the current specification-only repository state.
+The repository may contain draft schemas, reference code, and tests. Their presence does not imply production readiness or complete protocol conformance.
 
 ## 6. Development Status
 
-**Current Status: Protocol Design / Specification Draft**
+**Status: Protocol Design / Specification Draft**
 
-The repository currently contains the v0.1 protocol specification documents.
+The project is not production-ready. No statement in this repository should be interpreted as proof of a production deployment, independent security audit, or complete implementation.
 
-The protocol has not yet been fully implemented, deployed, independently security-audited, or released for production use.
+Implementation readiness requires, at minimum:
 
-Project capabilities must be distinguished by their actual status:
+- Frozen byte-exact encoding, canonicalization, hashing, and signature profiles;
+- Normative Chain Profiles and versioned Finality Profiles;
+- A specified Registry contract interface and deployment/governance parameters;
+- Validated schemas and cross-language test vectors;
+- A complete conformance suite; and
+- Independent security review.
 
-- Proposed
-- Specified
-- Implemented
-- Tested
-- Audited
-- Production Ready
+See [Revision Notes](REVISION_NOTES.md) for the current reconstruction and open decisions, and [License Status](LICENSE-STATUS.md) for licensing status.
 
-A specification requirement must not be interpreted as evidence of an implemented or operational capability.
+## 7. Security and Non-Goals
 
-## 7. Security Principles
+The protocol does not establish order legality, tax compliance, customer identity/KYC, dispute adjudication, merchant solvency, or entitlement to a refund. It does not eliminate compromised merchant keys, dishonest declarations, blockchain reorganizations, RPC failures, or evidence-source collusion.
 
-The protocol design follows these principles:
+A Registry claim is not proof of an external transfer. RPC responses are observations, not automatically cryptographic proofs. Verification conclusions are bounded by the evidence and trust assumptions recorded in the Receipt.
 
-- Never require merchants to disclose private keys.
-- Never custody or control payment funds.
-- Never treat a merchant settlement declaration as proof of an on-chain transfer.
-- Never rely on a single centralized API as the sole source of payment truth.
-- Never silently overwrite or erase historical claim records.
-- Never infer global uniqueness across independent Registries without a defined coordination mechanism.
-- Preserve sufficient evidence to support independent historical verification.
-- Explicitly document verification limitations, evidence provenance, and trust assumptions.
+## 8. Licensing
 
-The protocol does not eliminate blockchain infrastructure risks, compromised merchant authorities, dishonest declarations, or limitations in external evidence sources.
-
-## 8. Open Source and Licensing
-
-The project license has not yet been finalized.
-
-A license will be selected before the first public software release.
-
-The protocol specifications are intended to be openly documented so that independent developers can review and implement the protocol.
+The project license has not yet been selected. No open-source license is implied until a license file is adopted.
 
 ## 9. Project Vision
 
-CloudChainPay does not aim to create another payment collection service.
-
-It aims to establish an open standard for proving and independently verifying payments.
+CloudChainPay aims to define an open standard for proving and independently verifying payments.
 
 **Your payment is more than a transaction. It is verifiable evidence.**

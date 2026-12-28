@@ -210,3 +210,7 @@ Added a dependency-free JavaScript CP-RC-1 recipient commitment implementation a
 ## P1 — Independent JavaScript CP-OR-1 implementation
 
 Added a dependency-free JavaScript CP-OR-1 order-reference commitment implementation and known-answer runner. CI now checks the exact tagged preimage, SHA-256 digest, and non-NFC rejection in Python and JavaScript.
+
+## P1 — Independent JavaScript Receipt cryptography
+
+Added a Node.js implementation of the Receipt Content Hash and detached Ed25519 issuer-attestation profile, reusing the independent JCS canonicalizer. CI now reproduces the published canonical Receipt bytes, content digest, signature-message bytes, and signature verification in JavaScript as well as Python.

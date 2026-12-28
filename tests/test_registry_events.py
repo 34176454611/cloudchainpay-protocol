@@ -1,0 +1,135 @@
+import unittest
+
+from reference.registry_encoding import keccak256
+from reference.registry_events import decode_registry_log
+
+
+REGISTRY = "0x" + "12" * 20
+BLOCK_HASH = "0x" + "ab" * 32
+TX_HASH = "0x" + "cd" * 32
+
+
+def word(value):
+    if isinstance(value, str) and value.startswith("0x"):
+        raw = bytes.fromhex(value[2:])
+        if len(raw) == 20:
+            return b"\x00" * 12 + raw
+        return raw
+    return int(value).to_bytes(32, "big")
+
+
+def make_log(signature, indexed=(), data=(), address=REGISTRY, removed=False):
+    topics = ["0x" + keccak256(signature.encode("ascii")).hex()]
+    topics.extend("0x" + word(value).hex() for value in indexed)
+    return {
+        "address": address,
+        "topics": topics,
+        "data": "0x" + b"".join(word(value) for value in data).hex(),
+        "blockNumber": "0x10",
+        "blockHash": BLOCK_HASH,
+        "transactionHash": TX_HASH,
+        "transactionIndex": "0x2",
+        "logIndex": "0x3",
+        "removed": removed,
+    }
+
+
+class RegistryEventDecoderTests(unittest.TestCase):
+    def decode(self, log):
+        return decode_registry_log(log, REGISTRY, 1)
+
+    def test_payment_registered_decodes_exact_fields(self):
+        log = make_log(
+            "PaymentRegistered(bytes32,bytes32,bytes32,bytes32,uint64,uint32)",
+            indexed=("0x" + "01" * 32, "0x" + "02" * 32),
+            data=("0x" + "03" * 32, "0x" + "04" * 32, 1700000000, 7),
+        )
+        result = self.decode(log)
+        self.assertEqual(result["event_type"], "PaymentRegistered")
+        self.assertEqual(result["payment_id_hash"], "01" * 32)
+        self.assertEqual(result["merchant_id_hash"], "02" * 32)
+        self.assertEqual(result["intent_hash"], "03" * 32)
+        self.assertEqual(result["options_commitment"], "04" * 32)
+        self.assertEqual(result["expires_at"], 1700000000)
+        self.assertEqual(result["authority_epoch"], 7)
+        self.assertEqual(result["block_number"], 16)
+
+    def test_settlement_claimed_decodes_indexed_claimant(self):
+        log = make_log(
+            "SettlementClaimed(bytes32,bytes32,bytes32,address,uint32)",
+            indexed=("0x" + "11" * 32, "0x" + "22" * 32, "0x" + "33" * 20),
+            data=("0x" + "44" * 32, 2),
+        )
+        result = self.decode(log)
+        self.assertEqual(result["event_type"], "SettlementClaimed")
+        self.assertEqual(result["transfer_locator_hash"], "22" * 32)
+        self.assertEqual(result["claimant"], "0x" + "33" * 20)
+        self.assertEqual(result["option_id_hash"], "44" * 32)
+        self.assertEqual(result["authority_epoch"], 2)
+
+    def test_replacement_link_decodes_enum_and_block_number(self):
+        log = make_log(
+            "PaymentIntentReplacementLinked(bytes32,bytes32,bytes32,bytes32,bytes32,uint8,uint64)",
+            indexed=("0x" + "01" * 32, "0x" + "02" * 32, "0x" + "03" * 32),
+            data=("0x" + "04" * 32, "0x" + "05" * 32, 1, 12345),
+        )
+        result = self.decode(log)
+        self.assertEqual(result["previous_registration_state"], {"value": 1, "name": "REGISTERED"})
+        self.assertEqual(result["link_block_number"], 12345)
+
+    def test_merchant_authority_registered_decodes_address_padding(self):
+        log = make_log(
+            "MerchantAuthorityRegistered(bytes32,address,uint32,uint64,bytes32)",
+            indexed=("0x" + "aa" * 32, "0x" + "bb" * 20),
+            data=(3, 4, "0x" + "cc" * 32),
+        )
+        result = self.decode(log)
+        self.assertEqual(result["authority_address"], "0x" + "bb" * 20)
+        self.assertEqual(result["identity_version"], 4)
+
+    def test_wrong_registry_address_is_rejected(self):
+        log = make_log("PaymentExpired(bytes32)", indexed=("0x" + "11" * 32,))
+        with self.assertRaises(ValueError):
+            decode_registry_log(log, "0x" + "99" * 20, 1)
+
+    def test_removed_log_is_rejected(self):
+        log = make_log("PaymentExpired(bytes32)", indexed=("0x" + "11" * 32,), removed=True)
+        with self.assertRaises(ValueError):
+            self.decode(log)
+
+    def test_unknown_event_signature_is_rejected(self):
+        log = make_log("NotARegistryEvent(bytes32)", indexed=("0x" + "11" * 32,))
+        with self.assertRaises(ValueError):
+            self.decode(log)
+
+    def test_nonzero_address_padding_is_rejected(self):
+        log = make_log("MerchantAuthorityRegistered(bytes32,address,uint32,uint64,bytes32)",
+                       indexed=("0x" + "aa" * 32, "0x" + "bb" * 20))
+        topics = list(log["topics"])
+        topics[2] = "0x" + "01" + "00" * 11 + "bb" * 20
+        log["topics"] = topics
+        with self.assertRaises(ValueError):
+            self.decode(log)
+
+    def test_uint_width_overflow_is_rejected(self):
+        log = make_log("PaymentRegistered(bytes32,bytes32,bytes32,bytes32,uint64,uint32)",
+                       indexed=("0x" + "01" * 32, "0x" + "02" * 32),
+                       data=("0x" + "03" * 32, "0x" + "04" * 32, 1, 1 << 32))
+        with self.assertRaises(ValueError):
+            self.decode(log)
+
+    def test_data_word_count_is_exact(self):
+        log = make_log("PaymentExpired(bytes32)", indexed=("0x" + "11" * 32,))
+        log["data"] = "0x" + "00" * 32
+        with self.assertRaises(ValueError):
+            self.decode(log)
+
+    def test_invalid_rpc_quantities_are_rejected(self):
+        log = make_log("PaymentExpired(bytes32)", indexed=("0x" + "11" * 32,))
+        log["logIndex"] = "3"
+        with self.assertRaises(ValueError):
+            self.decode(log)
+
+
+if __name__ == "__main__":
+    unittest.main()

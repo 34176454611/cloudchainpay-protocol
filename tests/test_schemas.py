@@ -39,6 +39,7 @@ class SchemaTests(unittest.TestCase):
                         "decimals": 6
                     },
                     "recipient": "0x" + "2" * 40,
+                    "recipient_commitment": "8c8fa6c38d21f9e54303db87559724edf01b0cdf067735b2a86defadf1d66bfb",
                     "amount_base_units": "1000000",
                     "binding_profile": "address-binding/0.1",
                     "finality_profile": "ethereum-finality/draft"

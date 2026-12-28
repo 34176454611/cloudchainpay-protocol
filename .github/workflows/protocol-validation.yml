@@ -4,7 +4,7 @@ permissions:
   contents: read
 
 concurrency:
-  group: protocol-validation-${{ github.ref }}
+  group: protocol-validation-v2-${{ github.ref }}
   cancel-in-progress: true
 
 on:

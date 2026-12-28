@@ -38,6 +38,6 @@ The interface MUST NOT be deployed or advertised as a production Registry.
 
 The draft interface now exposes `orderReferenceHash`, `replacesPaymentIdHash`, permissionless expiration, cancellation/invalidation, atomic replacement, and reservation-owner queries. It remains an interface draft only; none of these methods is implemented or deployed by this repository.
 
-## Proposed governance profile
+## Accepted governance profile
 
-[ADR-0004](../docs/adr/ADR-0004-registry-immutability-and-governance.md) proposes a non-proxy immutable deployment with no global owner, admin, guardian, pause, upgrade, or recovery authority. This proposal is **not yet accepted**. The Solidity file is only an interface; compiling it does not enforce immutability or prove that a future deployment has no privileged bytecode paths. A production deployment MUST be checked against verified runtime bytecode and the accepted governance ADR.
+[ADR-0004](../docs/adr/ADR-0004-registry-immutability-and-governance.md) is **Accepted**. The v0.1 initial Registry profile is a non-proxy immutable deployment with no global owner, admin, guardian, pause, upgrade, or recovery authority. The Solidity file remains an interface draft only; compiling it does not enforce immutability or prove that a future deployment has no privileged bytecode paths. A production deployment MUST be checked against verified runtime bytecode and the accepted governance ADR.

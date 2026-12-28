@@ -177,5 +177,27 @@ class RegistryEventDecoderTests(unittest.TestCase):
             self.decode(log)
 
 
+    def test_non_boolean_removed_flag_is_rejected(self):
+        log = make_log("PaymentExpired(bytes32)", indexed=("0x" + "11" * 32,))
+        log["removed"] = "false"
+        with self.assertRaises(ValueError):
+            self.decode(log)
+
+    def test_rpc_quantity_above_uint256_is_rejected(self):
+        log = make_log("PaymentExpired(bytes32)", indexed=("0x" + "11" * 32,))
+        log["blockNumber"] = hex(1 << 256)
+        with self.assertRaises(ValueError):
+            self.decode(log)
+
+    def test_previous_registration_state_enum_out_of_range_is_rejected(self):
+        log = make_log(
+            "PaymentIntentReplacementLinked(bytes32,bytes32,bytes32,bytes32,bytes32,uint8,uint64)",
+            indexed=("0x" + "01" * 32, "0x" + "02" * 32, "0x" + "03" * 32),
+            data=("0x" + "04" * 32, "0x" + "05" * 32, 7, 12345),
+        )
+        with self.assertRaises(ValueError):
+            self.decode(log)
+
+
 if __name__ == "__main__":
     unittest.main()

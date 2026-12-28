@@ -1105,9 +1105,35 @@ A Finality Profile MUST be versioned and chain-specific. It MUST define the evid
 
 A fixed confirmation count MUST NOT be described as a permanent security guarantee. Any numeric threshold MUST be tied to a specific profile version, rationale, and supported network conditions.
 
-### 16.5 Transfer Locator Abstraction
+### 16.5 Transfer Locator Abstraction and Event Index Semantics
 
-The protocol-level Transfer Locator MUST include `chain_ref`, `locator_type`, and `transaction_id`, plus the chain-specific event/output index required by the selected profile. For EVM account-model token transfers, the profile MUST define transaction hash plus log index. For TRON token transfers, the profile MUST define transaction identifier plus the exact event/log index semantics. A transaction identifier without a transfer-event locator is insufficient where multiple relevant events may occur.
+The protocol-level Transfer Locator is a tagged union containing `chain_ref`, `locator_type`, `transaction_id`, and exactly one chain-specific index. `account_event` requires `event_index`; `utxo_output` requires `output_index`. The latter is reserved for a future UTXO profile and is not part of the v0.1 supported-network baseline.
+
+For v0.1 account-model profiles, `event_index` MUST be a zero-based transaction-local ordinal in the ordered event/log collection emitted by that transaction execution. It MUST NOT be the block-global `logIndex` exposed by some RPC APIs. A profile MUST state the exact canonical collection and whether the ordinal counts all emitted logs/events or only a defined event collection; implementations MUST NOT infer or substitute a different index convention. For EVM profiles, the profile MUST map the ordinal to the transaction receipt's ordered `logs` array. For TRON profiles, the profile MUST map it to the transaction receipt's ordered log collection and specify any provider-field conversion. A transaction identifier without the event locator is insufficient where multiple relevant events may occur.
+
+#### CP-TL-1 — Canonical Transfer Locator Commitment
+
+The canonical Transfer Locator commitment is:
+
+```text
+M = Encode(0x01, ASCII("CLOUDCHAINPAY-TRANSFER-LOCATOR-V1"))
+ || Encode(0x02, ASCII(chain_ref))
+ || Encode(0x03, ASCII(locator_type))
+ || Encode(0x04, transaction_id_raw)
+ || Encode(0x05, uint32_be(event_index))       ; account_event
+
+M = Encode(0x01, ASCII("CLOUDCHAINPAY-TRANSFER-LOCATOR-V1"))
+ || Encode(0x02, ASCII(chain_ref))
+ || Encode(0x03, ASCII(locator_type))
+ || Encode(0x04, transaction_id_raw)
+ || Encode(0x06, uint32_be(output_index))      ; utxo_output
+
+TransferLocatorHash = SHA256(M)
+```
+
+`Encode(tag, value)` is one byte `tag`, followed by the four-byte unsigned big-endian byte length of `value`, followed by `value`. `chain_ref` MUST be the exact canonical Chain Reference string. `locator_type` MUST be the exact ASCII value `account_event` or `utxo_output`. `transaction_id_raw` is the decoded transaction identifier byte sequence after the Chain Profile has validated its canonical textual representation, prefix, and exact length. The index is an unsigned 32-bit big-endian integer. The two index tags are intentionally distinct. The JSON display form MUST NOT be hashed directly.
+
+The Registry MUST use `TransferLocatorHash` as the canonical uniqueness key and MUST retain the original logical locator fields in the claim record or an independently retrievable immutable record. A verifier MUST recompute the hash from the locator and referenced Chain Profile before accepting a claim. The hash provides deterministic encoding; it does not prove that the referenced transfer exists or is valid.
 
 ### 16.6 Support Claims
 

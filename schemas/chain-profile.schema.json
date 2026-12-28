@@ -390,7 +390,10 @@
                 "type": "array",
                 "minItems": 2
               }
-            }
+            },
+            "required": [
+              "genesis_hash_observations"
+            ]
           },
           "transaction_format": {
             "properties": {

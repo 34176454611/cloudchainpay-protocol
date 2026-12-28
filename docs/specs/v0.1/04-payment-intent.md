@@ -870,7 +870,6 @@ Each option MUST also satisfy the exact structural constraints in schemas/paymen
 
 The CP-REG-1 option commitment and ordered options commitment are defined in CCP-SPEC-006 Section 20. The option array order is committed and MUST NOT be reordered after signing or during Registry registration.
 
-
 ## 26. Normative Reconciliation Addendum — CSPRNG Nonce Generation
 
 Order Nonce and Payment Nonce MUST each be generated from a cryptographically secure random number generator as 16 independent raw bytes. Their JSON representation is exactly 32 lowercase hexadecimal characters; cryptographic derivations use the decoded 16-byte values. Implementations MUST NOT substitute timestamps, counters, UUIDv1, process identifiers, or merchant order references for either nonce.

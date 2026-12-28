@@ -850,3 +850,5 @@ This JavaScript artifact is an independent cryptographic vector implementation, 
 ## 21. Independent JavaScript CP-ENC-1 Reproduction
 
 The repository includes `interop/javascript/payment-id.mjs` and a known-answer runner at `interop/javascript/verify-payment-id-vector.mjs`. The runner independently reproduces the CP-ENC-1 encoded preimage and Payment ID from the shared vector. CI executes it alongside the Python implementation. This is a second-language check of the published vector; it does not replace the normative byte-level definition or full semantic validation.
+
+The published Intent cryptographic vector uses a synthetic `asset.test.ethereum` profile identifier and placeholder contract value solely to test signed-field canonicalization. It is not a real Asset Profile and MUST NOT be interpreted as a supported asset or production profile reference.

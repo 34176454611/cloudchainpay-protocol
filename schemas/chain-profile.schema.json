@@ -82,6 +82,50 @@
             "partially_verified",
             "verified"
           ]
+        },
+        "genesis_hash_observations": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "source",
+              "source_url",
+              "evidence_class",
+              "observed_hash",
+              "retrieved_at",
+              "notes"
+            ],
+            "properties": {
+              "source": {
+                "type": "string",
+                "minLength": 1
+              },
+              "source_url": {
+                "type": "string",
+                "format": "uri"
+              },
+              "evidence_class": {
+                "enum": [
+                  "client_implementation_constant",
+                  "namespace_registry",
+                  "explorer_metadata"
+                ]
+              },
+              "observed_hash": {
+                "type": "string",
+                "pattern": "^(?:0x)?[0-9a-fA-F]{64}$"
+              },
+              "retrieved_at": {
+                "type": "string",
+                "format": "date"
+              },
+              "notes": {
+                "type": "string",
+                "minLength": 1
+              }
+            }
+          }
         }
       }
     },

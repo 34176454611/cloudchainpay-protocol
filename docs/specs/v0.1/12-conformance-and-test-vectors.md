@@ -595,3 +595,12 @@ The conformance suite MUST include deterministic tests for the operational sourc
 - E1/E2/E3 evidence assurance and S0/S1/S2/S3/UNKNOWN source independence MUST be tested as separate dimensions.
 
 The machine-readable Evidence Source Record schema is `schemas/evidence-source-record.schema.json`. The Python reference classifier and deterministic tests are supporting draft artifacts; they do not establish live provider topology or guarantee source honesty.
+
+
+---
+
+## 19. Normative Reconciliation Addendum — Receipt Cryptographic Conformance Vector
+
+The conformance suite MUST execute `CP-RECEIPT-CRYPTO-001` from `tests/vectors/receipt-crypto-v0.1.json`. It MUST reproduce the Receipt Content JCS bytes, SHA-256 content hash, Ed25519 signature message, and issuer signature. The suite MUST also reject duplicate JSON keys, floating-point values, altered manifest content, mismatched content hashes, non-canonical signature encodings, and issuer/key identifier substitution.
+
+The vector's private seed is intentionally public test material and MUST NOT be used outside tests. The Python reference implementation is not a production Receipt Issuer or verifier. At least one independent implementation in another language MUST reproduce the vector before cross-language Receipt interoperability can be claimed.

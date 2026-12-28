@@ -364,3 +364,66 @@ def validate_registry_identity_event(identity_history, event):
     if event.get("identity_record_hash") != identity_history["identity_record_hash"]:
         raise ValueError("Registry event identity_record_hash does not match signed identity record")
     return True
+
+
+
+def authorize_intent_signature(intent, signature_envelope, identity_records):
+    """Verify an Intent signature against the anchor-signed identity snapshot at issued_at.
+
+    This checks cryptographic key authorization history only. It does not prove
+    trusted time, DNS/HTTPS control, Registry event inclusion/finality, or initial
+    trustworthy enrollment of the identity anchor.
+    """
+    from reference.intent_crypto import verify_signature_envelope
+
+    if not isinstance(intent, dict):
+        raise TypeError("Payment Intent must be an object")
+    issued_at = _parse_timestamp(intent.get("issued_at"), "intent.issued_at")
+    history = validate_identity_record_chain(identity_records)
+    if intent.get("merchant_id") != history["merchant_id"]:
+        raise ValueError("Payment Intent Merchant ID does not match signed identity history")
+
+    validated_records = [validate_identity_record(record) for record in identity_records]
+    eligible = [
+        (record, result)
+        for record, result in zip(identity_records, validated_records)
+        if _parse_timestamp(record["issued_at"], "identity.issued_at") <= issued_at
+    ]
+    if not eligible:
+        raise ValueError("no anchor-signed Merchant Identity snapshot exists at Intent issued_at")
+    _, snapshot = eligible[-1]
+    key_id = signature_envelope.get("key_id") if isinstance(signature_envelope, dict) else None
+    key = snapshot["merchant_signing_keys"].get(key_id)
+    if key is None:
+        raise ValueError("Intent signature key_id is absent from the identity snapshot at issued_at")
+
+    valid_from = _parse_timestamp(key["valid_from"], "merchant_signing_key.valid_from")
+    if valid_from > issued_at:
+        raise ValueError("Intent signature key was not yet valid at issued_at")
+    if key["status"] != "ACTIVE":
+        effective = _parse_timestamp(
+            key["status_effective_at"], "merchant_signing_key.status_effective_at"
+        )
+        if effective <= issued_at:
+            raise ValueError("Intent signature key was superseded or revoked at issued_at")
+    if not verify_signature_envelope(
+        intent, signature_envelope, bytes.fromhex(key["public_key"])
+    ):
+        raise ValueError("Payment Intent Ed25519 signature is invalid")
+
+    return {
+        "authorized": True,
+        "merchant_id": history["merchant_id"],
+        "identity_snapshot_version": snapshot["identity_version"],
+        "identity_snapshot_record_hash": snapshot["identity_record_hash"],
+        "signing_key_id": key_id,
+        "signing_key_status_at_issued_at": "ACTIVE",
+        "domain_control_status": "NOT_INDEPENDENTLY_VERIFIED",
+        "trusted_issuance_time": False,
+        "limitations": [
+            "Intent issued_at is a merchant assertion, not a trusted timestamp.",
+            "This helper does not independently verify HTTPS or DNS TXT challenge evidence.",
+            "This helper does not authenticate the Registry identity event or prove its canonical inclusion/finality.",
+            "The identity anchor's initial enrollment and real-world domain ownership remain external trust assumptions.",
+        ],
+    }

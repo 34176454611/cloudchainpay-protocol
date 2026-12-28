@@ -1018,3 +1018,6 @@ Acceptance of a Settlement Claim proves only that an authorized Registry operati
 
 Deployment Authority, Administrative Authority, Protocol Authority, and Merchant Registry Authority MUST be treated as distinct roles. A role MUST NOT be inferred from another role's existence. The deployment manifest MUST enumerate every privileged capability, its controlling account or mechanism, upgrade/pause/recovery powers, and any timelock or veto constraints. An immutable contract can constrain upgrade powers but does not by itself establish decentralization or eliminate deployment, key, governance, or protocol-authority trust assumptions.
 
+
+
+**Document governance:** Status: Draft. Version: 0.1. Last Updated: 2026-12-28. Dependencies: CCP-SPEC-001 through CCP-SPEC-012 as applicable. Implementation Status: Specification draft; not production-ready.

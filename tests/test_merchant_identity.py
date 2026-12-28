@@ -186,6 +186,9 @@ class MerchantIdentityTests(unittest.TestCase):
             "authority_epoch": result["registry_authority"]["authority_epoch"],
             "registry_namespace_id": result["registry_authority"]["registry_namespace_id"],
             "registry_address": result["registry_authority"]["registry_address"],
+            "authority_status": result["registry_authority"]["authority_status"],
+            "identity_version": result["identity_version"],
+            "event_type": "MerchantAuthorityRegistered",
         }
         self.assertTrue(validate_registry_identity_event(result, event))
         event["authority_address"] = "0x" + "22" * 20

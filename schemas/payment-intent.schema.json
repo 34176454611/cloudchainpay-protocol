@@ -89,7 +89,8 @@
         "recipient",
         "amount_base_units",
         "binding_profile",
-        "finality_profile"
+        "finality_profile",
+        "recipient_commitment"
       ],
       "properties": {
         "option_id": {
@@ -124,6 +125,10 @@
           "type": "string",
           "minLength": 1,
           "maxLength": 256
+        },
+        "recipient_commitment": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
         }
       }
     },

@@ -97,6 +97,46 @@ class AssetDecimalsTests(unittest.TestCase):
                 reads, sources, "eip155:1", "erc20", reads[0]["asset_identifier"], 6
             )
 
+    def test_chain_family_requires_matching_asset_standard(self):
+        read = make_read("read-1", "source-record-1")
+        with self.assertRaises(ValueError):
+            validate_decimals_read(read, "eip155:1", "trc20", read["asset_identifier"])
+        tron_read = copy.deepcopy(read)
+        tron_read["chain_ref"] = "tron:728126428"
+        tron_read["asset_standard"] = "trc20"
+        tron_read["call_method"] = "tron_triggerconstantcontract"
+        with self.assertRaises(ValueError):
+            validate_decimals_read(tron_read, "tron:728126428", "erc20", read["asset_identifier"])
+
+    def test_duplicate_read_ids_are_rejected(self):
+        reads = [make_read("same-read", "source-record-1"), make_read("same-read", "source-record-2")]
+        sources = [
+            make_source("source-record-1", "rpc-a", "operator-a"),
+            make_source("source-record-2", "rpc-b", "operator-b"),
+        ]
+        with self.assertRaises(ValueError):
+            assess_decimals_corroboration(
+                reads, sources, "eip155:1", "erc20", reads[0]["asset_identifier"], 6
+            )
+
+    def test_duplicate_source_record_ids_are_rejected(self):
+        reads = [make_read("read-1", "source-record-1"), make_read("read-2", "source-record-2")]
+        sources = [
+            make_source("source-record-1", "rpc-a", "operator-a"),
+            make_source("source-record-1", "rpc-b", "operator-b"),
+            make_source("source-record-2", "rpc-c", "operator-c"),
+        ]
+        with self.assertRaises(ValueError):
+            assess_decimals_corroboration(
+                reads, sources, "eip155:1", "erc20", reads[0]["asset_identifier"], 6
+            )
+
+    def test_block_number_must_be_safe_integer(self):
+        read = make_read("read-1", "source-record-1")
+        read["block_number"] = 9007199254740992
+        with self.assertRaises(ValueError):
+            validate_decimals_read(read, "eip155:1", "erc20", read["asset_identifier"])
+
     def test_wrong_asset_or_declared_decimals_is_rejected(self):
         read = make_read("read-1", "source-record-1")
         changed = copy.deepcopy(read)

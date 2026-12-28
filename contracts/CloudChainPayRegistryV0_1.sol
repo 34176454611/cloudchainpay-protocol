@@ -366,6 +366,7 @@ contract CloudChainPayRegistryV0_1 is ICloudChainPayRegistryV0_1 {
             PaymentOptionCommitment calldata option = input.options[i];
             require(option.optionIdHash != bytes32(0), "ZERO_OPTION_ID");
             require(option.chainRefHash != bytes32(0), "ZERO_CHAIN_REF");
+            require(option.chainProfileHash != bytes32(0), "ZERO_CHAIN_PROFILE");
             require(option.assetRefHash != bytes32(0), "ZERO_ASSET_REF");
             require(option.recipientCommitment != bytes32(0), "ZERO_RECIPIENT");
             require(option.bindingProfileHash != bytes32(0), "ZERO_BINDING_PROFILE");
@@ -375,6 +376,7 @@ contract CloudChainPayRegistryV0_1 is ICloudChainPayRegistryV0_1 {
                     OPTION_DOMAIN,
                     option.optionIdHash,
                     option.chainRefHash,
+                    option.chainProfileHash,
                     option.assetRefHash,
                     option.recipientCommitment,
                     option.bindingProfileHash,

@@ -176,10 +176,18 @@ def decode_registry_log(log, expected_registry_address, expected_chain_id):
         raise ValueError("removed/reorged or malformed Registry log is not acceptable evidence")
     block_hash = log.get("blockHash")
     transaction_hash = log.get("transactionHash")
-    if not isinstance(block_hash, str) or not _HASH32.fullmatch(block_hash):
-        raise ValueError("blockHash must be a 32-byte hash")
-    if not isinstance(transaction_hash, str) or not _HASH32.fullmatch(transaction_hash):
-        raise ValueError("transactionHash must be a 32-byte hash")
+    if (
+        not isinstance(block_hash, str)
+        or not _HASH32.fullmatch(block_hash)
+        or block_hash.lower() == "0x" + "0" * 64
+    ):
+        raise ValueError("blockHash must be a non-zero 32-byte hash")
+    if (
+        not isinstance(transaction_hash, str)
+        or not _HASH32.fullmatch(transaction_hash)
+        or transaction_hash.lower() == "0x" + "0" * 64
+    ):
+        raise ValueError("transactionHash must be a non-zero 32-byte hash")
 
     block_number = _rpc_quantity(log.get("blockNumber"), "blockNumber")
     transaction_index = _rpc_quantity(log.get("transactionIndex"), "transactionIndex")

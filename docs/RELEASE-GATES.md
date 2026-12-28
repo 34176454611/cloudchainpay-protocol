@@ -28,6 +28,7 @@ This register distinguishes completed design/reference artifacts from production
 - Offline EVM ERC-20 and TRON TRC-20 Transfer log decoders (caller-supplied receipt snapshots only).
 - EVM/TRON RPC Observation binding adapter: EVM chain ID + receipt + containing-block consistency; TRON transaction-body + solidified TransactionInfo identity binding. Outputs remain E1 / UNKNOWN independence and never assert finality.
 - Deterministic multi-source RPC evidence comparison over complete transfer-candidate snapshots, with conflict detection and explicit non-promotion of caller-supplied provenance assertions.
+- Historical Merchant Signing Key authorization against anchor-signed identity snapshots at the Intent's declared issuance time, including key validity and revocation/supersession boundaries. Domain control, trusted time and canonical Registry event authentication remain external gates.
 - Strict EVM Registry event decoder for all v0.1 events, including successful transaction-receipt membership and Registry address binding.
 - Bounded EVM JSON-RPC and TRON HTTP acquisition adapters with portable E1 RPC Observation schema/hash validation and EVM Chain ID matching.
 - CP-MID-1 Merchant ID commitment, Merchant Identity Record schema, signed identity-history reference validator, and on-chain Registry identity-hash/version history anchoring.

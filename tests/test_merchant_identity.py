@@ -113,6 +113,17 @@ class MerchantIdentityTests(unittest.TestCase):
         self.assertEqual(result["identity_version"], 1)
         self.assertEqual(result["domain_binding_status"], "EVIDENCE_REFERENCES_RECORDED_NOT_INDEPENDENTLY_VERIFIED")
 
+    def test_active_signing_key_rejects_revocation_metadata(self):
+        changed = copy.deepcopy(self.record1)
+        changed["merchant_signing_keys"][0]["reason_code"] = "KEY_ROTATED"
+        digest = compute_identity_record_hash(changed)
+        signature = Ed25519PrivateKey.from_private_bytes(ANCHOR_SEED).sign(
+            identity_signature_message(digest, "identity-anchor-1")
+        )
+        changed["signature"]["signature"] = base64.b64encode(signature).decode("ascii")
+        with self.assertRaises(ValueError):
+            validate_identity_record(changed)
+
     def test_identity_record_signature_detects_tampering(self):
         changed = copy.deepcopy(self.record1)
         changed["registry_authority"]["authority_address"] = "0x" + "22" * 20
@@ -240,6 +251,43 @@ class MerchantIdentityTests(unittest.TestCase):
         )
         with self.assertRaises(ValueError):
             validate_identity_record_chain([self.record1, record2])
+
+    def test_registry_event_type_must_match_exact_identity_transition(self):
+        key1 = copy.deepcopy(self.key1)
+        key1.update({
+            "status": "SUPERSEDED",
+            "status_effective_at": "2026-12-28T00:30:00Z",
+            "reason_code": "KEY_ROTATED",
+        })
+        key2 = {
+            "key_id": "merchant-key-2",
+            "algorithm": "Ed25519",
+            "public_key": pub_hex(SIGNING_SEED_2),
+            "status": "ACTIVE",
+            "valid_from": "2026-12-28T00:30:00Z",
+        }
+        record2 = signed_record(
+            2, compute_identity_record_hash(self.record1).hex(),
+            "0x" + "22" * 20, 2, "ACTIVE", [key1, key2],
+            "challenge-2", "02" * 32,
+            "2026-12-28T00:35:00Z", "2026-12-29T00:00:00Z",
+            "2026-12-28T00:40:00Z",
+        )
+        result = validate_identity_record_chain([self.record1, record2])
+        self.assertEqual(result["expected_registry_event_type"], "MerchantAuthorityRotated")
+        event = {
+            "merchant_id_hash": result["merchant_id_hash"],
+            "identity_record_hash": result["identity_record_hash"],
+            "authority_address": result["registry_authority"]["authority_address"],
+            "authority_epoch": result["registry_authority"]["authority_epoch"],
+            "registry_namespace_id": result["registry_authority"]["registry_namespace_id"],
+            "registry_address": result["registry_authority"]["registry_address"],
+            "authority_status": result["registry_authority"]["authority_status"],
+            "identity_version": result["identity_version"],
+            "event_type": "MerchantIdentityRecordUpdated",
+        }
+        with self.assertRaises(ValueError):
+            validate_registry_identity_event(result, event)
 
     def test_revoked_registry_authority_cannot_be_reactivated(self):
         record2 = signed_record(

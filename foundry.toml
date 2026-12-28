@@ -1,6 +1,6 @@
 [profile.default]
 src = "contracts"
-test = "contracts/test"
+test = "test"
 out = "/tmp/cloudchainpay-foundry-out"
 cache_path = "/tmp/cloudchainpay-foundry-cache"
 solc_version = "0.8.24"

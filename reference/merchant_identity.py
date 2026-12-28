@@ -121,6 +121,8 @@ def validate_identity_record(record):
     epoch = registry.get("authority_epoch")
     if isinstance(epoch, bool) or not isinstance(epoch, int) or not 1 <= epoch <= 0xFFFFFFFF:
         raise ValueError("authority_epoch must be a positive uint32")
+    if registry.get("authority_status") not in ("ACTIVE", "REVOKED"):
+        raise ValueError("authority_status must be ACTIVE or REVOKED")
 
     domain = record.get("domain_binding")
     if not isinstance(domain, dict):
@@ -137,7 +139,7 @@ def validate_identity_record(record):
     observed = _parse_timestamp(domain.get("observed_at"), "domain_binding.observed_at")
     expires = _parse_timestamp(domain.get("expires_at"), "domain_binding.expires_at")
     issued = _parse_timestamp(record.get("issued_at"), "issued_at")
-    if expires <= observed or issued < observed:
+    if expires <= observed or issued < observed or issued > expires:
         raise ValueError("domain challenge or identity issuance time is inconsistent")
 
     signing_keys = record.get("merchant_signing_keys")
@@ -155,13 +157,15 @@ def validate_identity_record(record):
         if key.get("status") not in ("ACTIVE", "SUPERSEDED", "REVOKED"):
             raise ValueError("merchant signing key status is invalid")
         valid_from = _parse_timestamp(key.get("valid_from"), "merchant_signing_key.valid_from")
+        if valid_from > issued:
+            raise ValueError("merchant signing key cannot become valid after identity record issuance")
         effective = key.get("status_effective_at")
         if key["status"] == "ACTIVE" and effective is not None:
             raise ValueError("ACTIVE signing key must not have status_effective_at")
         if key["status"] != "ACTIVE":
             effective_time = _parse_timestamp(effective, "merchant_signing_key.status_effective_at")
-            if effective_time < valid_from:
-                raise ValueError("signing key status cannot precede valid_from")
+            if effective_time < valid_from or effective_time > issued:
+                raise ValueError("signing key status effective time is inconsistent with identity record issuance")
         key_map[key_id] = key
 
     signature = record.get("signature")
@@ -210,6 +214,8 @@ def validate_identity_record_chain(records):
     previous_hash = None
     previous_authority = None
     previous_keys = {}
+    previous_challenge_ids = set()
+    previous_challenge_values = set()
 
     for index, (record, result) in enumerate(zip(records, validated), start=1):
         if result["merchant_id"] != merchant_id:
@@ -221,11 +227,24 @@ def validate_identity_record_chain(records):
         if record.get("previous_record_hash") != previous_hash:
             raise ValueError("identity record predecessor hash does not match prior record")
         authority = result["registry_authority"]
+        challenge = record["domain_binding"]
+        if challenge["challenge_id"] in previous_challenge_ids or challenge["challenge_value"] in previous_challenge_values:
+            raise ValueError("domain challenge IDs and values must never be reused in one identity history")
+        previous_challenge_ids.add(challenge["challenge_id"])
+        previous_challenge_values.add(challenge["challenge_value"])
+        if index == 1 and authority["authority_status"] != "ACTIVE":
+            raise ValueError("initial Registry Authority must be ACTIVE")
         if previous_authority is not None:
-            changed = authority["authority_address"] != previous_authority["authority_address"]
-            expected_epoch = previous_authority["authority_epoch"] + (1 if changed else 0)
-            if authority["authority_epoch"] != expected_epoch:
-                raise ValueError("Registry Authority epoch does not match authority rotation history")
+            if previous_authority["authority_status"] == "REVOKED":
+                raise ValueError("a revoked Registry Authority has no v0.1 recovery transition")
+            if authority["authority_status"] == "REVOKED":
+                if authority["authority_address"] != previous_authority["authority_address"] or authority["authority_epoch"] != previous_authority["authority_epoch"]:
+                    raise ValueError("Registry Authority revocation cannot rotate the authority or epoch")
+            else:
+                changed = authority["authority_address"] != previous_authority["authority_address"]
+                expected_epoch = previous_authority["authority_epoch"] + (1 if changed else 0)
+                if authority["authority_epoch"] != expected_epoch:
+                    raise ValueError("Registry Authority epoch does not match authority rotation history")
             if authority["registry_namespace_id"] != previous_authority["registry_namespace_id"] or authority["registry_address"] != previous_authority["registry_address"]:
                 raise ValueError("Registry deployment identity must remain stable in one identity history")
 
@@ -236,8 +255,13 @@ def validate_identity_record_chain(records):
             current_key = current_keys[key_id]
             if current_key["public_key"] != previous_key["public_key"]:
                 raise ValueError("a Merchant Signing Key ID cannot be rebound to another public key")
-            if previous_key["status"] != "ACTIVE" and current_key["status"] != previous_key["status"]:
-                raise ValueError("superseded or revoked signing keys cannot be reactivated or rewritten")
+            if current_key["valid_from"] != previous_key["valid_from"]:
+                raise ValueError("historical signing-key valid_from cannot be rewritten")
+            if previous_key["status"] != "ACTIVE":
+                if current_key["status"] != previous_key["status"]:
+                    raise ValueError("superseded or revoked signing keys cannot be reactivated or rewritten")
+                if current_key.get("status_effective_at") != previous_key.get("status_effective_at") or current_key.get("reason_code") != previous_key.get("reason_code"):
+                    raise ValueError("historical signing-key status evidence cannot be rewritten")
             if previous_key["status"] == "ACTIVE" and current_key["status"] not in ("ACTIVE", "SUPERSEDED", "REVOKED"):
                 raise ValueError("invalid Merchant Signing Key lifecycle transition")
         previous_keys = current_keys

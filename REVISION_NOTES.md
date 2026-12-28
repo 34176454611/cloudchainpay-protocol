@@ -218,3 +218,7 @@ Added a Node.js implementation of the Receipt Content Hash and detached Ed25519 
 ## P1 — Merchant Identity Record and CP-MID-1 reference validation
 
 Added the CP-MID-1 Merchant ID commitment and vector, Merchant Identity Record JSON Schema, and `reference/merchant_identity.py`. The reference helper validates canonical DNS Merchant IDs, Identity Anchor Ed25519 signatures, version/predecessor hash continuity, non-reusable domain challenges, immutable Merchant Signing Key history, Registry Authority epoch transitions, and comparison with a normalized Registry event. It explicitly does not authenticate HTTPS/TLS or DNS challenge evidence, live Registry events/finality, or legal identity. Initial Registry authority squatting remains a deployment blocker.
+
+## P1 — Offline TRON TRC-20 transfer decoding
+
+Added `reference/tron_transfer.py` and tests for TransactionInfo log decoding, including Base58Check address decoding, the 0x41 network prefix, exact Transfer event/contract/recipient/amount binding, execution-success checks, and preservation of the supplied log ordinal. This is an offline decoder only. TRON provider-to-canonical log mapping, solidified receipt acquisition, source independence, and finality remain unresolved; the TRON Chain Profile remains a candidate.

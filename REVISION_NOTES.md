@@ -135,7 +135,6 @@ Added `schemas/chain-profile.schema.json` and three explicitly non-production ca
 
 CI investigation for commit `a417ff5` found all 89 unit/schema tests, JSON syntax checks, and draft Solidity compilation passing; Markdown lint alone failed on duplicate blank lines in `09-chain-profiles.md` and `REVISION_NOTES.md`. Those formatting defects are corrected. Researched candidate network facts were added to CCP-SPEC-009 Section 19 and the TRON candidate artifact: TRON Mainnet candidate ChainRef `tron:728126428` (based on a Draft CAIP-2 namespace proposal), 32-byte transaction IDs, 21-byte canonical address values with `0x41` prefix, Base58Check/hex display forms, and the distinction between execution and solidified receipts. Exact log-index mapping, independently verified genesis anchor, finality policy, and token profiles remain unresolved. No candidate is promoted to frozen or production-supported.
 
-
 ## P1 — Network-specific finality research
 
 Added CCP-SPEC-009 Section 20 and updated candidate Finality Profile descriptions for Ethereum Mainnet (Gasper/Casper-FFG), BNB Smart Chain Mainnet (Parlia PoSA + BEP-126 fast/economic finality with probabilistic fallback), and TRON Mainnet (solidified execution receipts). No finality thresholds or RPC trust rules are frozen. The verifier must not treat the three chains as sharing one confirmation-count policy. Sources are linked in the specification; all candidate acceptance rules remain research-required.

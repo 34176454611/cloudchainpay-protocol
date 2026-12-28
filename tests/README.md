@@ -14,3 +14,7 @@ The suite tests:
 - Draft 2020-12 JSON Schema meta-validation and representative valid/invalid payload structures.
 
 The suite does **not** test Ed25519 signatures, RFC 8785 JCS canonicalization, the final Intent Hash/signature preimage, live RPC data, chain finality, Solidity/TVM contracts, production concurrency, or production security. The in-memory claim model is not an implementation of on-chain atomicity.
+
+- RFC 8785 JCS canonicalization, CP-ENC-1 consistency, Intent Hash, Ed25519 signing input/signature, strict duplicate-key parsing, and negative commitment-validation cases using `CP-INTENT-CRYPTO-001`.
+
+The Intent cryptographic helper depends on `rfc8785` and `cryptography`. It implements the draft byte profile in CCP-SPEC-004 Section 18 and is not a production verifier. The deterministic private key in the vector is test-only public material.

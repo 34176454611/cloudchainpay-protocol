@@ -267,3 +267,59 @@ def bind_registry_identity_event(decoded_event, registry_namespace_id):
         "REVOKED" if event_type == "MerchantAuthorityRevoked" else "ACTIVE"
     )
     return result
+
+
+
+def verify_registry_log_in_receipt(log, receipt, expected_registry_address, expected_chain_id):
+    """Require a decoded Registry log to appear exactly once in a successful transaction receipt.
+
+    This checks RPC-object consistency only. It does not authenticate receipt inclusion
+    against a canonical block header or establish finality.
+    """
+    decoded = decode_registry_log(log, expected_registry_address, expected_chain_id)
+    if not isinstance(receipt, dict):
+        raise TypeError("transaction receipt must be an object")
+    if _rpc_quantity(receipt.get("status"), "receipt.status") != 1:
+        raise ValueError("Registry event transaction receipt is not successful")
+    receipt_tx_hash = receipt.get("transactionHash")
+    receipt_block_hash = receipt.get("blockHash")
+    if not isinstance(receipt_tx_hash, str) or not _HASH32.fullmatch(receipt_tx_hash):
+        raise ValueError("receipt transactionHash must be a 32-byte hash")
+    if not isinstance(receipt_block_hash, str) or not _HASH32.fullmatch(receipt_block_hash):
+        raise ValueError("receipt blockHash must be a 32-byte hash")
+    if receipt_tx_hash.lower() != decoded["transaction_hash"]:
+        raise ValueError("Registry log transaction hash does not match its receipt")
+    if receipt_block_hash.lower() != decoded["block_hash"]:
+        raise ValueError("Registry log block hash does not match its receipt")
+    if _rpc_quantity(receipt.get("blockNumber"), "receipt.blockNumber") != decoded["block_number"]:
+        raise ValueError("Registry log block number does not match its receipt")
+
+    receipt_logs = receipt.get("logs")
+    if not isinstance(receipt_logs, list):
+        raise ValueError("receipt.logs must be an array")
+    target_address = log["address"].lower()
+    target_topics = [topic.lower() for topic in log["topics"]]
+    target_data = log["data"].lower()
+    target_log_index = decoded["log_index"]
+    matches = []
+    for candidate in receipt_logs:
+        if not isinstance(candidate, dict):
+            continue
+        if not isinstance(candidate.get("address"), str):
+            continue
+        if candidate["address"].lower() != target_address:
+            continue
+        topics = candidate.get("topics")
+        data = candidate.get("data")
+        if not isinstance(topics, list) or not all(isinstance(item, str) for item in topics):
+            continue
+        if [item.lower() for item in topics] != target_topics:
+            continue
+        if not isinstance(data, str) or data.lower() != target_data:
+            continue
+        if _rpc_quantity(candidate.get("logIndex"), "receipt logIndex") != target_log_index:
+            continue
+        matches.append(candidate)
+    if len(matches) != 1:
+        raise ValueError("Registry log must appear exactly once in its transaction receipt")
+    return decoded

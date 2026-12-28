@@ -291,6 +291,22 @@ class OfflinePreflightTests(unittest.TestCase):
         ))
 
 
+    def test_zip_archive_rejects_unreferenced_files(self):
+        output = io.BytesIO()
+        raw_receipt = json.dumps(self.receipt, separators=(",", ":")).encode("utf-8")
+        with zipfile.ZipFile(output, "w", compression=zipfile.ZIP_DEFLATED) as archive:
+            archive.writestr("receipt.json", raw_receipt)
+            archive.writestr("evidence/fixture.bin", self.raw_file)
+            archive.writestr("unreferenced.bin", b"not-in-manifest")
+        with self.assertRaises(ValueError):
+            preflight_receipt_archive(
+                output.getvalue(),
+                raw_public_key(self.merchant_seed),
+                raw_public_key(self.issuer_seed),
+                [self.chain_profile],
+                [self.asset_profile],
+            )
+
     def test_zip_receipt_archive_preflight(self):
         output = io.BytesIO()
         raw_receipt = json.dumps(self.receipt, separators=(",", ":")).encode("utf-8")

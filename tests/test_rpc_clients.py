@@ -245,5 +245,42 @@ class RPCClientTests(unittest.TestCase):
         self.assertEqual(observation["response"]["blockNumber"], 10)
 
 
+    def test_require_chain_id_accepts_selected_chain_profile(self):
+        response = {"jsonrpc": "2.0", "id": 1, "result": "0x1"}
+        transport = FakeTransport(response)
+        client = EVMJSONRPCClient(
+            "https://rpc.example", "operator-a",
+            transport=transport, clock=lambda: NOW
+        )
+        observation = client.require_chain_id(1)
+        self.assertEqual(observation["response"], "0x1")
+
+    def test_require_chain_id_rejects_wrong_network(self):
+        response = {"jsonrpc": "2.0", "id": 1, "result": "0x38"}
+        client = EVMJSONRPCClient(
+            "https://rpc.example", "operator-a",
+            transport=FakeTransport(response), clock=lambda: NOW
+        )
+        with self.assertRaisesRegex(RPCProtocolError, "does not match"):
+            client.require_chain_id(1)
+
+    def test_require_chain_id_rejects_malformed_rpc_quantity(self):
+        response = {"jsonrpc": "2.0", "id": 1, "result": "1"}
+        client = EVMJSONRPCClient(
+            "https://rpc.example", "operator-a",
+            transport=FakeTransport(response), clock=lambda: NOW
+        )
+        with self.assertRaisesRegex(RPCProtocolError, "canonical RPC quantity"):
+            client.require_chain_id(1)
+
+    def test_require_chain_id_rejects_boolean_expected_value(self):
+        client = EVMJSONRPCClient(
+            "https://rpc.example", "operator-a",
+            transport=FakeTransport(), clock=lambda: NOW
+        )
+        with self.assertRaises(ValueError):
+            client.require_chain_id(True)
+
+
 if __name__ == "__main__":
     unittest.main()

@@ -9,6 +9,8 @@ from reference.registry_encoding import (
     keccak256,
     option_commitment_preimage,
     options_commitment_preimage,
+    derive_registry_namespace_id,
+    registry_namespace_preimage,
 )
 
 
@@ -27,6 +29,37 @@ class RegistryEncodingTests(unittest.TestCase):
         self.assertEqual(derive_option_commitment(option).hex(), expected["option_commitment_hash"])
         self.assertEqual(options_commitment_preimage([option]).hex(), expected["options_abi_preimage"])
         self.assertEqual(derive_options_commitment([option]).hex(), expected["options_commitment"])
+
+    def test_registry_namespace_known_vector(self):
+        namespace = VECTOR["namespace"]
+        expected = VECTOR["expected"]
+        preimage = registry_namespace_preimage(
+            namespace["chain_id"],
+            namespace["registry_address"],
+            namespace["schema_version"],
+            namespace["protocol_version"],
+        )
+        self.assertEqual(preimage.hex(), expected["namespace_abi_preimage"])
+        self.assertEqual(
+            derive_registry_namespace_id(
+                namespace["chain_id"],
+                namespace["registry_address"],
+                namespace["schema_version"],
+                namespace["protocol_version"],
+            ).hex(),
+            expected["registry_namespace_id"],
+        )
+
+    def test_registry_namespace_rejects_invalid_parameters(self):
+        address = VECTOR["namespace"]["registry_address"]
+        with self.assertRaises(ValueError):
+            derive_registry_namespace_id(0, address)
+        with self.assertRaises(ValueError):
+            derive_registry_namespace_id(1, "0x" + "GG" * 20)
+        with self.assertRaises(ValueError):
+            derive_registry_namespace_id(1, address, 0)
+        with self.assertRaises(ValueError):
+            derive_registry_namespace_id(1, address, 1, "0.１")
 
     def test_chain_profile_reference_changes_option_commitment(self):
         changed = copy.deepcopy(VECTOR["option"])

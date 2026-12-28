@@ -1245,3 +1245,9 @@ ChainProfileHash = SHA256(
 ```
 
 The profile document does not contain its own hash field. The hash covers every profile field, including status, network identity, address/transaction/event definitions, finality rules, evidence thresholds, and open items.
+
+## 23. Offline TRON TRC-20 Transfer Decoder Boundary
+
+The repository includes `reference/tron_transfer.py`, an offline decoder for a caller-supplied TRON TransactionInfo object. It validates transaction ID encoding, top-level failure state, explicit `receipt.result == SUCCESS`, exact emitting contract address (including Base58Check decoding and 0x41 network prefix), Transfer event signature, indexed ABI address padding, recipient, raw integer amount, and preserves the original TransactionInfo `log` array ordinal as the event index. It returns all matching events and does not choose among duplicates.
+
+This helper does not establish that the supplied TransactionInfo came from a solidified endpoint, authenticate its source, prove block inclusion, establish solidification/finality, or prove that different providers expose identical log ordering. The exact TransactionInfo log mapping and finality profile remain unresolved; this decoder is not evidence that TRON is frozen or production-supported.

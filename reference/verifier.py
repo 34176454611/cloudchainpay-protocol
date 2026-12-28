@@ -80,14 +80,16 @@ def evaluate_options(options: Iterable[PaymentOption],
 
     if len(candidates) > 1:
         return MatchResult("AMBIGUOUS", reason="multiple eligible option/transfer matches")
+    if insufficient:
+        return MatchResult(
+            "INDETERMINATE",
+            reason="at least one matching candidate lacks required finality or assurance; uniqueness is not established")
     if len(candidates) == 1:
         option_id, transfer = candidates[0]
         return MatchResult(
             "MATCHED", option_id,
             (transfer.chain_ref, transfer.transaction_id, transfer.event_index),
             "one eligible match in the supplied evidence snapshot")
-    if insufficient:
-        return MatchResult("INDETERMINATE", reason="matching candidate lacks required finality or assurance")
     return MatchResult("NO_MATCH", reason="no transfer matches any payment option")
 
 

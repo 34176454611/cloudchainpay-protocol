@@ -34,7 +34,9 @@ class SchemaTests(unittest.TestCase):
                     "option_id": "evm-usdc",
                     "chain_ref": "candidate:ethereum-mainnet",
                     "asset_ref": {
-                        "standard": "ERC-20",
+                        "profile_id": "asset.usdc.ethereum",
+                        "profile_version": "0.1.0",
+                        "standard": "erc20",
                         "identifier": "0x" + "1" * 40,
                         "decimals": 6
                     },

@@ -290,3 +290,7 @@ Added proposed ADR-0005 for Merchant ID bootstrap options, with DNSSEC trust-anc
 ## P1 — Reproducible CI toolchain and artifacts
 
 Pinned the primary Python, Node.js, Foundry, Solidity compiler, and direct cryptographic/schema dependency versions. CI now builds Registry artifacts and uploads the ABI/bytecode JSON artifacts under a commit-addressed name. The direct dependencies are pinned, but transitive dependencies and GitHub Actions major-version tags are not hash-locked; this is not a fully hermetic build.
+
+## P1 — EVM Registry event decoder
+
+Added `reference/registry_events.py` to decode all v0.1 Registry events from normalized EVM RPC log objects. It validates event signature topics, indexed topic counts, static ABI word lengths, address padding, uint widths, enum values, expected Registry contract address, block/transaction metadata, and removed-log status. Added adversarial unit tests. This enables deterministic comparison of Registry events with signed identity history and payment/claim snapshots, but does not authenticate the RPC response, block inclusion, canonicality, or finality.

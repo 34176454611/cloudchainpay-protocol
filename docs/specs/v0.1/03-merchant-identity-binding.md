@@ -12,7 +12,7 @@ This specification defines how a CloudChainPay merchant establishes a verifiable
 - A Merchant ID.
 - A merchant-controlled domain.
 - An Ed25519 Merchant Signing Key.
-- A TRON Registry Authority.
+- A Registry Authority account authorized by the Ethereum Mainnet Registry deployment.
 - A specific Claim Registry instance.
 
 The objective is to allow independent verifiers to examine merchant identity claims without depending exclusively on CloudChainPay-operated services.

@@ -305,9 +305,9 @@ A Payment ID MUST NOT be silently reused after expiration, cancellation, invalid
 
 For Address Binding, the Registry MUST enforce uniqueness for the tuple:
 
-`(chain_ref, recipient, asset_id)`
+`(Registry Namespace, chain_ref, canonical_recipient)`
 
-Within a Registry instance, this tuple MUST NOT be assigned to multiple Payment IDs.
+Asset identity MUST NOT weaken this uniqueness rule. Within a Registry instance, the same chain-scoped canonical recipient MUST NOT be assigned to multiple Payment IDs.
 
 ### 6.3 Transfer Locator Uniqueness
 
@@ -1018,3 +1018,16 @@ Acceptance of a Settlement Claim proves only that an authorized Registry operati
 Deployment Authority, Administrative Authority, Protocol Authority, and Merchant Registry Authority MUST be treated as distinct roles. A role MUST NOT be inferred from another role's existence. The deployment manifest MUST enumerate every privileged capability, its controlling account or mechanism, upgrade/pause/recovery powers, and any timelock or veto constraints. An immutable contract can constrain upgrade powers but does not by itself establish decentralization or eliminate deployment, key, governance, or protocol-authority trust assumptions.
 
 **Document governance:** Status: Draft. Version: 0.1. Last Updated: 2026-12-28. Dependencies: CCP-SPEC-001 through CCP-SPEC-012 as applicable. Implementation Status: Specification draft; not production-ready.
+
+
+---
+
+## 18. Normative Reconciliation Addendum — Permanent Recipient Commitment Reservation
+
+For every Address Binding option, the Registry MUST reserve the supplied CP-RC-1 `recipient_commitment` within the Registry Namespace. The reservation owner is the Payment ID. The commitment is chain-scoped and asset-independent: it MUST include ChainRef through CP-RC-1 and MUST NOT include AssetRef.
+
+Registration MUST process all option commitments atomically. A commitment already owned by the same Payment ID MAY be referenced by another alternative option in that Intent. A commitment owned by another Payment ID MUST cause the complete registration to fail without partial state changes. The reservation mapping MUST be append-only/permanent for the lifetime of the Namespace and MUST NOT be cleared on expiration, cancellation, supersession, invalidation, or settlement.
+
+The Registry records the merchant-supplied commitment but does not prove that it corresponds to the recipient string. The Independent Verifier MUST validate the canonical recipient using the selected Chain Profile and recompute CP-RC-1 from the signed Intent. A commitment mismatch MUST prevent successful verification. This limitation MUST be explicit in Registry and verifier documentation.
+
+A replacement Payment ID MUST NOT reuse a previously reserved commitment on the same chain. Cross-Registry uniqueness is not provided. A new Registry Namespace has a separate reservation scope and MUST NOT be represented as inheriting the prior Namespace's reservation guarantees.

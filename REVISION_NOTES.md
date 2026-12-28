@@ -214,3 +214,7 @@ Added a dependency-free JavaScript CP-OR-1 order-reference commitment implementa
 ## P1 — Independent JavaScript Receipt cryptography
 
 Added a Node.js implementation of the Receipt Content Hash and detached Ed25519 issuer-attestation profile, reusing the independent JCS canonicalizer. CI now reproduces the published canonical Receipt bytes, content digest, signature-message bytes, and signature verification in JavaScript as well as Python.
+
+## P1 — Merchant Identity Record and CP-MID-1 reference validation
+
+Added the CP-MID-1 Merchant ID commitment and vector, Merchant Identity Record JSON Schema, and `reference/merchant_identity.py`. The reference helper validates canonical DNS Merchant IDs, Identity Anchor Ed25519 signatures, version/predecessor hash continuity, non-reusable domain challenges, immutable Merchant Signing Key history, Registry Authority epoch transitions, and comparison with a normalized Registry event. It explicitly does not authenticate HTTPS/TLS or DNS challenge evidence, live Registry events/finality, or legal identity. Initial Registry authority squatting remains a deployment blocker.

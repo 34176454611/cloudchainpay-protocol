@@ -1,6 +1,6 @@
 # Draft Registry Contract Interface
 
-**Status:** Draft proposal; not implementation-ready.  
+**Status:** Draft interface and first-pass implementation; not audited or deployment-ready.  
 **Target host:** Ethereum Mainnet (selected target network only; no deployment is asserted).  
 **Interface:** `ICloudChainPayRegistryV0_1.sol`
 
@@ -41,3 +41,12 @@ The draft interface now exposes `orderReferenceHash`, `replacesPaymentIdHash`, p
 ## Accepted governance profile
 
 [ADR-0004](../docs/adr/ADR-0004-registry-immutability-and-governance.md) is **Accepted**. The v0.1 initial Registry profile is a non-proxy immutable deployment with no global owner, admin, guardian, pause, upgrade, or recovery authority. The Solidity file remains an interface draft only; compiling it does not enforce immutability or prove that a future deployment has no privileged bytecode paths. A production deployment MUST be checked against verified runtime bytecode and the accepted governance ADR.
+
+
+## Draft implementation added
+
+`CloudChainPayRegistryV0_1.sol` now provides a first Solidity implementation of the interface, including merchant-scoped authority registration/rotation/revocation, Payment ID and recipient reservation uniqueness, CP-REG-1 option commitments, exclusive expiration, cancellation/invalidation, atomic replacement, and one-claim-per-Payment-ID/Transfer-Locator behavior.
+
+The implementation is intentionally not production-ready. It does not verify merchant Ed25519 signatures, DNS/domain identity, external-chain transfers, Asset Profile authenticity, or finality. The initial merchant authority slot is first-come-first-served; `identityRecordHash` is opaque and is not checked by the contract. A verifier must validate the off-chain identity binding. Authority-slot squatting is a denial-of-service risk and a deployment blocker until the identity bootstrap process is independently reviewed.
+
+The contract has no owner/admin, pause, upgrade, or recovery surface, consistent with accepted ADR-0004. This also means a deployed defect cannot be patched in place. No contract deployment is authorized or claimed.

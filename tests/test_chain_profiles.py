@@ -49,6 +49,11 @@ class ChainProfileCandidateTests(unittest.TestCase):
         for profile in profiles.values():
             self.assertNotEqual(profile["finality_profile"]["status"], "reviewed")
 
+    def test_frozen_status_requires_all_profile_freeze_gates(self):
+        profile = json.loads(self.profile_paths[0].read_text(encoding="utf-8"))
+        profile["status"] = "frozen"
+        self.assertFalse(self.validator.is_valid(profile))
+
 
 if __name__ == "__main__":
     unittest.main()

@@ -1204,9 +1204,7 @@ Independent implementations and portable evidence are essential to the protocol'
 
 ---
 
-
 **Document governance:** Status: Draft. Version: 0.1. Last Updated: 2026-12-28. Implementation Status: Specification draft; not production-ready.
-
 
 ---
 
@@ -1229,6 +1227,7 @@ If two alternative payment options were both paid, the verifier MUST report the 
 ### 17.3 Bounded VERIFIED Predicate
 
 A verifier MAY return VERIFIED only when all mandatory predicates pass for one uniquely identified payment option and one specific Transfer Locator:
+
 - Payment Intent structure, Payment ID derivation, canonical commitment, and merchant signature are valid under the frozen applicable profile.
 - Merchant identity and signing-key authorization are established under the relevant historical identity rules.
 - The selected option's exact chain, asset, recipient, and amount match the underlying transfer event.
@@ -1248,6 +1247,7 @@ E1/E2/E3 describe evidence assurance. S0/S1/S2/S3/UNKNOWN describe source indepe
 ### 17.5 Indeterminate Versus Rejected
 
 The verifier SHOULD distinguish:
+
 - **REJECTED:** A required predicate is demonstrably false, such as a wrong amount, wrong recipient, invalid signature, or failed transaction.
 - **INDETERMINATE:** Required evidence is unavailable, source independence is unknown where required, or the verifier cannot establish the relevant chain/Registry state.
 - **AMBIGUOUS:** More than one candidate remains eligible and no deterministic rule uniquely resolves it.

@@ -4,11 +4,13 @@ from reference.source_independence import (
     classify_source_pair,
     classify_source_set,
     evaluate_source_policy,
+    assess_source_set,
 )
 
 
 def source(source_id, operator_id, **kwargs):
     record = {
+        "source_record_id": "record-" + source_id,
         "source_id": source_id,
         "operator_id": operator_id,
         "operator_identity_verified": operator_id is not None,
@@ -71,6 +73,19 @@ class SourceIndependenceTests(unittest.TestCase):
     def test_empty_and_single_source_sets(self):
         self.assertEqual(classify_source_set([]), "UNKNOWN")
         self.assertEqual(classify_source_set([source("one", "operator-one")]), "S0")
+
+    def test_portable_assessment_snapshot_contains_pairwise_and_policy_data(self):
+        a = source("endpoint-a", "operator-a")
+        b = source("endpoint-b", "operator-b")
+        assessment = assess_source_set(
+            [a, b], "tx-receipt-1", "policy-v0.1", "S2", 2,
+            "2026-12-28T00:00:00Z", "reference-verifier/0.1"
+        )
+        self.assertEqual(assessment["aggregate_level"], "S2")
+        self.assertEqual(assessment["distinct_verified_operator_count"], 2)
+        self.assertTrue(assessment["thresholds_satisfied"])
+        self.assertEqual(len(assessment["pairwise_assessments"]), 1)
+        self.assertEqual(assessment["source_record_ids"], ["record-endpoint-a", "record-endpoint-b"])
 
     def test_policy_requires_both_level_and_operator_count(self):
         a = source("endpoint-a", "operator-a")

@@ -48,6 +48,9 @@ class ChainProfileCandidateTests(unittest.TestCase):
         self.assertEqual(profiles["TRON Mainnet"]["chain_ref"], "tron:728126428")
         for profile in profiles.values():
             self.assertNotEqual(profile["finality_profile"]["status"], "reviewed")
+            self.assertRegex(profile["network_identity"]["genesis_hash"], r"^[0-9a-f]{64}$")
+            self.assertTrue(profile["network_identity"]["genesis_hash_observations"])
+            self.assertEqual(profile["network_identity"]["identity_verification"], "partially_verified")
 
     def test_frozen_status_requires_all_profile_freeze_gates(self):
         profile = json.loads(self.profile_paths[0].read_text(encoding="utf-8"))

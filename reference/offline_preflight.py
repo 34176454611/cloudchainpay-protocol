@@ -13,6 +13,7 @@ from jsonschema import Draft202012Validator, FormatChecker
 from reference.intent_crypto import (
     canonicalize_intent,
     intent_hash_hex,
+    parse_json_document,
     verify_signature_envelope,
 )
 from reference.profile_resolution import (
@@ -61,6 +62,30 @@ EXTERNAL_PREDICATES = (
     "evidence_assurance",
     "source_independence",
 )
+
+
+def preflight_receipt_document(
+    raw_receipt,
+    files,
+    merchant_public_key_raw,
+    issuer_public_key_raw,
+    chain_profiles,
+    asset_profiles,
+    revision_history=None,
+):
+    """Strictly parse UTF-8 JSON bytes/text before running offline preflight."""
+    receipt = parse_json_document(raw_receipt)
+    if not isinstance(receipt, dict):
+        raise ValueError("Receipt document root must be a JSON object")
+    return preflight_receipt_package(
+        receipt,
+        files,
+        merchant_public_key_raw,
+        issuer_public_key_raw,
+        chain_profiles,
+        asset_profiles,
+        revision_history=revision_history,
+    )
 
 
 def preflight_receipt_package(

@@ -29,14 +29,16 @@ from reference.receipt_validation import (
 from reference.verification_report import REQUIRED_PREDICATES, derive_final_status
 
 
-SCHEMA_PATH = Path(__file__).resolve().parents[1] / "schemas" / "payment-receipt.schema.json"
+SCHEMA_ROOT = Path(__file__).resolve().parents[1] / "schemas"
+RECEIPT_SCHEMA_PATH = SCHEMA_ROOT / "payment-receipt.schema.json"
+INTENT_SCHEMA_PATH = SCHEMA_ROOT / "payment-intent.schema.json"
 
 
 def validate_receipt_structure(receipt):
     """Validate the complete Receipt envelope against the repository schema."""
     if not isinstance(receipt, dict):
         raise ValueError("receipt must be an object")
-    schema = json.loads(SCHEMA_PATH.read_text(encoding="utf-8"))
+    schema = json.loads(RECEIPT_SCHEMA_PATH.read_text(encoding="utf-8"))
     validator = Draft202012Validator(schema, format_checker=FormatChecker())
     errors = sorted(
         validator.iter_errors(receipt),
@@ -62,6 +64,22 @@ EXTERNAL_PREDICATES = (
     "evidence_assurance",
     "source_independence",
 )
+
+
+def validate_intent_envelope(intent, signature):
+    """Validate embedded Intent and Merchant Signature against the normative schema."""
+    schema = json.loads(INTENT_SCHEMA_PATH.read_text(encoding="utf-8"))
+    envelope = {"intent": intent, "signature": signature}
+    validator = Draft202012Validator(schema, format_checker=FormatChecker())
+    errors = sorted(
+        validator.iter_errors(envelope),
+        key=lambda error: (tuple(str(part) for part in error.absolute_path), error.message),
+    )
+    if errors:
+        error = errors[0]
+        location = ".".join(str(part) for part in error.absolute_path) or "$"
+        raise ValueError("Payment Intent schema violation at " + location + ": " + error.message)
+    return True
 
 
 def preflight_receipt_document(
@@ -113,6 +131,8 @@ def preflight_receipt_package(
             fail("receipt_integrity", "RECEIPT_SCHEMA_INVALID", str(exc))
             raise
         intent = receipt.get("intent")
+        merchant_signature = receipt.get("merchant_signature")
+        validate_intent_envelope(intent, merchant_signature)
         canonicalize_intent(intent)
         predicates["intent_structure"] = "PASS"
         predicates["payment_id"] = "PASS"
@@ -128,7 +148,6 @@ def preflight_receipt_package(
             raise ValueError("Receipt Merchant ID does not match embedded Intent")
         predicates["intent_hash"] = "PASS"
 
-        merchant_signature = receipt.get("merchant_signature")
         if not verify_signature_envelope(intent, merchant_signature, merchant_public_key_raw):
             raise ValueError("Merchant Payment Intent signature is invalid")
         predicates["merchant_signature"] = "PASS"

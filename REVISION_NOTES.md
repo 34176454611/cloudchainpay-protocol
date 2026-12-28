@@ -47,6 +47,7 @@ The addenda clarify multi-chain options, Ethereum Registry hosting, Namespace-sc
 - `schemas/payment-receipt.schema.json`: Draft 2020-12 structural schema for a Receipt draft.
 - `reference/verifier.py`: Minimal in-memory deterministic matching and uniqueness model.
 - `reference/payment_id.py`: Byte-level CP-ENC-1 Payment ID derivation reference implementation.
+- `contracts/ICloudChainPayRegistryV0_1.sol` and `contracts/README.md`: Draft Registry interface proposal and explicit unresolved design boundary.
 - `tests/test_payment_id.py` and `tests/vectors/payment-id-cp-enc-1.json`: Deterministic Payment ID vector and normalization/nonce tests.
 - `tests/test_reference_verifier.py`: Unit tests for the reference model.
 - `tests/README.md`: Test scope and invocation.

@@ -1261,10 +1261,10 @@ The three candidate artifacts now record a genesis hash and its source provenanc
 - TRON Mainnet: `0x00000000000000001ebf88508a03865c71d452e25f4d51194196a1d22b6653dc`, published by the draft Chain Agnostic TRON namespace proposal. Its final four bytes are `2b6653dc`, consistent with the TRON Developer Hub's documented `eth_chainId` result for Mainnet.
 
 Sources:
-- go-ethereum MainnetGenesisHash: https://github.com/ethereum/go-ethereum/blob/master/params/config.go
-- BNB Chain BSCGenesisHash: https://github.com/bnb-chain/bsc/blob/master/params/config.go
-- TRON CAIP-2 namespace proposal: https://namespaces.chainagnostic.org/tron/caip2
-- TRON eth_chainId: https://developers.tron.network/reference/eth_chainid
+
+- [go-ethereum MainnetGenesisHash](https://github.com/ethereum/go-ethereum/blob/master/params/config.go)
+- [BNB Chain BSCGenesisHash](https://github.com/bnb-chain/bsc/blob/master/params/config.go)
+- [TRON CAIP-2 namespace proposal](https://namespaces.chainagnostic.org/tron/caip2)
+- [TRON eth_chainId](https://developers.tron.network/reference/eth_chainid)
 
 These source-backed values improve candidate identity metadata but do not complete the freeze gate. Each value MUST be corroborated against independently operated live nodes by retrieving block zero, preserving raw responses and source provenance, and confirming the ChainRef/chain ID relationship. The TRON namespace proposal is still marked Draft. All three Chain Profiles remain candidates with `identity_verification = partially_verified`.
-

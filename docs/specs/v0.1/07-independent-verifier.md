@@ -1271,3 +1271,14 @@ A **Registry Operator or Deployment Authority** is responsible only for the func
 A **Chain Data Provider** supplies observations and is not automatically a verifier or an independent source.
 
 The protocol does not prescribe a mandatory verifier reward, staking, slashing, insurance, or reputation economy in v0.1. Implementations MAY establish commercial incentives outside the protocol, but MUST disclose them and MUST NOT represent an incentive mechanism as a correctness proof. A verifier's signed report authenticates attribution, not truth.
+
+
+---
+
+## 18. Normative Reconciliation Addendum — Source Independence Policy Evaluation
+
+A Verification Policy MUST declare `minimum_source_independence_level` and `minimum_distinct_verified_operator_count` for every evidence predicate whose acceptance depends on corroboration. The verifier MUST evaluate the aggregate pairwise source-independence classification defined by CCP-SPEC-010 Section 18; it MUST NOT infer the class from the number of RPC URLs, provider brands, or matching responses.
+
+For a single-source observation, the aggregate level is S0. If the policy requires S2 or S3, a single source cannot satisfy the policy. If operator identity or required dependency provenance is UNKNOWN, the verifier MUST NOT count that source as a distinct verified operator. The operator-count threshold and independence-level threshold MUST both pass.
+
+The Verification Report MUST include the aggregate independence level, distinct verified operator count, pairwise assessment references or results, policy thresholds, and any unknown/shared dependencies. If a required threshold is unmet or UNKNOWN, the dependent predicate MUST be INDETERMINATE and the overall result MUST NOT be VERIFIED. The E1/E2/E3 evidence-assurance level remains a separate dimension and MUST be reported independently.

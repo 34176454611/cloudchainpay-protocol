@@ -267,7 +267,6 @@ Added `interop/javascript/registry-encoding.mjs` and its known-answer runner. Th
 
 Added a Foundry test that submits the published CP-REG-1 synthetic option and ordered-options commitments to the Solidity Registry. The contract accepted the registration and preserved the expected options commitment, directly checking agreement between the Solidity implementation and the Python/JavaScript known-answer vector. CI run [52314512048](https://github.com/34176454611/cloudchainpay-protocol/actions/runs/52314512048) passed 195 Python tests, all JavaScript known-answer runners including CP-REG-1, Solidity compilation, and all 18 Foundry tests with three 512-run fuzz properties. That run's Markdown lint found one documentation spacing issue, corrected separately; it is not being represented as an all-green run.
 
-
 ## P1 — Bounded ZIP Receipt archive reader
 
 Added `reference/receipt_archive.py` with a documented optional archive convention: one root `receipt.json` plus manifest-addressed evidence files. The reader rejects traversal/absolute/Windows paths, duplicate paths, symlinks and special files, encrypted or unsupported compression entries, and archives exceeding configurable entry, file-size, total-uncompressed-size, or compression-ratio bounds. Extracted bytes are passed through strict JSON parsing, Receipt/Intent schema validation, cryptographic preflight, and manifest integrity checks. Unit tests cover hostile archive cases and an end-to-end synthetic ZIP preflight. ZIP is a packaging convention, not a change to Receipt cryptographic semantics.

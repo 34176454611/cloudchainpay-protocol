@@ -1,0 +1,10 @@
+{
+  "vector_id": "CP-ENC-1-001",
+  "protocol_domain_ascii": "CLOUDCHAINPAY-PAYMENT-ID-V1",
+  "merchant_id_utf8": "dns:merchant.example",
+  "order_reference_unicode": "order-123",
+  "order_nonce_hex": "000102030405060708090a0b0c0d0e0f",
+  "encoded_preimage_hex": "010000001b434c4f5544434841494e5041592d5041594d454e542d49442d56310200000014646e733a6d65726368616e742e6578616d706c6503000000096f726465722d3132330400000010000102030405060708090a0b0c0d0e0f",
+  "payment_id": "ccp1_64129b0ee8958e9f0e1ff793f5cfece21f3f8649ef61469a3930d3012b81fbe8",
+  "scope_note": "Payment ID derivation only; not an Intent Hash or signature vector."
+}

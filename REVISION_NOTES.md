@@ -313,7 +313,6 @@ The EVM evidence adapter can optionally consume an `eth_getBlockByNumber("finali
 
 CI run [52326394091](https://github.com/34176454611/cloudchainpay-protocol/actions/runs/52326394091) passed the Python/schema suite, JavaScript and Go cryptographic vector runners, JSON validation, Solidity compilation, Foundry EVM tests and fuzz properties, Slither high-severity gate, reproducible Registry artifact upload, and Markdown lint (zero issues). This run validates repository behavior only; it does not establish live RPC truth, provider independence, frozen finality profiles, or production verification.
 
-
 ## P1 — Multi-source RPC evidence comparison
 
 Added `reference/rpc_corroboration.py` and adversarial tests. The helper compares canonical commitments over ChainRef, transaction ID, block reference, and the full ordered transfer-candidate set across distinct source IDs and endpoint origins. Divergent snapshots produce CONFLICT; no majority-vote selection is performed. Source-independence classification is kept separate from payload matching. Caller-supplied provenance remains untrusted, so matching snapshots remain E1, never upgrade to E2, and cannot satisfy finality or production promotion gates. The previous CI failure was isolated to one duplicate blank line in this revision log; that formatting defect is corrected.

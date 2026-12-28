@@ -50,9 +50,11 @@ The addenda clarify multi-chain options, Ethereum Registry hosting, Namespace-sc
 - `reference/payment_id.py`: Byte-level CP-ENC-1 Payment ID derivation reference implementation.
 - `reference/intent_crypto.py`: Draft v0.1 strict JSON/JCS, Intent Hash, and Ed25519 commitment reference helpers (not a production verifier).
 - `reference/source_independence.py`: Pairwise and aggregate S0/S1/S2/S3/UNKNOWN classification, policy-threshold evaluation, and portable assessment snapshot generation from supplied source records.
+- `reference/receipt_crypto.py`: Draft Receipt Content Hash and detached Ed25519 issuer-attestation helpers (not a production Receipt Issuer or verifier).
 - `contracts/ICloudChainPayRegistryV0_1.sol` and `contracts/README.md`: Draft Registry interface proposal and explicit unresolved design boundary.
 - `tests/test_payment_id.py` and `tests/vectors/payment-id-cp-enc-1.json`: Deterministic Payment ID vector and normalization/nonce tests.
 - `tests/test_intent_crypto.py` and `tests/vectors/payment-intent-crypto-v0.1.json`: JCS, Intent Hash, signature-message, and Ed25519 known-answer tests. The vector's private seed is public test-only material.
+- `tests/test_receipt_crypto.py` and `tests/vectors/receipt-crypto-v0.1.json`: Receipt Content Hash, canonical content, issuer-signature message, and Ed25519 known-answer tests. The vector's private seed is public test-only material.
 - `tests/test_reference_verifier.py`: Unit tests for the reference model.
 - `tests/test_source_independence.py`: Deterministic source-pair/set classification, S3 dependency-review gate, policy-threshold, and portable assessment tests.
 - `tests/README.md`: Test scope and invocation.
@@ -95,3 +97,8 @@ CCP-SPEC-004 Section 18 now defines the draft v0.1 byte-level JCS, Intent Hash, 
 ## Source-independence operationalization update
 
 CCP-SPEC-010 Section 18 now defines pairwise S0/S1/S2/S3/UNKNOWN rules, weakest-pair aggregation, dependency-review requirements for S3, and explicit policy thresholds for both minimum independence level and distinct verified operator count. CCP-SPEC-007 and CCP-SPEC-008 specify verifier-policy evaluation and Receipt preservation of the assessment snapshot. A dedicated Evidence Source Record schema and Python classifier/assessment helper were added. GitHub Actions run [52256621329](https://github.com/34176454611/cloudchainpay-protocol/actions/runs/52256621329) completed successfully on commit `4b605bfcdfdd2a1348a2a0648a9c51ecf43ad8d5`: 38 Python tests passed, JSON syntax checks passed, the draft Solidity interface compiled, and Markdown lint reported zero issues. Tests use deterministic synthetic source records; they do not verify real RPC provider ownership, backend topology, or upstream dependencies. Live provenance collection and independent operator evidence remain open.
+
+
+## Receipt trust-anchor update
+
+CCP-SPEC-008 Section 20 now defines the exact Receipt Content Hash boundary (the top-level `content_hash` and `issuer_signature` fields are excluded), RFC 8785 canonicalization, SHA-256 domain separator, and detached Ed25519 issuer-signature message binding both `issuer_id` and `key_id`. The Receipt schema now constrains issuer identity, algorithm, Base64 signature length, and UTC issuance time. SPEC-012 Section 19 records `CP-RECEIPT-CRYPTO-001`. GitHub Actions run [52257137730](https://github.com/34176454611/cloudchainpay-protocol/actions/runs/52257137730) completed successfully on commit `6945c070b94c4a65a0f38c44ac9e1434418ec489`: 45 Python tests passed, JSON syntax checks passed, the draft Solidity interface compiled, and Markdown lint reported zero issues. The test vector proves only deterministic reference behavior; issuer key authorization, live evidence truth, independent cross-language reproduction, and production security remain open.

@@ -22,6 +22,7 @@ The protocol requires an explicit initial Registry host so that Registry Namespa
 ## Not decided
 
 This ADR selects the target network only. It does not select or assert:
+
 - a Registry contract address;
 - a deployer or administrative account;
 - an upgrade, pause, or recovery model;

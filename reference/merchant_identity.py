@@ -113,10 +113,14 @@ def validate_identity_record(record):
     for field in ("registry_namespace_id",):
         if not isinstance(registry.get(field), str) or not HEX_32.fullmatch(registry[field]):
             raise ValueError("registry " + field + " must be 32-byte lowercase hex")
+        if registry[field] == "0" * 64:
+            raise ValueError("registry " + field + " must not be zero")
     for field in ("registry_address", "authority_address"):
         value = registry.get(field)
         if not isinstance(value, str) or not re.fullmatch(r"0x[0-9a-f]{40}", value):
             raise ValueError("registry " + field + " must be a lowercase 20-byte EVM address")
+        if value == "0x" + "0" * 40:
+            raise ValueError("registry " + field + " must not be the zero address")
     epoch = registry.get("authority_epoch")
     if isinstance(epoch, bool) or not isinstance(epoch, int) or not 1 <= epoch <= 0xFFFFFFFF:
         raise ValueError("authority_epoch must be a positive uint32")
@@ -126,8 +130,11 @@ def validate_identity_record(record):
     domain = record.get("domain_binding")
     if not isinstance(domain, dict):
         raise ValueError("domain_binding must be an object")
-    if not isinstance(domain.get("challenge_id"), str) or not domain["challenge_id"]:
-        raise ValueError("domain challenge_id must be non-empty")
+    if (
+        not isinstance(domain.get("challenge_id"), str)
+        or not 1 <= len(domain["challenge_id"]) <= 128
+    ):
+        raise ValueError("domain challenge_id must contain 1 through 128 characters")
     if not isinstance(domain.get("challenge_value"), str) or not HEX_32.fullmatch(domain["challenge_value"]):
         raise ValueError("domain challenge_value must be 256-bit lowercase hex")
     methods = domain.get("methods")
@@ -221,6 +228,7 @@ def validate_identity_record_chain(records):
     previous_hash = None
     previous_authority = None
     previous_keys = {}
+    previous_issued_at = None
     previous_challenge_ids = set()
     previous_challenge_values = set()
 
@@ -233,6 +241,9 @@ def validate_identity_record_chain(records):
             raise ValueError("identity anchor rotation is not supported by this v0.1 profile")
         if record.get("previous_record_hash") != previous_hash:
             raise ValueError("identity record predecessor hash does not match prior record")
+        issued_at = _parse_timestamp(record.get("issued_at"), "issued_at")
+        if previous_issued_at is not None and issued_at < previous_issued_at:
+            raise ValueError("identity record issued_at must not move backwards")
         authority = result["registry_authority"]
         challenge = record["domain_binding"]
         if challenge["challenge_id"] in previous_challenge_ids or challenge["challenge_value"] in previous_challenge_values:
@@ -257,8 +268,14 @@ def validate_identity_record_chain(records):
 
         current_keys = result["merchant_signing_keys"]
         for key_id, current_key in current_keys.items():
-            if key_id not in previous_keys and current_key["status"] != "ACTIVE":
-                raise ValueError("new Merchant Signing Keys must enter history as ACTIVE")
+            if key_id not in previous_keys:
+                if current_key["status"] != "ACTIVE":
+                    raise ValueError("new Merchant Signing Keys must enter history as ACTIVE")
+                valid_from = _parse_timestamp(
+                    current_key["valid_from"], "merchant_signing_key.valid_from"
+                )
+                if previous_issued_at is not None and valid_from < previous_issued_at:
+                    raise ValueError("new Merchant Signing Key valid_from cannot be backdated before the preceding identity record")
         for key_id, previous_key in previous_keys.items():
             if key_id not in current_keys:
                 raise ValueError("historical signing keys must remain in subsequent identity records")
@@ -274,9 +291,17 @@ def validate_identity_record_chain(records):
                     raise ValueError("historical signing-key status evidence cannot be rewritten")
             if previous_key["status"] == "ACTIVE" and current_key["status"] not in ("ACTIVE", "SUPERSEDED", "REVOKED"):
                 raise ValueError("invalid Merchant Signing Key lifecycle transition")
+            if previous_key["status"] == "ACTIVE" and current_key["status"] != "ACTIVE":
+                effective_time = _parse_timestamp(
+                    current_key.get("status_effective_at"),
+                    "merchant_signing_key.status_effective_at",
+                )
+                if previous_issued_at is not None and effective_time < previous_issued_at:
+                    raise ValueError("Merchant Signing Key status transition cannot be backdated before the preceding identity record")
         previous_keys = current_keys
         previous_authority = authority
         previous_hash = result["identity_record_hash"]
+        previous_issued_at = issued_at
 
     return {
         "merchant_id": merchant_id,

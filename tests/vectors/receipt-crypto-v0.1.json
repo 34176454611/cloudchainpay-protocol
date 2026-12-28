@@ -1,0 +1,48 @@
+{
+  "vector_id": "CP-RECEIPT-CRYPTO-001",
+  "vector_scope": "Receipt Content Hash and detached Ed25519 Receipt Issuer signature; test-only key material",
+  "receipt": {
+    "receipt_version": "0.1",
+    "protocol_version": "0.1",
+    "receipt_id": "receipt-vector-1",
+    "receipt_revision": 1,
+    "payment_id": "ccp1_64129b0ee8958e9f0e1ff793f5cfece21f3f8649ef61469a3930d3012b81fbe8",
+    "merchant_id": "dns:merchant.example",
+    "intent_hash": "f290198d350ae2663bea91b9f9dc7f2ce226b05bb00cc377bd61f18961ca10ba",
+    "evidence_manifest": {
+      "manifest_version": "0.1",
+      "hash_algorithm": "SHA-256",
+      "entries": [
+        {
+          "item_id": "intent.json",
+          "path": "evidence/intent.json",
+          "byte_length": 700,
+          "hash_algorithm": "SHA-256",
+          "content_hash": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+          "media_type": "application/json",
+          "external_reference": false
+        }
+      ]
+    },
+    "issued_at": "2026-12-28T00:00:00Z",
+    "content_hash": {
+      "algorithm": "SHA-256",
+      "value": "94879720e04933125717ec6a18f7f1f4fc23b3f869dd379b49e1df4a7e4a2c60"
+    },
+    "issuer_signature": {
+      "issuer_id": "receipt-issuer.example",
+      "key_id": "issuer-key-1",
+      "algorithm": "Ed25519",
+      "signature": "ACCwUSqql+y+WPUkje2La08PmB6FDBjQ2tASM2tFDn2nhGhBMFMSH0vzE9oNjqyqjnV9F2EP3DdImiMRopmBCw=="
+    }
+  },
+  "canonical_receipt_content_utf8": "{\"evidence_manifest\":{\"entries\":[{\"byte_length\":700,\"content_hash\":\"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\",\"external_reference\":false,\"hash_algorithm\":\"SHA-256\",\"item_id\":\"intent.json\",\"media_type\":\"application/json\",\"path\":\"evidence/intent.json\"}],\"hash_algorithm\":\"SHA-256\",\"manifest_version\":\"0.1\"},\"intent_hash\":\"f290198d350ae2663bea91b9f9dc7f2ce226b05bb00cc377bd61f18961ca10ba\",\"issued_at\":\"2026-12-28T00:00:00Z\",\"merchant_id\":\"dns:merchant.example\",\"payment_id\":\"ccp1_64129b0ee8958e9f0e1ff793f5cfece21f3f8649ef61469a3930d3012b81fbe8\",\"protocol_version\":\"0.1\",\"receipt_id\":\"receipt-vector-1\",\"receipt_revision\":1,\"receipt_version\":\"0.1\"}",
+  "content_hash": "94879720e04933125717ec6a18f7f1f4fc23b3f869dd379b49e1df4a7e4a2c60",
+  "issuer_id": "receipt-issuer.example",
+  "key_id": "issuer-key-1",
+  "signature_input_hex": "4343502d524543454950542d4953535545522d5349474e2d56310094879720e04933125717ec6a18f7f1f4fc23b3f869dd379b49e1df4a7e4a2c600016726563656970742d6973737565722e6578616d706c65000c6973737565722d6b65792d31",
+  "test_only_private_seed_hex": "202122232425262728292a2b2c2d2e2f303132333435363738393a3b3c3d3e3f",
+  "public_key_hex": "29acbae141bccaf0b22e1a94d34d0bc7361e526d0bfe12c89794bc9322966dd7",
+  "signature_base64": "ACCwUSqql+y+WPUkje2La08PmB6FDBjQ2tASM2tFDn2nhGhBMFMSH0vzE9oNjqyqjnV9F2EP3DdImiMRopmBCw==",
+  "warning": "The private seed is published solely to make this deterministic test vector reproducible. It MUST NOT be used for any real Receipt Issuer identity."
+}

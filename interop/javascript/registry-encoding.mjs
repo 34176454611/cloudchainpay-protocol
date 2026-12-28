@@ -128,4 +128,32 @@ export function optionsCommitmentPreimage(options) {
 export function deriveOptionsCommitment(options) {
   return keccak256(optionsCommitmentPreimage(options));
 }
+
+const NAMESPACE_DOMAIN = utf8("CLOUDCHAINPAY-REGISTRY-NAMESPACE-V1");
+export function registryNamespacePreimage({
+  chainId,
+  registryAddress,
+  schemaVersion = 1,
+  protocolVersion = "0.1"
+}) {
+  let chain;
+  try { chain = BigInt(chainId); } catch { throw new TypeError("chainId must be a positive uint256"); }
+  if (chain < 1n || chain >= (1n << 256n)) throw new TypeError("chainId must be a positive uint256");
+  if (typeof registryAddress !== "string" || !/^0x[0-9a-f]{40}$/.test(registryAddress))
+    throw new TypeError("registryAddress must be canonical lowercase 20-byte hex");
+  if (!Number.isInteger(schemaVersion) || schemaVersion < 1 || schemaVersion > 0xffffffff)
+    throw new TypeError("schemaVersion must be a positive uint32");
+  const versionBytes = ascii(protocolVersion, "protocolVersion");
+  const addressBytes = Uint8Array.from(registryAddress.slice(2).match(/../g), pair => parseInt(pair, 16));
+  return concat(
+    word(keccak256(NAMESPACE_DOMAIN)),
+    wordUint(chain),
+    word(concat(new Uint8Array(12), addressBytes)),
+    wordUint(schemaVersion),
+    word(keccak256(versionBytes))
+  );
+}
+export function deriveRegistryNamespaceId(args) {
+  return keccak256(registryNamespacePreimage(args));
+}
 export const toHex = hex;

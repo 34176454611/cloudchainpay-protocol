@@ -1368,7 +1368,6 @@ Source independence is assessed separately using the existing S0/S1/S2/S3 rules 
 
 This is deliberately a comparison primitive, not an evidence-assurance promotion mechanism. Even when payloads match and caller-supplied records classify as S2 or S3, output assurance remains E1, `evidence_assurance_upgrade=false`, `promotion_eligible=false`, and `finality_satisfied=false`. The source records are provenance assertions, not authenticated operator attestations. Production E2 requires a separately reviewed provenance-authentication mechanism and a frozen policy; a matching response hash alone is insufficient.
 
-
 ## 25. Merchant Intent signing-key history binding
 
 `reference/merchant_identity.py::authorize_intent_signature` now joins the Payment Intent signature check to the complete anchor-signed Merchant Identity Record history. It chooses the latest identity record issued no later than the Intent's declared `issued_at`, checks key validity and any supersession/revocation effective boundary, then verifies the Ed25519 signature against that historical key.

@@ -30,3 +30,7 @@ The Intent cryptographic helper depends on `rfc8785` and `cryptography`. It impl
 - In-memory Registry state-machine tests for registration/recipient reservation atomicity, exclusive expiry, cancellation, invalidation, one-claim/one-locator rules, and atomic replacement linking.
 
 - Static interface checks for the proposed no-global-admin/no-pause Registry profile. These checks apply to the interface draft only and do not prove deployed bytecode immutability.
+
+## Receipt package integrity
+
+`test_receipt_validation.py` covers local Evidence Manifest byte-length and SHA-256 checks, explicit missing/external states, path safety, duplicate manifest entries, and contiguous Receipt revision links. These are package-integrity checks only; they do not verify the truth of blockchain evidence or issuer authority.

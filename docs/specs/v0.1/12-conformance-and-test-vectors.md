@@ -567,7 +567,6 @@ Parsing an old receipt is not equivalent to verifying it.
 
 A migration MUST preserve the original bytes, original hashes, original signatures, and original verification reports. Any re-encoding, new signature, or re-verification MUST be represented as a new versioned artifact linked to the original. A migrated artifact MUST NOT be represented as the original historical object.
 
-
 ---
 
 ## 17. Normative Reconciliation Addendum — Payment Intent Cryptographic Vector

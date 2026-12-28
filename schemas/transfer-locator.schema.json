@@ -1,0 +1,58 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://cloudchainpay.example/schemas/transfer-locator.schema.json",
+  "title": "CloudChainPay Transfer Locator",
+  "description": "Canonical logical locator for one chain-specific transfer event or output. Chain Profiles enforce transaction identifier encoding and exact byte length.",
+  "oneOf": [
+    {
+      "type": "object",
+      "properties": {
+        "chain_ref": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-z0-9][a-z0-9:._-]*$"
+        },
+        "locator_type": {
+          "const": "account_event"
+        },
+        "transaction_id": {
+          "type": "string",
+          "pattern": "^(?:0x)?(?:[0-9a-f]{2})+$"
+        },
+        "event_index": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 4294967295
+        }
+      },
+      "required": ["chain_ref", "locator_type", "transaction_id", "event_index"],
+      "additionalProperties": false
+    },
+    {
+      "type": "object",
+      "properties": {
+        "chain_ref": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-z0-9][a-z0-9:._-]*$"
+        },
+        "locator_type": {
+          "const": "utxo_output"
+        },
+        "transaction_id": {
+          "type": "string",
+          "pattern": "^(?:0x)?(?:[0-9a-f]{2})+$"
+        },
+        "output_index": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 4294967295
+        }
+      },
+      "required": ["chain_ref", "locator_type", "transaction_id", "output_index"],
+      "additionalProperties": false
+    }
+  ]
+}

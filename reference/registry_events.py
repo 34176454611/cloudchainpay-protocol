@@ -140,6 +140,8 @@ def _decode_word(raw, abi_type, field):
         if abi_type == "uint8" and field == "previous_registration_state":
             if value not in _PAYMENT_STATUS:
                 raise ValueError("unknown previous PaymentStatus enum value")
+            if value not in (1, 2):
+                raise ValueError("replacement link previous state must be REGISTERED or EXPIRED")
             return {"value": value, "name": _PAYMENT_STATUS[value]}
         return value
     raise ValueError("unsupported ABI type " + abi_type)

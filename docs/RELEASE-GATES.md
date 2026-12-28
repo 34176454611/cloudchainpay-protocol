@@ -49,7 +49,7 @@ This register distinguishes completed design/reference artifacts from production
 
 ### Registry identity bootstrap — BLOCKER
 
-The first-pass contract uses first-come-first-served Merchant ID authority registration. The contract stores an opaque identity-record hash but cannot prove DNS/domain control. A malicious first registration can squat a Merchant ID and deny the legitimate merchant use of that Registry Namespace. Because the accepted governance model has no global administrator or recovery authority, this is not repairable after deployment. A reviewed, non-custodial identity-bootstrap mechanism and adversarial analysis are required before deployment.
+See proposed [ADR-0005](adr/ADR-0005-merchant-identity-bootstrap.md) for the options and required decision. The first-pass contract uses first-come-first-served Merchant ID authority registration. The contract stores an opaque identity-record hash but cannot prove DNS/domain control. A malicious first registration can squat a Merchant ID and deny the legitimate merchant use of that Registry Namespace. Because the accepted governance model has no global administrator or recovery authority, this is not repairable after deployment. A reviewed, non-custodial identity-bootstrap mechanism and adversarial analysis are required before deployment.
 
 ## Implementation gates
 

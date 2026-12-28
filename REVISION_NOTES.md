@@ -190,3 +190,7 @@ The Intent cryptographic known-answer vector now uses an explicitly synthetic `a
 ## P1 — Signed Chain Profile references and enforceable profile freeze gates
 
 Payment Intent options now include a signed exact-version `chain_profile_ref` in addition to ChainRef and AssetRef. The crypto helper, JSON Schema, test fixture, and known-answer vector cover it. Added exact-version frozen Chain Profile resolution and tightened Chain/Asset Profile schemas so frozen profiles must have no open items and satisfy required identity, finality, evidence, and asset-decoding gates. All current network and asset artifacts remain candidates and are rejected by production resolution until their evidence gates are completed.
+
+## P1 — Cryptographic content pinning for Chain and Asset Profiles
+
+The signed `chain_profile_ref` and `asset_ref` now include a 32-byte lowercase-hex `profile_hash`. The hash is domain-separated by profile type and computed as SHA-256 over RFC 8785 JCS of the complete profile artifact. Intent semantic validation, JSON Schema, known-answer vector, and exact-version resolvers require and verify these hashes. This prevents an artifact with the same ID/version but changed contents from being silently substituted. The test vector uses synthetic profile hashes only; production hashes must be computed from the exact frozen artifacts.

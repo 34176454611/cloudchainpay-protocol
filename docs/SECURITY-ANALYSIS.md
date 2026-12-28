@@ -6,7 +6,7 @@ The validation workflow runs Slither 0.11.6 against the Foundry project using `s
 
 ## Latest recorded result
 
-Run [52322837793](https://github.com/34176454611/cloudchainpay-protocol/actions/runs/52322837793) completed successfully. Slither analyzed two project contracts with 102 detectors and reported 12 results. The configured high-severity gate passed; no High-severity finding was emitted by this run.
+Run [52323324679](https://github.com/34176454611/cloudchainpay-protocol/actions/runs/52323324679) completed successfully. Slither analyzed two project contracts with 102 detectors and reported 12 results. The configured high-severity gate passed; no High-severity finding was emitted by this run.
 
 The remaining results are visible in the uploaded `slither-report.json` and fall into these expected review categories:
 

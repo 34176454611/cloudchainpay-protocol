@@ -85,11 +85,28 @@ class AssetProfileResolutionTests(unittest.TestCase):
             "profile_version": "0.1.0",
             "status": "frozen",
             "chain_ref": "eip155:1",
+            "transaction_format": {
+                "display_encoding": "hex", "raw_length_bytes": 32,
+                "prefix": "0x", "execution_status_source": "receipt status",
+            },
+            "address_format": {
+                "display_encoding": "hex", "canonical_form": "20 bytes",
+                "checksum_rule": "decoded bytes", "raw_length_bytes": 20,
+            },
+            "event_model": {
+                "model": "EVM logs", "canonical_collection": "receipt.logs",
+                "event_index_semantics": "zero-based receipt log ordinal",
+                "failed_execution_event_handling": "reject failed receipts",
+            },
             "network_identity": {
                 "identity_verification": "verified",
                 "genesis_hash": "0x" + "ab" * 32,
             },
-            "finality_profile": {"status": "reviewed"},
+            "finality_profile": {
+                "status": "reviewed", "mechanism": "finalized checkpoint",
+                "acceptance_rule": "require finalized block",
+                "reorg_handling": "reassess conflicting views",
+            },
             "evidence_requirements": {
                 "minimum_evidence_level": "E2",
                 "minimum_source_independence_level": "S2",

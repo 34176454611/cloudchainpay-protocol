@@ -1161,9 +1161,7 @@ CloudChainPay therefore treats the Payment Receipt as a portable evidence packag
 
 ---
 
-
 **Document governance:** Status: Draft. Version: 0.1. Last Updated: 2026-12-28. Implementation Status: Specification draft; not production-ready.
-
 
 ---
 
@@ -1186,6 +1184,7 @@ The Receipt Issuer Key MUST be distinct in role from the Merchant Signing Key an
 ### 17.2 Required Integrity Fields
 
 A signed receipt revision MUST identify:
+
 - Receipt format version and protocol version.
 - Receipt ID and monotonically increasing revision number.
 - Receipt Content Hash algorithm and digest.
@@ -1203,6 +1202,7 @@ Every packaged evidence item relied upon by a verification report MUST be repres
 For externally acquired evidence, the receipt SHOULD include the corresponding Evidence Source Record. If the source record is absent, the receipt MUST say so; it MUST NOT imply that source provenance was established.
 
 The receipt MUST distinguish:
+
 - Chain-originated data or proofs.
 - Registry-originated records and proofs.
 - Source-provider responses or snapshots.

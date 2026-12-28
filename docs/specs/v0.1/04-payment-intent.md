@@ -825,19 +825,20 @@ Each entry in `payment_options[]` MUST contain an `asset_ref` object with exactl
 |---|---|
 | `profile_id` | Canonical Asset Profile identifier |
 | `profile_version` | Exact MAJOR.MINOR.PATCH profile version |
+| `profile_hash` | Domain-separated SHA-256 hash of the complete JCS Asset Profile artifact |
 | `standard` | One of `erc20`, `trc20`, or `native` |
 | `identifier` | Exact canonical asset identifier defined by that profile |
 | `decimals` | Verified integer precision from 0 through 255 |
 
 The containing payment option's `chain_ref` is part of the same signed Intent and MUST equal the `chain_ref` declared by the referenced Asset Profile. The Asset Profile's `asset_standard` and `asset_identifier` MUST equal `asset_ref.standard` and `asset_ref.identifier`. A verifier MUST reject any mismatch. The `decimals` value MUST equal the frozen profile value and MUST be independently established under the profile's evidence requirements; ticker metadata or a third-party token list is insufficient.
 
-The `profile_id` and `profile_version` are signed by the merchant because they are inside the JCS Intent object. A verifier MUST resolve that exact immutable profile version and MUST NOT silently substitute the latest profile. A profile artifact promoted to frozen MUST be immutable. A changed profile requires a new version. The verifier MUST retain or obtain the exact profile artifact used for historical verification.
+The `profile_id`, `profile_version`, and `profile_hash` are signed by the merchant because they are inside the JCS Intent object. `profile_hash` is the domain-separated SHA-256 content hash of the complete profile document after RFC 8785 JCS canonicalization. A verifier MUST recompute the profile content hash, resolve that exact immutable profile version, and MUST NOT silently substitute the latest profile. A profile artifact promoted to frozen MUST be immutable. A changed profile requires a new version. The verifier MUST retain or obtain the exact profile artifact used for historical verification.
 
 An Asset Profile reference identifies verification rules; it does not by itself prove that the asset is supported. Candidate, draft, deprecated, unresolved, or otherwise policy-ineligible profiles MUST NOT satisfy a production verification policy. The initial candidate profiles in CCP-SPEC-013 remain non-production candidates.
 
 The AssetRef is an alternative-option property. Each option may reference a different chain-scoped asset profile. Options remain alternatives and MUST NOT be added together. The selected option's AssetRef, ChainRef, recipient, base-unit amount, Binding Profile, and Finality Profile MUST all be evaluated as one indivisible payment choice.
 
-Because AssetRef is part of the Intent object, every AssetRef field is covered by RFC 8785 JCS, Intent Hash, and the merchant Ed25519 signature. Changing the profile identifier, version, standard, identifier, or decimals changes the Intent Hash and invalidates the existing signature.
+Because AssetRef is part of the Intent object, every AssetRef field is covered by RFC 8785 JCS, Intent Hash, and the merchant Ed25519 signature. Changing the profile identifier, version, content hash, standard, identifier, or decimals changes the Intent Hash and invalidates the existing signature.
 
 The updated schema, reference validation, and deterministic cryptographic vector provide structural and byte-level checks. They do not perform live profile resolution, on-chain decimals reads, contract review, or production asset support certification.
 
@@ -855,6 +856,6 @@ The published Intent cryptographic vector uses a synthetic `asset.test.ethereum`
 
 ## 22. Normative Reconciliation Addendum — Signed Chain Profile Reference
 
-Each payment option MUST include `chain_profile_ref` with exactly `profile_id` and `profile_version`. The reference is inside the signed Payment Intent and is covered by JCS, Intent Hash, and the merchant signature. The referenced Chain Profile's `chain_ref` MUST equal the option's signed `chain_ref`. A verifier MUST resolve exactly one artifact for that ID/version and MUST NOT silently substitute a newer version.
+Each payment option MUST include `chain_profile_ref` with exactly `profile_id`, `profile_version`, and `profile_hash`. The reference is inside the signed Payment Intent and is covered by JCS, Intent Hash, and the merchant signature. `profile_hash` MUST equal the domain-separated SHA-256 hash of the complete Chain Profile artifact after RFC 8785 JCS canonicalization. The referenced Chain Profile's `chain_ref` MUST equal the option's signed `chain_ref`. A verifier MUST resolve exactly one artifact for that ID/version and MUST NOT silently substitute a newer version.
 
 A production verification policy MUST require the resolved Chain Profile to be frozen, with independently verified network identity and genesis hash, reviewed Finality Profile, explicit evidence assurance and source-independence thresholds, and no open items. Candidate Chain Profiles remain ineligible for production verification. The synthetic `chain.test.ethereum` identifier in the cryptographic vector is test-only and is not a real supported profile.

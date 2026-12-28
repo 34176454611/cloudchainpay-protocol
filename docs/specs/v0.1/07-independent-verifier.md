@@ -1313,7 +1313,7 @@ The in-memory helper in `reference/verifier.py` now applies this conservative ru
 
 The machine-readable Verification Report structure is defined by `schemas/verification-report.schema.json`. A report MUST identify its Payment ID, protocol version, verification policy, exact Registry Namespace, final status, predicate results, reason codes, observation time, verifier implementation, and known limitations. Where applicable it SHOULD also identify the exact Chain, Asset, and Finality Profile versions, Transfer Locator, evidence assurance level, source-independence assessment, and verified operator count.
 
-The mandatory predicate set for the v0.1 bounded conclusion is: Intent structure, Payment ID, Intent Hash, merchant signature, merchant identity, Registry registration, transfer execution, transfer event, exact Chain Profile, exact Asset Profile, Payment Binding, Settlement Claim, uniqueness, finality, evidence assurance, source independence, Receipt integrity, Evidence Manifest integrity, and Receipt revision-chain integrity. Missing mandatory predicate results MUST prevent VERIFIED.
+The mandatory predicate set for the v0.1 bounded conclusion is: Intent structure, Payment ID, Intent Hash, merchant signature, merchant identity, Registry registration, transfer execution, transfer event, exact Chain Profile, exact Asset Profile, Payment Binding, Settlement Claim, uniqueness, finality, evidence assurance, source independence, Receipt content/signature integrity, Receipt Issuer Key authorization, Evidence Manifest integrity, and Receipt revision-chain integrity. Missing mandatory predicate results MUST prevent VERIFIED.
 
 The deterministic status precedence is:
 

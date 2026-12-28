@@ -41,12 +41,23 @@ def _quantity(value, field):
 def assemble_evm_transfer_candidates(chain_id_observation, receipt_observation,
                                      block_observation, expected_chain_id,
                                      chain_ref, asset_identifier,
-                                     expected_recipient, expected_amount):
-    """Bind eth_chainId, receipt and containing block before decoding logs."""
+                                     expected_recipient, expected_amount,
+                                     finalized_block_observation=None,
+                                     canonical_height_observation=None):
+    """Bind EVM transfer data and optionally record a finalized-tag RPC signal."""
     chain_obs = _validated(chain_id_observation, "eth_chainId")
     receipt_obs = _validated(receipt_observation, "eth_getTransactionReceipt")
     block_obs = _validated(block_observation, "eth_getBlockByHash")
-    _same_source([chain_obs, receipt_obs, block_obs])
+    observations = [chain_obs, receipt_obs, block_obs]
+    finalized_obs = None
+    canonical_obs = None
+    if (finalized_block_observation is None) != (canonical_height_observation is None):
+        raise ChainEvidenceError("finalized and canonical-height observations must be supplied together")
+    if finalized_block_observation is not None:
+        finalized_obs = _validated(finalized_block_observation, "eth_getBlockByNumber")
+        canonical_obs = _validated(canonical_height_observation, "eth_getBlockByNumber")
+        observations.extend([finalized_obs, canonical_obs])
+    _same_source(observations)
 
     if isinstance(expected_chain_id, bool) or not isinstance(expected_chain_id, int) or expected_chain_id < 1:
         raise ChainEvidenceError("expected_chain_id must be a positive integer")
@@ -86,6 +97,31 @@ def assemble_evm_transfer_candidates(chain_id_observation, receipt_observation,
     block_number = _quantity(block.get("number"), "block number")
     if receipt_number != block_number:
         raise ChainEvidenceError("receipt and containing block heights differ")
+    finality_signal = "UNRESOLVED"
+    if finalized_obs is not None and canonical_obs is not None:
+        finalized_params = finalized_obs["request"].get("params")
+        canonical_params = canonical_obs["request"].get("params")
+        if finalized_params != ["finalized", False]:
+            raise ChainEvidenceError("finalized-block request must use the finalized tag and hash-only mode")
+        if canonical_params != [receipt.get("blockNumber"), False]:
+            raise ChainEvidenceError("canonical-height request must target the receipt block number")
+        finalized_block = finalized_obs["response"]
+        canonical_block = canonical_obs["response"]
+        if not isinstance(finalized_block, dict) or not isinstance(canonical_block, dict):
+            raise ChainEvidenceError("finalized and canonical-height block results must be objects")
+        finalized_number = _quantity(finalized_block.get("number"), "finalized block number")
+        finalized_hash = finalized_block.get("hash")
+        canonical_hash = canonical_block.get("hash")
+        if not isinstance(finalized_hash, str) or not re.fullmatch(r"0x[0-9a-fA-F]{64}", finalized_hash):
+            raise ChainEvidenceError("finalized block hash is missing or malformed")
+        if not isinstance(canonical_hash, str) or canonical_hash.lower() != block_hash.lower():
+            raise ChainEvidenceError("canonical block at receipt height does not match receipt block hash")
+        if finalized_number < receipt_number:
+            finality_signal = "NOT_YET_FINALIZED"
+        elif finalized_number == receipt_number and finalized_hash.lower() != block_hash.lower():
+            raise ChainEvidenceError("finalized block conflicts with receipt block at the same height")
+        else:
+            finality_signal = "ETHEREUM_FINALIZED_TAG_SIGNAL_ONLY"
     transactions = block.get("transactions")
     if not isinstance(transactions, list) or not all(isinstance(value, str) for value in transactions):
         raise ChainEvidenceError("block transaction list must contain transaction hashes")
@@ -104,7 +140,7 @@ def assemble_evm_transfer_candidates(chain_id_observation, receipt_observation,
         "candidates": decoded,
         "evidence_level": "E1",
         "source_independence": "UNKNOWN",
-        "finality_assessment": "UNRESOLVED",
+        "finality_assessment": finality_signal,
         "finality_satisfied": False,
         "source_ids": [chain_obs["source_id"]],
         "observation_hashes": [
@@ -115,6 +151,7 @@ def assemble_evm_transfer_candidates(chain_id_observation, receipt_observation,
             "RPC observations are provider assertions, not cryptographic inclusion proofs.",
             "One provider observation set is E1 and does not establish source independence.",
             "Chain Profile finality policy is not frozen; no candidate is marked finalized.",
+            "An optional finalized-tag signal is a single-provider assertion and does not prove independent finality.",
         ],
     }
 

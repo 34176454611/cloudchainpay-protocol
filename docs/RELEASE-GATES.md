@@ -27,6 +27,7 @@ This register distinguishes completed design/reference artifacts from production
 - Direct decimals() read-record schema and validation for ABI return decoding, same-block/code-hash consistency, and source-policy corroboration. This helper validates caller-supplied read records; RPC acquisition and raw-response integrity are handled by the separate EVM/TRON adapter layer.
 - Offline EVM ERC-20 and TRON TRC-20 Transfer log decoders (caller-supplied receipt snapshots only).
 - EVM/TRON RPC Observation binding adapter: EVM chain ID + receipt + containing-block consistency; TRON transaction-body + solidified TransactionInfo identity binding. Outputs remain E1 / UNKNOWN independence and never assert finality.
+- Deterministic multi-source RPC evidence comparison over complete transfer-candidate snapshots, with conflict detection and explicit non-promotion of caller-supplied provenance assertions.
 - Strict EVM Registry event decoder for all v0.1 events, including successful transaction-receipt membership and Registry address binding.
 - Bounded EVM JSON-RPC and TRON HTTP acquisition adapters with portable E1 RPC Observation schema/hash validation and EVM Chain ID matching.
 - CP-MID-1 Merchant ID commitment, Merchant Identity Record schema, signed identity-history reference validator, and on-chain Registry identity-hash/version history anchoring.
@@ -69,7 +70,7 @@ See proposed [ADR-0005](adr/ADR-0005-merchant-identity-bootstrap.md) for the opt
 - Implement Registry Namespace, registration, replacement, claim, invalidation, and uniqueness-history verification against Ethereum Mainnet data. The offline event decoder and receipt-consistency checks are implemented; live block inclusion, deployed-bytecode identity, canonicality, and finality are not.
 - Integrate the bounded EVM JSON-RPC and TRON HTTP acquisition adapters with frozen Chain/Asset Profiles, authenticated evidence-source records, and the offline decoders. The first-pass `reference/chain_evidence.py` now binds RPC observations to decoded EVM/TRON candidates. It can record an Ethereum finalized-tag signal and TRON solidified-endpoint signal, but both remain single-provider assertions and deliberately leave finality unsatisfied.
 - Implement and independently validate chain-specific block/header inclusion and finality evaluation; the current RPC adapters provide E1 observations only.
-- Integrate source provenance, independence thresholds, evidence assurance, report generation, and historical reassessment into one reproducible verifier.
+- Integrate authenticated source provenance, independence thresholds, evidence assurance, report generation, and historical reassessment into one reproducible verifier. The new cross-source comparison helper detects matching/conflicting snapshots but intentionally remains E1 because source records are not authenticated.
 - Do not return VERIFIED when any mandatory predicate is unavailable, unsupported, ambiguous, or unverified.
 
 ### Registry Contract — DRAFT IMPLEMENTATION ONLY

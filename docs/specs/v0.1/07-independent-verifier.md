@@ -1272,7 +1272,6 @@ A **Chain Data Provider** supplies observations and is not automatically a verif
 
 The protocol does not prescribe a mandatory verifier reward, staking, slashing, insurance, or reputation economy in v0.1. Implementations MAY establish commercial incentives outside the protocol, but MUST disclose them and MUST NOT represent an incentive mechanism as a correctness proof. A verifier's signed report authenticates attribution, not truth.
 
-
 ---
 
 ## 18. Normative Reconciliation Addendum — Source Independence Policy Evaluation

@@ -1358,3 +1358,12 @@ The Python reference helper `reference/receipt_validation.py` implements local m
 ## 22. Independent JavaScript Receipt Cryptography
 
 The repository includes `interop/javascript/receipt-crypto.mjs` and a known-answer runner at `interop/javascript/verify-receipt-crypto-vector.mjs`. The Node.js implementation independently reproduces the RFC 8785 Receipt content bytes, Receipt Content Hash, issuer-signature message, and Ed25519 issuer signature verification. CI executes it alongside the Python Receipt crypto implementation.
+
+
+## 23. Optional ZIP Receipt Archive Convention
+
+A portable Receipt package MAY be distributed as a ZIP archive using this repository's reference packaging convention. The archive MUST contain exactly one root-level `receipt.json`. Embedded Evidence Manifest paths are canonical POSIX relative paths rooted at the archive directory; path traversal, absolute paths, Windows separators, drive prefixes, duplicate paths, symbolic links, and special files MUST be rejected. Evidence entries marked as external references MUST NOT be represented as embedded files. The `receipt.json` file itself is not an Evidence Manifest item.
+
+The reference reader accepts stored and deflated entries and applies configurable local limits for archive bytes, entry count, per-file bytes, total uncompressed bytes, and compression ratio. These resource limits are implementation policy, not protocol-wide numeric constants. An implementation MUST fail closed when an archive violates its configured limits or contains unsupported/encrypted entries. Extracted bytes are then passed to strict Receipt JSON parsing, schema validation, cryptographic preflight, and manifest hash/length checks.
+
+ZIP packaging is a transport convention only. It does not change Receipt Content Hash semantics, prove evidence truth, authenticate external references, or replace live Registry/chain/finality verification.

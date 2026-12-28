@@ -56,6 +56,8 @@ def classify_source_pair(left, right):
         and left_infra != right_infra
         and bool(_known_id(left, "independence_evidence_ref"))
         and bool(_known_id(right, "independence_evidence_ref"))
+        and left.get("dependency_review_complete") is True
+        and right.get("dependency_review_complete") is True
     )
     if independently_documented:
         return "S3", "distinct operators and documented independent infrastructure"

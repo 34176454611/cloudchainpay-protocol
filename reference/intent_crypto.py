@@ -20,8 +20,8 @@ from cryptography.hazmat.primitives.asymmetric.ed25519 import (
 from reference.payment_id import derive_payment_id
 
 
-HASH_DOMAIN = b"CCP-INTENT-HASH-V1\\x00"
-SIGN_DOMAIN = b"CCP-INTENT-SIGN-V1\\x00"
+HASH_DOMAIN = b"CCP-INTENT-HASH-V1\x00"
+SIGN_DOMAIN = b"CCP-INTENT-SIGN-V1\x00"
 KEY_ID_RE = re.compile(r"^[A-Za-z0-9._:-]{1,128}$")
 NONCE_RE = re.compile(r"^[0-9a-f]{32}$")
 PAYMENT_ID_RE = re.compile(r"^ccp1_[0-9a-f]{64}$")

@@ -1,0 +1,58 @@
+{
+  "profile_id": "tron.mainnet",
+  "profile_version": "0.1.0",
+  "status": "candidate",
+  "network_name": "TRON Mainnet",
+  "chain_ref": null,
+  "network_identity": {
+    "namespace": null,
+    "chain_id": null,
+    "genesis_hash": null,
+    "identity_verification": "unverified"
+  },
+  "transaction_format": {
+    "display_encoding": null,
+    "raw_length_bytes": null,
+    "prefix": null,
+    "execution_status_source": null
+  },
+  "address_format": {
+    "display_encoding": null,
+    "canonical_form": null,
+    "checksum_rule": null,
+    "raw_length_bytes": null,
+    "network_prefix": null
+  },
+  "event_model": {
+    "model": "account-model transaction receipt logs (details unresolved)",
+    "canonical_collection": null,
+    "event_index_semantics": "zero-based transaction-local ordinal per CP-TL-1; exact source collection and provider-field mapping unresolved",
+    "failed_execution_event_handling": null
+  },
+  "finality_profile": {
+    "mechanism": null,
+    "acceptance_rule": null,
+    "reorg_handling": null,
+    "status": "research_required"
+  },
+  "evidence_requirements": {
+    "minimum_evidence_level": null,
+    "minimum_source_independence_level": null,
+    "minimum_distinct_verified_operator_count": null,
+    "required_artifacts": [
+      "transaction",
+      "execution receipt",
+      "containing block reference",
+      "selected log and raw event data"
+    ]
+  },
+  "open_items": [
+    "Verify canonical ChainRef namespace and mainnet identity anchors.",
+    "Verify transaction ID display encoding and raw byte length.",
+    "Freeze TRON address Base58Check and binary normalization rules.",
+    "Specify receipt log collection, ordering, and provider-field conversion for event_index.",
+    "Select and justify finality/solidification evidence and reorganization handling.",
+    "Freeze TRC-20 Asset Profiles, exact contract addresses, decimals, and Transfer decoding.",
+    "Define source-independence thresholds and required evidence artifacts."
+  ]
+}

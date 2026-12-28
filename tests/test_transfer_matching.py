@@ -92,5 +92,18 @@ class TransferMatchingTests(unittest.TestCase):
             evaluate_payment_option_candidates([self.option, duplicate], [self.transfer])
 
 
+    def test_amount_above_uint256_is_rejected(self):
+        changed = copy.deepcopy(self.option)
+        changed["amount_base_units"] = str(2**256)
+        with self.assertRaises(ValueError):
+            evaluate_payment_option_candidates([changed], [self.transfer])
+
+    def test_transfer_amount_above_uint256_is_rejected(self):
+        changed = copy.deepcopy(self.transfer)
+        changed["amount_base_units"] = 2**256
+        with self.assertRaises(ValueError):
+            evaluate_payment_option_candidates([self.option], [changed])
+
+
 if __name__ == "__main__":
     unittest.main()

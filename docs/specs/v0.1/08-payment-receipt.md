@@ -1270,3 +1270,72 @@ For every verification report that uses source corroboration, the Receipt MUST p
 The aggregate and pairwise assessments MUST be reproducible from the retained source records to the extent that the recorded provenance permits. If the verifier cannot reproduce the assessment, it MUST preserve the original issuer/verifier assertion as an assertion and MUST NOT describe it as independently re-established.
 
 The Receipt MUST distinguish source-provider responses from chain-originated evidence and cryptographic proofs. A source-independence snapshot MUST NOT be presented as proof that the sources returned truthful data. If source records or independence evidence are unavailable, the Receipt MUST mark the corresponding provenance or assessment as unavailable/UNKNOWN; it MUST NOT silently infer S2 or S3.
+
+
+---
+
+## 20. Normative Reconciliation Addendum — Frozen Draft v0.1 Receipt Cryptographic Profile
+
+**Status:** Draft normative clarification. This section freezes the Receipt Content Hash and detached Receipt Issuer signature byte profile for the third-revision branch. It supersedes illustrative or unresolved cryptographic constructions elsewhere in this specification.
+
+### 20.1 Receipt Content Boundary
+
+The Receipt Content object is the complete top-level Receipt JSON object with exactly two top-level members excluded: `content_hash` and `issuer_signature`. Every other present member MUST be included in the content commitment, including receipt identifiers and revision number, Payment Intent reference, Evidence Manifest, source records, source-independence assessments, verification reports, issuer-key status evidence, and `issued_at`.
+
+The `content_hash` member MUST contain `algorithm: "SHA-256"` and a 64-character lowercase hexadecimal digest. The `issuer_signature` member MUST be detached from the content commitment and MUST contain `issuer_id`, `key_id`, `algorithm: "Ed25519"`, and the signature value. The issuer and key identifiers are bound by the signature message in Section 20.4.
+
+### 20.2 Canonicalization and Strict Input
+
+The Receipt MUST be valid UTF-8 JSON without a byte-order mark or duplicate object member names. Invalid UTF-8, unpaired surrogate code points, non-finite constants, floating-point values, and integers outside the I-JSON safe integer range MUST be rejected. The Receipt Content object MUST be serialized using RFC 8785 JCS. The canonicalizer MUST operate on the object after excluding only `content_hash` and `issuer_signature`; it MUST NOT omit optional fields merely because a local implementation does not understand their business meaning.
+
+The `issued_at` value MUST use the v0.1 UTC whole-second form `YYYY-MM-DDTHH:MM:SSZ`. It is an issuer-declared timestamp, not a trusted timestamp.
+
+### 20.3 Receipt Content Hash
+
+The exact digest preimage is:
+
+```text
+ASCII("CCP-RECEIPT-CONTENT-HASH-V1") || 0x00 || JCS_RECEIPT_CONTENT_BYTES
+```
+
+The Receipt Content Hash is SHA-256 over this preimage. Its binary form is exactly 32 bytes and its JSON representation is exactly 64 lowercase hexadecimal characters. The NUL separator is mandatory.
+
+### 20.4 Receipt Issuer Signature Input
+
+The v0.1 Receipt Issuer signature uses pure Ed25519 as defined by RFC 8032. Ed25519ph and Ed25519ctx MUST NOT be substituted. The exact message supplied to Ed25519 is:
+
+```text
+ASCII("CCP-RECEIPT-ISSUER-SIGN-V1")
+|| 0x00
+|| RECEIPT_CONTENT_HASH_RAW_32
+|| uint16_be(length(ISSUER_ID_ASCII))
+|| ISSUER_ID_ASCII
+|| uint16_be(length(KEY_ID_ASCII))
+|| KEY_ID_ASCII
+```
+
+Both `issuer_id` and `key_id` MUST match `[A-Za-z0-9._:-]{1,128}` and MUST be encoded as ASCII. Each two-byte length is unsigned big-endian and MUST equal the number of corresponding identifier bytes. The signature MUST be exactly 64 raw Ed25519 bytes represented as canonical RFC 4648 standard Base64 with required padding (88 characters). Non-canonical Base64 MUST be rejected.
+
+A valid signature proves only that the resolved issuer key signed the specified Receipt Content Hash and identifiers. The verifier MUST separately establish the issuer key's authorization and historical status under the applicable Receipt Issuer policy. A valid signature does not prove that the underlying chain evidence is true or complete.
+
+### 20.5 Verification Order and Revisions
+
+A verifier MUST:
+
+1. Strictly parse the Receipt and reject duplicate keys and disallowed numeric values.
+2. Validate the Receipt schema and supported versions.
+3. Remove only the top-level `content_hash` and `issuer_signature` members from the object used for hashing.
+4. Canonicalize the remaining object using RFC 8785 JCS.
+5. Recompute and compare the SHA-256 Receipt Content Hash.
+6. Reconstruct the exact Ed25519 message using the content hash, issuer_id, and key_id.
+7. Verify the Ed25519 signature.
+8. Evaluate the issuer key's authorization and status at the relevant issuance context.
+9. Independently evaluate the underlying Payment Intent, evidence, Registry, source records, and finality as required.
+
+The Receipt Content Hash MUST cover the revision number and predecessor commitment when present. A new revision MUST produce a new content hash and issuer signature. A new revision MUST NOT overwrite or alter the bytes of an earlier revision.
+
+### 20.6 Known-Answer Vector and Limits
+
+The machine-readable draft vector is `CP-RECEIPT-CRYPTO-001` in `tests/vectors/receipt-crypto-v0.1.json`. It fixes the Receipt Content JCS bytes, content hash, issuer-signature message, test public key, and signature. Its private seed is public test material and MUST NOT be used for a real Receipt Issuer.
+
+The Python reference helper and vector establish a reproducible draft test target. They do not establish cross-language interoperability, issuer key governance, evidence truth, long-term data availability, or production security.

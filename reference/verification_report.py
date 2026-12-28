@@ -100,7 +100,7 @@ def build_predicate_snapshot(results):
         ):
             raise ValueError("reason_codes must contain canonical protocol reason codes")
         details = item.get("details")
-        if details is not None and (not isinstance(details, str) or len(details) > 2048):
+        if "details" in item and (not isinstance(details, str) or len(details) > 2048):
             raise ValueError("details must be a string of at most 2048 characters")
         seen.add(predicate_id)
         normalized_item = {
@@ -109,7 +109,7 @@ def build_predicate_snapshot(results):
             "evidence_item_ids": sorted(set(evidence_ids)),
             "reason_codes": sorted(set(reason_codes)),
         }
-        if details is not None:
+        if "details" in item:
             normalized_item["details"] = details
         normalized.append(normalized_item)
     return normalized

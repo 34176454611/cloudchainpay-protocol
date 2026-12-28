@@ -1113,7 +1113,6 @@ The protocol-level Transfer Locator MUST include `chain_ref`, `locator_type`, an
 
 A profile marked candidate, draft, or experimental MUST NOT be presented as a supported production network. Verifiers MUST reject unsupported or unknown profile versions explicitly rather than guessing network parameters.
 
-
 ---
 
 ## 17. Normative Reconciliation Addendum — Canonical Recipient Representation

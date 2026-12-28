@@ -314,3 +314,7 @@ The JSON Schema, semantic reference helper, and cryptographic known-answer vecto
 A verifier MUST resolve the exact `profile_id` and `profile_version` carried by the signed Payment Intent. Resolution MUST return exactly one artifact. Zero matches or duplicate artifacts are an error. The resolved artifact's status MUST be `frozen` for production verification. Its ChainRef, standard, identifier, and verified decimals MUST exactly equal the signed payment option and AssetRef. Null or otherwise unresolved decimals MUST prevent production resolution.
 
 The reference helper `reference/profile_resolution.py` implements these exact-version and field-equality gates over caller-supplied profile documents. It does not authenticate the source repository, prove artifact immutability, or fetch chain data. Implementations MUST pin and integrity-protect the actual profile artifact, not merely trust a profile identifier string.
+
+## 14. Asset Profile Promotion Is Enforced by Schema and Resolver
+
+The Asset Profile schema now allows an empty `open_items` array only for a frozen profile and requires candidate/draft profiles to retain open items. Frozen status requires non-null verified decimals, a defined transfer event, and resolved fee-on-transfer and rebasing treatment. The exact-version resolver also requires frozen status and equality of chain, standard, identifier, and decimals with the signed AssetRef. Existing candidates remain ineligible because their decimals and contract-review gates are unresolved.

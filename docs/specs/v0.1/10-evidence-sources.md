@@ -1104,3 +1104,77 @@ The following specifications are relevant to evidence source classification, acq
 - Applicable cryptographic proof specifications.
 
 ---
+
+
+**Document governance:** Status: Draft. Version: 0.1. Last Updated: 2026-12-28. Implementation Status: Specification draft; not production-ready.
+
+
+---
+
+## 17. Normative Reconciliation Addendum — Source Independence
+
+**Status:** Draft normative clarification. This section supplements the E1/E2/E3 evidence-assurance classification. Evidence assurance and source independence are separate dimensions and MUST NOT be conflated.
+
+### 17.1 Independence Is a Separate Attribute
+
+Each material external evidence observation MUST record both:
+- Evidence assurance level (E1, E2, or E3), describing the technical nature of the evidence and acquisition/validation method.
+- Source independence level (S0, S1, S2, S3, or UNKNOWN), describing operational and infrastructure correlation among the sources used.
+
+A higher evidence assurance level does not automatically imply independent sources. Multiple sources do not automatically upgrade the technical assurance of the underlying evidence.
+
+### 17.2 Source Independence Classes
+
+The following classes apply:
+
+- **S0 — Same source / correlated observation:** Repeated requests to the same endpoint, same node, same provider backend, or sources known to share the same data pipeline. This is one source for corroboration purposes.
+- **S1 — Same operator:** Different endpoints or nodes controlled by the same operator or organization, with no demonstrated independent backend or validation path. They MUST NOT be counted as independent corroboration.
+- **S2 — Distinct operators, independence bounded:** Distinct operators are identified and their operational separation is documented, but shared upstream infrastructure, common data vendors, or common failure domains have not been ruled out.
+- **S3 — Independently operated validation:** Sources are operated by distinct entities with documented independent infrastructure or validation paths, and no material shared upstream dependency is known for the observation. S3 is an operational assessment, not a cryptographic proof of honesty.
+- **UNKNOWN — Independence not established:** Operator identity, backend topology, or relevant dependency information is unavailable or insufficient. UNKNOWN MUST NOT be silently promoted to S1, S2, or S3.
+
+The source record MUST identify the basis and confidence for the assigned class. If independence cannot be established, it MUST be UNKNOWN.
+
+### 17.3 Corroboration Counting
+
+Multiple endpoints operated by one provider MUST count as one source unless independently documented backend separation satisfies the applicable policy. Different brand names or API domains are insufficient evidence of independence.
+
+A Verifier MUST record provider/operator identity where known, endpoint identifier, acquisition method, observation time, relevant request parameters, response content hash, and any known upstream dependency.
+
+### 17.4 Minimum Threshold Policy
+
+Each versioned Chain Profile / Finality Profile / Verification Policy MUST declare the minimum evidence assurance level and minimum source-independence threshold required for VERIFIED. Thresholds may differ by chain and by verification predicate.
+
+If the required minimum is not met, or the independence class is UNKNOWN where independence is required, the Verifier MUST NOT return VERIFIED. It MUST return INDETERMINATE or an explicitly defined insufficient-evidence result.
+
+E1/E2/E3 and S0/S1/S2/S3 are orthogonal dimensions. The protocol MUST NOT define an implicit conversion such as E2 equals S2.
+
+### 17.5 Evidence Source Record Fields
+
+An Evidence Source Record SHOULD include:
+- source_record_version;
+- source_id and operator_id, where known;
+- endpoint_id or node identity;
+- source_type;
+- acquisition_method;
+- observation_time and time basis;
+- request/query commitment;
+- raw_response content hash and byte length, where retained;
+- evidence_item_id;
+- evidence_assurance_level;
+- source_independence_level;
+- independence_basis and known_shared_dependencies;
+- errors, omissions, and transformations;
+- verifier assessment and policy identifier.
+
+A source record describes provenance. It does not establish that the provider's response is factually correct.
+
+### 17.6 Conflicts and Missing Provenance
+
+If sources conflict, the Verifier MUST preserve the conflicting observations and MUST NOT select a preferred response merely because it came from an official or familiar provider.
+
+If provenance or independence is missing, the Verifier MUST disclose that limitation. Lack of evidence is not proof of malicious behavior, but it cannot satisfy a policy threshold that requires established independence.
+
+### 17.7 No Permanent Source Trust
+
+Source independence is an assessment for a particular observation and policy context. Operators may change ownership, infrastructure, upstream providers, or operating practices. Historical source records MUST be retained and MUST NOT be treated as proof that the source remains independent in later observations.

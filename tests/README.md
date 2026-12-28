@@ -70,3 +70,7 @@ The Node.js runner `interop/javascript/verify-recipient-commitment-vector.mjs` i
 ## Cross-language Order Reference vector
 
 The Node.js runner `interop/javascript/verify-order-reference-vector.mjs` independently checks CP-OR-1 preimage/hash and NFC rejection. CI runs it with the other JavaScript known-answer vectors.
+
+## Cross-language Receipt crypto vector
+
+The Node.js runner `interop/javascript/verify-receipt-crypto-vector.mjs` independently checks Receipt JCS content, Content Hash, issuer-signature input, and Ed25519 verification. CI runs it with the other JavaScript known-answer vectors.

@@ -10,6 +10,7 @@ INTENT_SCHEMA = json.loads((ROOT / "schemas/payment-intent.schema.json").read_te
 RECEIPT_SCHEMA = json.loads((ROOT / "schemas/payment-receipt.schema.json").read_text())
 SOURCE_RECORD_SCHEMA = json.loads((ROOT / "schemas/evidence-source-record.schema.json").read_text())
 VERIFICATION_REPORT_SCHEMA = json.loads((ROOT / "schemas/verification-report.schema.json").read_text())
+MERCHANT_IDENTITY_SCHEMA = json.loads((ROOT / "schemas/merchant-identity-record.schema.json").read_text())
 
 
 class SchemaTests(unittest.TestCase):
@@ -18,6 +19,7 @@ class SchemaTests(unittest.TestCase):
         Draft202012Validator.check_schema(RECEIPT_SCHEMA)
         Draft202012Validator.check_schema(SOURCE_RECORD_SCHEMA)
         Draft202012Validator.check_schema(VERIFICATION_REPORT_SCHEMA)
+        Draft202012Validator.check_schema(MERCHANT_IDENTITY_SCHEMA)
         self.assertEqual(INTENT_SCHEMA["$schema"],
                          "https://json-schema.org/draft/2020-12/schema")
         self.assertEqual(RECEIPT_SCHEMA["$schema"],

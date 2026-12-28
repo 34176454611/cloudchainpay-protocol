@@ -1126,6 +1126,7 @@ For each payment option:
 
 - `optionIdHash = keccak256(UTF8(option_id))`.
 - `chainRefHash = keccak256(ASCII(chain_ref))`.
+- `chainProfileHash = keccak256(JCS(chain_profile_ref))`, where `chain_profile_ref` contains the exact signed Chain Profile `profile_id` and `profile_version`.
 - `assetRefHash = keccak256(JCS(asset_ref))`, where `asset_ref` is the exact signed AssetRef object and contains no fields outside its schema.
 - `recipientCommitment` is the 32-byte CP-RC-1 SHA-256 digest.
 - `bindingProfileHash = keccak256(ASCII(binding_profile))`.
@@ -1140,6 +1141,7 @@ optionCommitmentHash = keccak256(abi.encode(
     OPTION_DOMAIN,
     optionIdHash,
     chainRefHash,
+    chainProfileHash,
     assetRefHash,
     recipientCommitment,
     bindingProfileHash,

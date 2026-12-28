@@ -1352,7 +1352,7 @@ For EVM, the adapter requires:
 - equal receipt/block heights; and
 - exactly one occurrence of the transaction hash in the returned block transaction list.
 
-Only then are the receipt logs passed to the ERC-20 decoder. The event index remains the zero-based ordinal in the original receipt `logs` array.
+Only then are the receipt logs passed to the ERC-20 decoder. The event index remains the zero-based ordinal in the original receipt `logs` array. The adapter can additionally consume `eth_getBlockByNumber("finalized", false)` and a canonical block-at-receipt-height observation; it checks that the receipt block is canonical at its height and not above the returned finalized height. This yields only `ETHEREUM_FINALIZED_TAG_SIGNAL_ONLY` (or `NOT_YET_FINALIZED`), never `finality_satisfied=true`, because the current Chain Profile and source-authentication/finality policy are not frozen.
 
 For TRON, the adapter requires a `/wallet/gettransactionbyid` observation and a `/walletsolidity/gettransactioninfobyid` observation for the same transaction ID, from the same recorded source and endpoint origin. The transaction body must expose the requested `txID` and `raw_data`; the solidified TransactionInfo must expose the same `id`, a non-negative block number, successful execution status, and the receipt log collection. Only then are the original log ordinals passed to the TRC-20 decoder.
 

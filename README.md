@@ -105,3 +105,9 @@ The project license has not yet been selected. No open-source license is implied
 CloudChainPay aims to define an open standard for proving and independently verifying payments.
 
 **Your payment is more than a transaction. It is verifiable evidence.**
+
+## Project-wide requirements
+
+The canonical cross-repository requirements are maintained in the [CloudChainPay Master Project Specification](https://github.com/34176454611/cloudchainpay/blob/main/docs/MASTER_PROJECT_SPEC.md). This repository owns protocol specifications, schemas, cryptographic commitments, Registry design, interoperability vectors, and independent-verification requirements. Preserve explicit trust boundaries: Registry claims are not proof of external-chain transfers, and protocol design or reference code must not be described as a deployed or production-ready system without release evidence.
+
+Related repositories: [Website](https://github.com/34176454611/cloudchainpay) · [Core API](https://github.com/34176454611/cloudchainpay-api) · [Merchant Portal](https://github.com/34176454611/cloudchainpay-merchant).
